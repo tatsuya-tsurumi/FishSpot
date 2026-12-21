@@ -1,6 +1,7 @@
 const Spot = require('../models/spot');
 const { coordinates: coordinateSchema } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
+const { maxImages } = require('../spot-images');
 const geocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapBoxToken = process.env.MAPBOX_TOKEN;
 const geocoder = geocoding({ accessToken: mapBoxToken });
@@ -58,6 +59,19 @@ function ownedVersion(spot, user) {
   return { _id: spot._id, author: user._id, __v: spot.__v ?? { $exists: false } };
 }
 
+async function recoverImagesAfterWriteError(error, spotId, images) {
+  if (!images.length) return;
+  const rejectedWrite = ['ValidationError', 'CastError'].includes(error.name) ||
+    (error.name === 'MongoServerError' && [11000, 121].includes(error.code));
+  if (rejectedWrite) {
+    await deleteImages(images);
+    return;
+  }
+  // A lost acknowledgement can leave the new images referenced in MongoDB.
+  console.error('Check spot and Cloudinary assets after an uncertain DB write:',
+    String(spotId), images.map(({ filename }) => filename));
+}
+
 module.exports.createSpot = async (req, res) => {
   const { spot: fields } = req.body;
 
@@ -70,7 +84,7 @@ module.exports.createSpot = async (req, res) => {
     spot.images = images;
     await spot.save();
   } catch (error) {
-    await deleteImages(images);
+    await recoverImagesAfterWriteError(error, spot._id, images);
     throw error;
   }
 
@@ -90,7 +104,7 @@ module.exports.updateSpot = async (req, res) => {
 
   const retained = spot.images.filter(({ filename }) => !selected.has(filename));
   const files = req.files || [];
-  if (files.length && retained.length + files.length > 3) {
+  if (files.length && retained.length + files.length > maxImages) {
     return res.status(413).send('保存できる写真は1スポット3枚までです。');
   }
 
@@ -108,7 +122,7 @@ module.exports.updateSpot = async (req, res) => {
       $inc: { __v: 1 }
     }, { runValidators: true });
   } catch (error) {
-    await deleteImages(added);
+    await recoverImagesAfterWriteError(error, spot._id, added);
     throw error;
   }
   if (!result.matchedCount) {

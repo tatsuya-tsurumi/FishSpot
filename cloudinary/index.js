@@ -8,53 +8,67 @@ cloudinary.config({
 });
 
 async function deleteImages(images) {
-  const results = await Promise.allSettled(images.map(async ({ filename }) => {
-    const { result } = await cloudinary.uploader.destroy(filename, { invalidate: true });
-    if (result !== 'ok' && result !== 'not found') {
-      throw new Error('Cloudinary did not confirm deletion');
+  let deleted = true;
+  for (const { filename } of images) {
+    try {
+      const { result } = await cloudinary.uploader.destroy(filename, {
+        invalidate: true, resource_type: 'image', type: 'upload', timeout: 15000
+      });
+      if (result === 'ok' || result === 'not found') continue;
+    } catch {
+      // Log only the asset identifier needed for operator reconciliation.
     }
-  }));
-
-  const failures = images.filter((_, index) => results[index].status === 'rejected');
-  if (failures.length) {
-    console.error('Cloudinary image deletion needs attention:', failures.map(({ filename }) => filename));
+    deleted = false;
+    console.error('Cloudinary image deletion needs attention:', filename);
   }
-  return failures.length === 0;
+  return deleted;
 }
 
 async function uploadImages(files) {
   if (!files.length) return [];
 
-  const assetFolder = process.env.CLOUDINARY_ASSET_FOLDER ||
-    (process.env.NODE_ENV === 'production' ? '' : 'fishspot-dev');
-  if (!assetFolder) throw new Error('CLOUDINARY_ASSET_FOLDER is required for image uploads');
+  const isProduction = process.env.NODE_ENV === 'production';
+  const assetFolder = isProduction ? process.env.CLOUDINARY_ASSET_FOLDER?.trim() : 'fishspot-dev';
+  if (!assetFolder || (isProduction && assetFolder.split('/')[0] === 'fishspot-dev')) {
+    throw new Error('A separate production asset folder is required for image uploads');
+  }
 
-  const attemptedImages = [];
+  const uploaded = [];
   try {
     for (const file of files) {
       const publicId = `${assetFolder}/${randomUUID()}`;
-      const image = { filename: publicId };
-      attemptedImages.push(image);
-      image.url = await new Promise((resolve, reject) => {
+      const result = await new Promise((resolve, reject) => {
         const stream = cloudinary.uploader.upload_stream({
           asset_folder: assetFolder,
           public_id: publicId,
           resource_type: 'image',
-          overwrite: false
+          overwrite: false,
+          timeout: 15000
         }, (error, result) => {
           if (error) return reject(error);
-          if (result?.public_id !== publicId || !result.secure_url) {
-            return reject(new Error('Cloudinary returned an unexpected image'));
-          }
-          resolve(result.secure_url);
+          resolve(result);
         });
         stream.on('error', reject);
         stream.end(file.buffer);
+      }).catch(error => {
+        if (!(error.http_code >= 400 && error.http_code < 500)) {
+          console.error('Cloudinary upload outcome needs confirmation:', publicId);
+        }
+        throw error;
       });
+      if (result?.public_id !== publicId || result.existing === true) {
+        console.error('Cloudinary upload outcome needs confirmation:', publicId);
+        throw new Error('Cloudinary returned an unexpected image');
+      }
+
+      uploaded.push({ filename: publicId, url: result.secure_url });
+      if (result.asset_folder !== assetFolder || result.format !== 'webp' || !result.secure_url) {
+        throw new Error('Cloudinary returned unexpected image properties');
+      }
     }
-    return attemptedImages;
+    return uploaded;
   } catch (error) {
-    await deleteImages(attemptedImages);
+    await deleteImages(uploaded);
     throw error;
   }
 }

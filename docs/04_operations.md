@@ -139,6 +139,12 @@
 
 Multer 2で画像をメモリに受け取り、認証・所有者確認、形式とデコードの検証を経て、Cloudinary公式SDKの `upload_stream` で署名付き送信する。開発はDynamic foldersの `fishspot-dev` を使用し、本番は `CLOUDINARY_ASSET_FOLDER` を明示する。既存DBの `url` は配信URL、`filename` は `public_id` として維持する。保存失敗時は新規画像を削除する。差し替えではDB更新の成功後に旧画像を削除し、削除失敗は運営対応用に記録する。圧縮・リサイズ・EXIF除去は後続対応。 [画像設定](../cloudinary/index.js) · [公式SDK](https://cloudinary.com/documentation/node_image_and_video_upload)
 
+## 認証・セッションの公開前確認
+
+本番は `SECRET`、`DB_URL`、移行前は `MAPBOX_TOKEN` を設定する。Renderは `NODE_ENV=production` と `RENDER=true` を提供する。アプリは本番Renderで直前の1ホップを信頼するため、Phase 4で、公開HTTPSからSecure・HttpOnly・SameSite=LaxのCookieが発行されること、プロキシ経由の実クライアントIPで試行制限できること、ログアウトでセッションとCookieが消えることを確認する。アプリまでの経路が複数ある設定では信頼範囲を再確認する。試行回数はプロセス内のため単一インスタンスで運用する。 [Renderの環境変数](https://render.com/docs/environment-variables) · [Expressのプロキシ設定](https://expressjs.com/guide/behind-proxies/)
+
+起動時にユーザーの一意索引を準備する。既存DBを使う場合は、公開前に索引が作成できることを確認する。重複等で準備に失敗した場合は起動を停止するため、データを確認してから再開する。
+
 ## Git運用
 
 Codexは開始時に `git status`、`git log`、`git fetch`、`origin/develop` との差分を確認する。作業単位で差分と動作を確認し、対象ファイルだけを `git add` してコミットする。確認済みの変更は `git push origin develop` で反映する。

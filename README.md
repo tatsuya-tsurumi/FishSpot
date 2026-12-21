@@ -36,9 +36,9 @@ Phase 3でLeaflet＋地理院タイルへ移行します。それまでは既存
 
    | 環境変数 | 既存コードでの用途 |
    | --- | --- |
-   | `DB_URL` | MongoDBとセッションストア。ローカルでは `mongodb://127.0.0.1:27017/fish-spot` を指定できる。未指定時は `mongodb://localhost:27017/fish-spot`。 |
-   | `SECRET` | セッション用の秘密値。開発用のランダムな値を設定する。 |
-   | `MAPBOX_TOKEN` | 既存の地図表示とジオコーディングに使用。SDKを起動時に初期化し、ブラウザにも渡すため、両方に使える開発用の公開トークンを設定する。Phase 3の移行完了後に参照を外し、不要になったFishSpotの開発用トークンを削除する。 |
+   | `DB_URL` | MongoDBとセッションストア。ローカルでは `mongodb://127.0.0.1:27017/fish-spot` を指定できる。開発時の既定は `mongodb://127.0.0.1:27017/fish-spot`。本番では必須。 |
+   | `SECRET` | セッション用の秘密値。必須。開発と本番で別の十分に長いランダムな値を設定する。固定の既定値はない。 |
+   | `MAPBOX_TOKEN` | 地図移行までは必須。既存の地図表示とジオコーディングに使用。SDKを起動時に初期化し、ブラウザにも渡すため、両方に使える開発用の公開トークンを設定する。Phase 3の移行完了後に参照を外し、不要になったFishSpotの開発用トークンを削除する。 |
    | `CLOUDINARY_CLOUD_NAME`、`CLOUDINARY_KEY`、`CLOUDINARY_SECRET` | 画像関連の動作確認に必要なCloudinaryの開発用設定。 |
    | `CLOUDINARY_ASSET_FOLDER` | Dynamic foldersの画像保存先。開発時は未指定なら `fishspot-dev`、本番では画像を受け付けるために明示設定する。 |
    | `PORT`、`NODE_ENV` | 任意。ポートの既定値は3000。ローカルでは `NODE_ENV=development` を指定できる。 |

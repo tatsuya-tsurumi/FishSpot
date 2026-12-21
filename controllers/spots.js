@@ -1,4 +1,5 @@
 const Spot = require('../models/spot');
+const { coordinates: coordinateSchema } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
 const geocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapBoxToken = process.env.MAPBOX_TOKEN;
@@ -6,7 +7,7 @@ const geocoder = geocoding({ accessToken: mapBoxToken });
 
 function mapFeature(spot) {
   const coordinates = spot.geometry?.coordinates;
-  if (coordinates?.length !== 2 || !coordinates.every(Number.isFinite)) return null;
+  if (coordinateSchema.validate(coordinates).error) return null;
   return {
     type: 'Feature',
     geometry: { type: 'Point', coordinates: [...coordinates] },
@@ -47,18 +48,10 @@ module.exports.renderEditForm = (req, res) => {
   res.render('spots/edit', { spot: req.spot });
 };
 
-function spotFields(input) {
-  const { title, location, aim, description } = input || {};
-  if (![title, location, aim, description].every(value => typeof value === 'string' && value.trim())) {
-    return null;
-  }
-  return { title, location, aim, description };
-}
-
 async function locate(location) {
   const result = await geocoder.forwardGeocode({ query: location, limit: 1 }).send();
-  const coordinates = result.body.features[0]?.geometry.coordinates;
-  return coordinates ? { type: 'Point', coordinates } : null;
+  const coordinates = result.body?.features?.[0]?.geometry?.coordinates;
+  return coordinateSchema.validate(coordinates).error ? null : { type: 'Point', coordinates };
 }
 
 function ownedVersion(spot, user) {
@@ -66,8 +59,7 @@ function ownedVersion(spot, user) {
 }
 
 module.exports.createSpot = async (req, res) => {
-  const fields = spotFields(req.body?.spot);
-  if (!fields) return res.status(400).send('釣り場の入力項目を確認してください。');
+  const { spot: fields } = req.body;
 
   const geometry = await locate(fields.location);
   if (!geometry) return res.status(400).send('入力した場所の座標を取得できませんでした。');
@@ -88,11 +80,9 @@ module.exports.createSpot = async (req, res) => {
 
 module.exports.updateSpot = async (req, res) => {
   const spot = req.spot;
-  const fields = spotFields(req.body?.spot);
-  if (!fields) return res.status(400).send('釣り場の入力項目を確認してください。');
+  const { spot: fields } = req.body;
 
-  const requested = [].concat(req.body.deleteImages ?? []);
-  const selected = new Set(requested);
+  const selected = new Set(req.body.deleteImages);
   const removed = spot.images.filter(({ filename }) => selected.has(filename));
   if (removed.length !== selected.size) {
     return res.status(400).send('削除対象の写真を確認してください。');
@@ -104,7 +94,10 @@ module.exports.updateSpot = async (req, res) => {
     return res.status(413).send('保存できる写真は1スポット3枚までです。');
   }
 
-  const geometry = fields.location === spot.location ? spot.geometry : await locate(fields.location);
+  const storedGeometryIsValid = !coordinateSchema.validate(spot.geometry?.coordinates).error;
+  const geometry = fields.location === spot.location && storedGeometryIsValid
+    ? spot.geometry
+    : await locate(fields.location);
   if (!geometry) return res.status(400).send('入力した場所の座標を取得できませんでした。');
 
   const added = await uploadImages(files);

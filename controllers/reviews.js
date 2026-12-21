@@ -5,12 +5,8 @@ module.exports.createReview = async (req, res) => {
   const { id } = req.params;
   if (!(await Spot.exists({ _id: id }))) return res.status(404).send('スポットが見つかりませんでした。');
 
-  const { body, rating } = req.body?.review || {};
-  if (typeof body !== 'string' || typeof rating !== 'string' || !/^[1-5]$/.test(rating)) {
-    return res.status(400).send('レビューの入力を確認してください。');
-  }
-
-  const review = await Review.create({ body, rating, author: req.user._id });
+  const { body, rating } = req.body.review;
+  const review = await Review.create({ body, rating: Number(rating), author: req.user._id });
   let result;
   try {
     result = await Spot.updateOne({ _id: id }, { $push: { reviews: review._id }, $inc: { __v: 1 } });

@@ -1,7 +1,9 @@
+const mapContainer = document.getElementById('map');
+const spot = JSON.parse(mapContainer.dataset.mapData);
 if (spot) {
-  mapboxgl.accessToken = mapToken;
+  mapboxgl.accessToken = mapContainer.dataset.mapToken;
   const map = new mapboxgl.Map({
-    container: 'map',
+    container: mapContainer,
     style: 'mapbox://styles/mapbox/streets-v12',
     center: spot.geometry.coordinates,
     zoom: 9

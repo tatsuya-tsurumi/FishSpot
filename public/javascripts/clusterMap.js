@@ -1,6 +1,8 @@
-mapboxgl.accessToken = mapToken;
+const mapContainer = document.getElementById('cluster-map');
+const spots = JSON.parse(mapContainer.dataset.mapData);
+mapboxgl.accessToken = mapContainer.dataset.mapToken;
     const map = new mapboxgl.Map({
-        container: 'cluster-map',
+        container: mapContainer,
         style: 'mapbox://styles/mapbox/light-v11',
         center: [139.692, 37.889],
         zoom: 4.5

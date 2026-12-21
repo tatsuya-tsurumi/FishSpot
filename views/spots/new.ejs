@@ -4,21 +4,22 @@
   <h1 class="text-center">スポット登録</h1>
   <div class="offset-md-3 col-md-6">
       <form action="/spots" method="POST" enctype="multipart/form-data" class="validated-form">
+        <%- include('../partials/csrf') %>
         <div class="mb-3">
           <label for="title" class="form-label">タイトル</label>
-          <input type="text" name="spot[title]" id="title" class="form-control" autofocus required>
+          <input type="text" name="spot[title]" maxlength="100" id="title" class="form-control" autofocus required>
         </div>
         <div  class="mb-3">
           <label for="location" class="form-label">場所</label>
-          <input type="text" name="spot[location]" id="location" class="form-control" required>
+          <input type="text" name="spot[location]" maxlength="200" id="location" class="form-control" required>
         </div>
         <div class="mb-3">
           <label for="aim" class="form-label">狙い目</label>
-          <input type="text" name="spot[aim]" id="aim" class="form-control" required>
+          <input type="text" name="spot[aim]" maxlength="100" id="aim" class="form-control" required>
         </div>
         <div class="mb-3">
           <label for="description" class="form-label">説明</label>
-          <textarea name="spot[description]" id="description" required cols="50" rows="5" class="form-control"></textarea>
+          <textarea name="spot[description]" maxlength="2000" id="description" required cols="50" rows="5" class="form-control"></textarea>
         </div >
         <div class="mb-3">
           <label for="image" class="form-label">画像を追加</label>

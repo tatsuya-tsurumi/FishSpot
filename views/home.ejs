@@ -20,7 +20,10 @@
           <a href="/login" class="nav-link">ログイン</a>
           <a href="/register" class="nav-link">ユーザー登録</a>
           <% } else { %>
-          <form action="/logout" method="POST"><button class="btn btn-link text-decoration-none nav-link" type="submit">ログアウト</button></form>
+          <form action="/logout" method="POST">
+            <%- include('partials/csrf') %>
+            <button class="btn btn-link text-decoration-none nav-link" type="submit">ログアウト</button>
+          </form>
           <% } %>
         </nav>
       </div>
@@ -38,6 +41,6 @@
     </footer>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
 </body>
 </html>

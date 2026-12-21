@@ -16,7 +16,10 @@
           <a class="nav-link text-dark" href="/login">ログイン</a>
           <a class="nav-link text-dark" href="/register">ユーザー登録</a>
         <% } else { %>
-            <form action="/logout" method="POST"><button class="btn btn-link text-decoration-none nav-link text-dark" type="submit">ログアウト</button></form>
+            <form action="/logout" method="POST">
+              <%- include('./csrf') %>
+              <button class="btn btn-link text-decoration-none nav-link text-dark" type="submit">ログアウト</button>
+            </form>
         <% } %>
       </div>
     </div>

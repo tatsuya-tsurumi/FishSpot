@@ -1,0 +1,40 @@
+const Joi = require('joi');
+
+const text = (max) => Joi.string().trim().min(1).max(max).required();
+const spot = Joi.object({
+  title: text(100),
+  location: text(200),
+  aim: text(100),
+  description: text(2000)
+}).required();
+
+const spotCreate = Joi.object({ spot }).required();
+const spotUpdate = spotCreate.keys({
+  deleteImages: Joi.array().items(Joi.string().min(1).max(512)).max(3).unique()
+});
+const reviewCreate = Joi.object({
+  review: Joi.object({
+    body: text(1000),
+    rating: Joi.any().valid('1', '2', '3', '4', '5').required()
+  }).required()
+}).required();
+const coordinates = Joi.array().ordered(
+  Joi.number().strict().min(-180).max(180).required(),
+  Joi.number().strict().min(-90).max(90).required()
+).length(2).required();
+
+function validateForm(schema, message) {
+  return (req, res, next) => {
+    const { error, value } = schema.validate(req.body);
+    if (error) return res.status(400).send(message);
+    req.body = value;
+    next();
+  };
+}
+
+function noFormFields(req, res, next) {
+  if (Object.keys(req.body || {}).length) return res.status(400).send('入力を確認してください。');
+  next();
+}
+
+module.exports = { spotCreate, spotUpdate, reviewCreate, coordinates, validateForm, noFormFields };

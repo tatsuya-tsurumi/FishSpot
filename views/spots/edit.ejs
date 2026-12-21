@@ -3,21 +3,22 @@
   <h1 class="text-center">編集画面</h1>
   <div class="offset-md-3 col-md-6">
     <form action="/spots/<%= spot._id %>?_method=PUT" method="POST" novalidate class="validated-form" enctype="multipart/form-data">
+      <%- include('../partials/csrf') %>
       <div class="mb-3">
         <label for="title" class="form-label">タイトル</label>
-        <input type="text" name="spot[title]" id="title" class="form-control" value="<%= spot.title%>" autofocus required>
+        <input type="text" name="spot[title]" maxlength="100" id="title" class="form-control" value="<%= spot.title%>" autofocus required>
       </div>
       <div class="mb-3">
         <label for="location" class="form-label">場所</label>
-        <input type="text" name="spot[location]" id="location" class="form-control" value="<%= spot.location%>" required>
+        <input type="text" name="spot[location]" maxlength="200" id="location" class="form-control" value="<%= spot.location%>" required>
       </div>
       <div class="mb-3">
         <label for="aim" class="form-label">狙い目</label>
-        <input type="text" class="form-control" id="aim" name="spot[aim]" value="<%= spot.aim %>" required>
+        <input type="text" class="form-control" id="aim" name="spot[aim]" maxlength="100" value="<%= spot.aim %>" required>
       </div>
       <div class="mb-3">
         <label for="description" class="form-label">説明</label>
-        <textarea type="text" name="spot[description]" id="description" class="form-control" required><%= spot.description %></textarea>
+        <textarea type="text" name="spot[description]" maxlength="2000" id="description" class="form-control" required><%= spot.description %></textarea>
       </div>
       <div class="mb-3">
         <label for="image" class="form-label" >画像の追加</label>
@@ -25,7 +26,7 @@
       </div>
       <div class=" ms-auto delete-img">
         <% spot.images.forEach(function(img, i) { %>
-          <img src="<%= img.url %>" class="img-thumbnail" alt="">
+          <img src="<%= imageUrl(img.url) || defaultImageUrl %>" class="img-thumbnail" alt="">
             <input type="checkbox" name="deleteImages[]" id="image-<%= i %>" value="<%= img.filename %>">
             <div class="form-check-inline">
               <label for="image-<%= i %>">削除する</label>
@@ -33,7 +34,7 @@
         <% }) %>
       </div>
       <div class="mb-3 text-end">
-        <button class="btn btn-info" id="loadingBtn" onclick="showSpinner()">更新する</button>
+        <button class="btn btn-info" type="submit">更新する</button>
       </div>
     </form>
     <div class=" mb-3 text-end">
@@ -41,10 +42,3 @@
     </div>
   </div>
 </div>
-
-<script>
-  function showSpinner() {
-    const btn = document.getElementById("loadingBtn");
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> 更新中...';
-    btn.disabled = true;
-</script>

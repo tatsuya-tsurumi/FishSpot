@@ -7,13 +7,17 @@ const registration = Joi.object({
   email: Joi.string().trim().lowercase().max(254).email().required(),
   password: Joi.string().min(15).max(128).required()
 });
+const login = Joi.object({
+  username: Joi.string().max(1024).required(),
+  password: Joi.string().max(1024).required()
+}).required();
 const duplicateMessage = '登録できませんでした。入力を確認してください。';
 const loginMessage = 'ユーザー名またはパスワードが正しくありません。';
 
 module.exports.renderRegister = (req, res) => res.render('users/register');
 
 module.exports.register = async (req, res, next) => {
-  const { error, value } = registration.validate(req.body || {}, { stripUnknown: true });
+  const { error, value } = registration.validate(req.body || {});
   if (error) {
     return res.status(400).render('users/register', {
       error: ['ユーザー名は3〜30文字（文字・数字・_・-）、パスワードは15〜128文字です。メールアドレスの形式も確認してください。']
@@ -44,9 +48,7 @@ module.exports.renderLogin = (req, res) => res.render('users/login');
 
 module.exports.login = (req, res, next) => {
   const rejectLogin = () => res.status(401).render('users/login', { error: [loginMessage] });
-  const { username, password } = req.body || {};
-  if (typeof username !== 'string' || !username || username.length > 1024 ||
-      typeof password !== 'string' || !password || password.length > 1024) return rejectLogin();
+  if (login.validate(req.body).error) return rejectLogin();
 
   const returnTo = req.session.returnTo;
   const target = /^\/spots\/(new|[\da-f]{24}\/edit)$/i.test(returnTo) ? returnTo : '/spots';

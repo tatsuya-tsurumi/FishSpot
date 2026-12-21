@@ -20,6 +20,7 @@ const LocalStrategy = require('passport-local');
 const session = require('express-session');
 const flash = require('connect-flash');
 const helmet = require('helmet');
+const { protectForms } = require('./csrf');
 
 const User = require('./models/user');
 const spotRoutes = require('./routes/spots');
@@ -53,6 +54,18 @@ const sessionConfig = {
     maxAge: sessionSeconds * 1000
   }
 };
+app.locals.defaultImageUrl = 'https://res.cloudinary.com/dhlpu00lv/image/upload/v1740789149/YelpCamp/t8y4sq8oumsv2hjn0j29.jpg';
+app.locals.mapboxToken = process.env.MAPBOX_TOKEN;
+app.locals.imageUrl = (value) => {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && url.hostname === 'res.cloudinary.com' &&
+        !url.port && !url.username && !url.password) return url.href;
+  } catch {
+    // Invalid legacy URLs use the default image.
+  }
+  return null;
+};
 app.locals.clearSessionCookie = (res) => {
   const { httpOnly, sameSite, secure, path = '/' } = sessionConfig.cookie;
   res.clearCookie(sessionConfig.name, { httpOnly, sameSite, secure, path });
@@ -62,54 +75,42 @@ app.engine('ejs', ejsMate);
 app.set('view engine', 'ejs');
 
 app.set('views', path.join(__dirname, 'views'));
-app.use(express.static(path.join(__dirname, "public")));
-app.use(express.urlencoded({ extended: true}));
-app.use(methodOverride('_method'));
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      baseUri: ["'none'"],
+      objectSrc: ["'none'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+      scriptSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/',
+        'https://api.mapbox.com/mapbox-gl-js/'],
+      scriptSrcAttr: ["'none'"],
+      styleSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/',
+        'https://api.mapbox.com/mapbox-gl-js/'],
+      fontSrc: ["'self'"],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://images.unsplash.com'],
+      connectSrc: ["'self'", 'https://api.mapbox.com', 'https://events.mapbox.com'],
+      workerSrc: ["'self'", 'blob:'],
+      upgradeInsecureRequests: isProduction ? [] : null
+    }
+  },
+  frameguard: { action: 'deny' },
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  hsts: isProduction ? { maxAge: 31536000, includeSubDomains: false } : false
+}));
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.urlencoded({ extended: true, limit: '32kb', parameterLimit: 32, depth: 2, inflate: false }));
+app.use(methodOverride(req => {
+  const method = req.query._method;
+  if (method === 'PUT' || method === 'DELETE') return method;
+}, { methods: ['POST'] }));
 app.use(session(sessionConfig));
+app.use(protectForms);
 app.use(flash());
 app.use(passport.initialize());
 app.use(passport.session());
-app.use(helmet({
-  contentSecurityPolicy: false,
-}));
-
-// const scriptSrcUrls = [
-//   'https://api.mapbox.com',
-//   'https://cdn.jsdelivr.net',
-//   'https://unpkg.com'
-// ];
-// const styleSrcUrls = [
-//   'https://api.mapbox.com',
-//   'https://cdn.jsdelivr.net'
-// ];
-// const connectSrcUrls = [
-//   'https://api.mapbox.com',
-//   'https://api.tiles.mapbox.com', 
-//   'https://*.tiles.mapbox.com',
-//   'https://events.mapbox.com',
-//   'https://mapbox.com' 
-// ];
-// const fontSrcUrls = [];
-// const imgSrcUrls = [
-//   `https://res.cloudinary.com/${process.env.CLOUDINARY_CLOUD_NAME}/`,
-//   'https://images.unsplash.com',
-//   'https://*.mapbox.com'
-// ];
-
-// app.use(helmet.contentSecurityPolicy({
-//   directives: {
-//     defaultSrc: [],
-//     connectSrc: ["'self'", ...connectSrcUrls],
-//     scriptSrc: ["'unsafe-inline'", "'self'", "'unsafe-eval'", ...scriptSrcUrls],
-//     styleSrc: ["'self'", "'unsafe-inline'", ...styleSrcUrls],
-//     workerSrc: ["'self'", "blob:"],
-//     childSrc: ["blob:"],
-//     objectSrc: [],
-//     frameAncestors: ["'self'"],
-//     imgSrc: ["'self'", 'blob:', 'data', ...imgSrcUrls],
-//     fontSrc: ["'self'", ...fontSrcUrls]
-//   }
-// }));
 
 passport.use(new LocalStrategy(User.authenticate())); 
 //セッションの中にユーザーの情報を詰め込む方法としてserializeUser()を使うと宣言
@@ -139,13 +140,13 @@ app.use('/spots', spotRoutes);
 app.use('/', userRoutes);
 app.use('/spots/:id/reviews', reviewRoutes);
 
+app.use((req, res) => res.status(404).send('ページが見つかりませんでした。'));
 
-
-
-app.use((error, req, res, next) => {
-  if (res.headersSent) return next(error);
+app.use((error, req, res, _next) => {
+  if (res.headersSent) return res.destroy();
   if (error.status === 400) return res.status(400).send('入力を確認してください。');
   if (error.status === 413) return res.status(413).send('入力が大きすぎます。');
+  if (error.status === 415) return res.status(415).send('この送信形式には対応していません。');
   console.error('リクエスト処理でエラーが発生しました');
   res.status(500).send('処理を完了できませんでした。');
 });

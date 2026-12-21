@@ -1,6 +1,7 @@
 const express = require('express');
 const Users = require('../controllers/users');
 const { isLoggedIn } = require('../middleware');
+const { noFormFields } = require('../validation');
 
 const router = express.Router();
 const windowMs = 15 * 60 * 1000;
@@ -40,6 +41,6 @@ router.route('/login')
   .get(Users.renderLogin)
   .post(limitLoginIp, limitLoginAccount, Users.login);
 
-router.post('/logout', isLoggedIn, Users.logout);
+router.post('/logout', isLoggedIn, noFormFields, Users.logout);
 
 module.exports = router;

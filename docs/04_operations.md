@@ -145,6 +145,14 @@ Multer 2で画像をメモリに受け取り、認証・所有者確認、形式
 
 起動時にユーザーの一意索引を準備する。既存DBを使う場合は、公開前に索引が作成できることを確認する。重複等で準備に失敗した場合は起動を停止するため、データを確認してから再開する。
 
+## 入力とセキュリティヘッダーの公開前確認
+
+URLエンコードフォームの上限は32 KiB、32項目、ネスト深さ2。圧縮されたURLエンコードフォームとJSONは受け付けない。画像フォームは最大3ファイル・各5 MiB、テキスト最大8項目・1項目8 KiB。入力エラーは400、CSRF拒否は403、容量超過は413、未対応の送信形式は415。内部エラーは汎用の500を返す。パスワード、Cookie、CSRFトークン、接続先の値をリクエストエラーのログに出さない。
+
+HelmetでCSP、nosniff、フレーム埋め込み拒否、`strict-origin-when-cross-origin` を適用する。本番のみHSTSを1年有効化し、CSPのHTTPSへのアップグレードも本番のみとする。JSとCSSは同一オリジンと利用中のBootstrap・Mapbox CDNのパスを許可する。Mapboxのワーカーに `blob:`、画像には `data:`・`blob:` とCloudinary・Unsplash、通信先にMapboxのAPI・イベントホストを許可する。インラインJS・CSSと `unsafe-eval` は許可しない。 [MapboxのCSP仕様](https://docs.mapbox.com/mapbox-gl-js/guides/security-and-testing/) · [Helmet](https://helmetjs.github.io/)
+
+ブラウザで地図、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP違反記録を確認し、必要な配信先だけを見直す。Phase 3のLeaflet移行時にMapboxの配信元・通信先とblobワーカー許可を見直す。Phase 4の公開HTTPS上でHSTSとCSPを確認する。
+
 ## Git運用
 
 Codexは開始時に `git status`、`git log`、`git fetch`、`origin/develop` との差分を確認する。作業単位で差分と動作を確認し、対象ファイルだけを `git add` してコミットする。確認済みの変更は `git push origin develop` で反映する。

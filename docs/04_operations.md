@@ -1,31 +1,148 @@
 # 04 運用方針
 
-## 費用と本番環境
+## 外部サービスの確認状況
 
-初期費用・月額運用費は原則0円。Renderの提供URLを利用し、独自ドメインや生成AI APIは使用しない。開発用と本番用の外部設定を分け、秘密値は環境変数で管理する。公開前に実アカウントの利用条件、支払手段の要否、超過時の動作と課金防止手段を確認する。0円での運用を確認できないサービスは、代替手段や機能縮小を検討する。有料契約はユーザー承認が必要。
+初期費用・月額運用費は原則0円。Renderの提供URLを使い、生成AI APIは使用しない。開発用と本番用の設定を分離する。有料契約はユーザー承認が必要。以下は公式仕様とユーザー報告に基づく。アカウント設定の変更や本番接続確認は未実施。
 
-| サービス | 採用条件・確認事項 |
+- **確認済み（ユーザー報告）**。Mapboxの既存アカウントにログインし、サブスクリプションなし・カード登録済み・地図利用量0回を確認。開発用トークン `fishspot-dev` を作成し、ローカルで地図を表示できた。
+- **Cloudinary設定済み（ユーザー報告）**。Product Environment `dhlpu00lv`、Free、0.31 / 25 credits、308.21 MB、既存画像・動画146件、Dynamic folders。フォルダと開発キーはいずれも `fishspot-dev`。ConsoleでグローバルロールMedia Library Userを確認し、既存のMaster Adminキーを設定作業だけに使用して対象フォルダのManagerを付与。Macのzshでセッション保存エラーが出たためBashで再実行し、Admin APIの付与・照合がともに `true`。既存フォルダ・画像・キーは維持する。
+- **Cloudinary未検証**。開発キーでのアップロード・取得・削除、対象外フォルダの拒否、既存コードの `asset_folder` 対応はPhase 2の画像改修へ。本番用フォルダ・キー作成と支払手段の確認は公開準備へ。
+- **Open-Meteo回答待ち**。API取得は前回の簡易検証で成功し、無料β利用についてユーザーが問い合わせ済み。回答まで公開環境でAPIを有効にしない。他の開発は継続する。
+- **未確認**。Render・Atlasの本番アカウント、Gmail APIの送信元・審査・本番配信。Sololioの既存メール方式は未確認。
+
+## 無料枠・超過時・確認手順
+
+| サービス | 無料利用・カード・商用条件 | 上限、課金防止、利用量の確認 |
+| --- | --- | --- |
+| **Render** | Hobby + Free Web ServiceでNode.js・HTTPSを利用可。カードなしで利用できる構成を選ぶ。無料枠の資料・規約に一律の非商用限定は確認できないが、公式は趣味・検証用途向けとし、本番用途を推奨していない。 | ワークスペース共有で750稼働時間/月、Hobbyの転送5 GB/月、ビルド500分/月。カードなしでは転送枠超過でサービス停止、ビルド枠超過で新規ビルド停止。支払手段ありでは超過課金の可能性あり。ビルド支出上限は設定可、転送も含む一括停止上限は確認できず。Dashboard → Billing → Monthly Included Usageを確認。15分アイドルで停止し、再開に約1分。永続DB・画像は外部に保持。 [無料枠](https://render.com/docs/free) · [転送量](https://render.com/docs/outbound-bandwidth) · [ビルド上限](https://render.com/docs/build-pipeline) · [利用規約](https://render.com/terms) |
+| **MongoDB Atlas** | Free（M0）はカード不要で512 MB・最大100操作/秒。小規模のMongoDB接続・アプリDB・セッションに利用可能。本番候補のFreeはMongoDB 8.0で、ローカルの7.0とは接続互換性を確認する。公式無料枠資料に一律の非商用限定は確認できない。運用構成はFreeの制限に従う。 | 1プロジェクト1 Free。転送は7日間で上下各10 GB、超過時はスロットリング。ストレージ容量は固定。Freeの制限内で運用し、Flex/Dedicatedへの変更や有料バックアップを有効にしない。Atlasの対象クラスターのMetricsおよびBillingを確認。Freeのマネージドバックアップは有料プレビューの案内があり前提にしない。 [無料クラスター](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/) · [カード不要の案内](https://www.mongodb.com/resources/products/platform/mongodb-atlas-tutorial) · [制限](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [追加課金](https://www.mongodb.com/docs/atlas/billing/additional-services/) · [利用規約](https://www.mongodb.com/legal/terms-and-conditions/cloud) |
+| **Leaflet＋地理院タイル** | 公開地図として確定。標準地図のリアルタイム表示は出典を明示して利用する。 | 配信の継続性や沿岸の表示はPhase 3で確認。Mapboxは移行前のローカル開発に限定。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) |
+| **Cloudinary** | Freeはカード不要、25 credits。保存・変換・配信で共有し、変換と配信は直近30日で計算。自サービスの本番画像にも利用でき、Upload API、CDN、変換を提供。対象アカウントはFree確認済み。支払手段は未確認。 | Freeの基本枠はソフト上限。超過時は通知され、継続すると停止され得る。基本枠を任意値で止める設定は確認できず。Freeに留め、有料アドオンを使わず、運用側で投稿停止できるようにする。Console Dashboard・Billingでプラン、保存・変換・配信使用量を確認。 [Freeの仕様](https://cloudinary.com/documentation/developer_onboarding_faq_free_plan) · [料金と超過](https://cloudinary.com/documentation/billing_and_plans) · [利用規約](https://cloudinary.com/tou) |
+| **Open-Meteo** | 無料は非商用、カード・キー不要。天気・気温・降水確率・風向・風速、当日・翌日の予報に対応。データのCC BY 4.0表示と、ホストされたAPIの非商用条件を両方守る。 | 上限600回/分、5,000回/時、10,000回/日、300,000回/月。上限超過や規約違反で制限され得る。無料エンドポイントから有料への自動切替はなく、商用は別途契約・キーが必要。アカウント別の無料利用量画面は確認できず、サーバー側で上流リクエスト数・制限応答・キャッシュ率を集計する。 [利用規約](https://open-meteo.com/en/terms) · [料金と上限](https://open-meteo.com/en/pricing) · [API仕様](https://open-meteo.com/en/docs) |
+
+### ユーザーが確認・設定する項目
+
+1. **Render・Atlas**。FishSpot専用のHobbyワークスペースとFreeのサービス種別を確認し、支払手段を追加せず運用できることを確認する。Atlasも専用プロジェクトのFreeを選び、対象DBに限定したユーザーを作り、Renderのサービス画面でConnect → Outboundの範囲をAtlasのIP Access Listに登録する。 [Renderの送信元IP](https://render.com/docs/outbound-ip-addresses) Freeで接続、容量、サーバー停止時の動作、バックアップ・復元を公開前に確認する。稼働時間や容量を確保できなければ、試験公開の範囲を絞るか公開を延期する。
+2. **地図**。Phase 3のLeaflet移行完了後、FishSpotがMapboxを参照していないことを確認し、不要な開発用トークンだけをユーザーが削除する。 [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/)
+3. **Cloudinary**。Phase 2の画像改修で開発用権限の実動作を確認する。公開準備で支払手段と専用本番設定を確認する。
+4. **Open-Meteo**。回答が無料利用可なら採用し、不可なら[気象庁の天気予報](https://www.jma.go.jp/bosai/forecast/)に切り替える。回答がない間も他の作業を継続し、公開時のAPI連携は無効とする。
+
+## Gmail APIによるメール送信
+
+**結論は技術的に利用可能、公開採用は保留。** Sololioで使用中のアドレスを送信元に流用する方針で、Brevoは採用しない。Gmail APIは第一候補。送信元の利用可否、OAuth審査・所有ドメイン要件、Sololioとの送信枠の共有が未解決。いずれかの条件を満たせなければメール認証・再設定の延期を提案し、既存のPassportログインを維持する。
+
+| 項目 | 公式仕様とFishSpotでの扱い |
 | --- | --- |
-| Render | 無料Webサービスの利用を想定。コールドスタートを許容し、通常時の3秒目標とは別に評価する。プロセス再起動で気象キャッシュは消える。 [無料プラン](https://render.com/docs/free) |
-| MongoDB Atlas | Freeクラスターを想定。マネージドバックアップは通常利用できる前提にせず、自前での取得・復元方法を確認する。 [Freeクラスターの制限](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) |
-| Mapbox | 地図表示に使用。ブラウザ公開トークンは最小権限・公開URL制限を確認する。利用枠、超過時の課金、課金を防ぐ手段を本番アカウントで確認する。 [料金](https://www.mapbox.com/pricing) · [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/) |
-| Cloudinary | 投稿画像の保存・配信。無料枠と保存・変換・配信の消費量、画像のバックアップ方法を確認する。 [プランと課金](https://cloudinary.com/documentation/billing_and_plans) |
-| Open-Meteo | 無料の非商用条件を満たす場合に採用する。利用量を確認し、データ提供元を表示する。 [利用規約](https://open-meteo.com/en/terms) · [料金と上限](https://open-meteo.com/en/pricing) |
+| 送信元・宛先 | 認可したGmail/Workspaceメールボックス、または送信元として設定済みの確認済みエイリアスを使う。そのアドレスが単なる転送先や別サービスの送信元の場合、利用できるとは限らない。Gmailの第三者アドレスのSend asは継続と最新案内にあるが、対象アドレスをAPI送信で使えるかは確認する。一般利用者のアドレスへ1通ずつ送信でき、受信者によるOAuth認可は不要。 [送信API](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send) · [エイリアス設定](https://support.google.com/mail/answer/22370) · [第三者アドレスの最新案内](https://support.google.com/mail/answer/17101213?hl=en-GBRefer) |
+| HTTPS・費用 | Render FreeからGmailのHTTPS APIを呼び出せる構成。実送信は未検証。Google Cloudプロジェクトが必要で、採用時はFishSpot専用プロジェクト・OAuthクライアントに分離する。Standard Tierは初期・月額料金0円、カードとCloud Billingの紐付け不要。Scaled Tierに切り替えない。既存Workspace契約の費用は別。 [Googleの料金区分](https://developers.google.com/workspace/guides/quota-pricing) · [Renderの送信制限](https://render.com/docs/outbound-connections) |
+| 無料利用上限 | Gmail送信枠は個人Gmailが通常500通/日、Workspaceが通常2,000通/日（試用は500通）。APIにも分単位の上限があり、公式掲載値はプロジェクト120万、ユーザー・プロジェクト6,000 quota units/分、`messages.send` は100 units/回。実アカウント・プロジェクト適用値を確認する。アプリ内の送信上限はメールボックス枠より十分低く設定し、枠超過時は送信を止める。 [個人Gmail](https://support.google.com/mail/answer/22839) · [Workspace](https://knowledge.workspace.google.com/admin/gmail/gmail-sending-limits-in-google-workspace) · [APIクォータ](https://developers.google.com/workspace/gmail/api/guides/quotas) |
+| OAuth方式と最小権限 | 運営者がOAuth 2.0認可コードフローで初回のみ同意。Web Server方式で `access_type=offline` を指定し、サーバーにリフレッシュトークンを保管してアクセストークンを自動更新する。権限は送信専用の `https://www.googleapis.com/auth/gmail.send`（Sensitive）のみ。Gmailの読み取りやメール設定変更権限は要求しない。 [Web Server認可](https://developers.google.com/identity/protocols/oauth2/web-server) · [Gmailスコープ](https://developers.google.com/workspace/gmail/api/auth/scopes) |
+| TestingとProduction | ExternalのTestingは指定テストユーザーのみ認可でき、`gmail.send` のリフレッシュトークンは7日で失効する。ExternalのIn productionにはこのTesting固有の7日期限がない。パスワード変更、取り消し、6か月未使用などでは失効し得る。通常は自動更新し、`invalid_grant` 発生時だけ運営者に知らせ、再認可まで送信機能を停止する。 [Google Auth Platform](https://support.google.com/cloud/answer/15544987) · [トークン失効条件](https://developers.google.com/identity/protocols/oauth2#expiration) |
+| 審査・独自ドメイン | 公開用のExternal OAuthでSensitive scopeを使う場合は原則審査。例外の適否はGoogleに確認する。Personal modeは作成者だけが認可でき、審査とTestingの7日制限はないが、一般向けβの裏側で単一運営者が送信する用途への適用は未確認。認可する運営者とメール受信者は別。審査が必要な場合、Googleは所有確認済みドメイン上の公開ホームページ等を求める。Render提供URLだけで満たせるとは確認できていない。 [Sensitive scope審査](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification) · [例外](https://support.google.com/cloud/answer/13464323) · [ドメインの要件](https://developers.google.com/identity/protocols/oauth2/policies) |
 
-公開資料を参照した段階。アカウント確認、設定変更、デプロイ、バックアップおよび復元は未実施。
+**Sololioへの影響。** 現行の送信方式は未確認。両サービスが同じGmailメールボックスから送る場合、別Cloudプロジェクト・別OAuthクライアントでも、API・SMTP・Webなどでメールボックス単位の送信枠を共有する。使い過ぎやアカウント側の制限はSololioにも及び得るため、完全な無影響は保証できない。設定・既存認証情報は流用・変更せず、メールボックスが共通か、平常・ピークの送信数に余裕があるか、制限時にFishSpotだけを停止できるかを先に確認する。無影響が必須で共通枠を分離できない場合は見送る。 [Gmail APIの送信制限とエラー](https://developers.google.com/workspace/gmail/api/guides/handle-errors#mail-sending-limits)
 
-## 定常運用
+**採用後の運用案。** 認証・再設定リンクを本人の操作に応じて送信し、宛先・IP・全体の上限と再送間隔を設ける。API応答成功は到達確認と区別する。OAuth client secretとrefresh tokenはRenderのサーバー側の秘密設定に保管し、開発用と分ける。Git、ブラウザ、チャット、ログ、バックアップに含めない。通常運用は送信件数・429・失効・到達性の確認。開発・検証は3〜5人日、Googleの確認・審査や設定待ちは別。 [認証情報の管理](https://developers.google.com/identity/protocols/oauth2/resources/best-practices)
 
-- **原則毎日**、問い合わせと通報を確認する。釣り禁止・立入禁止、権利侵害、その他誤情報は出典や管理者案内を確認し、必要に応じて修正・非公開化する。
-- **週1回**、稼働状況、利用者数、投稿数、外部サービス利用量、バックアップ結果を確認する。定期確認の目安は週10〜15分。集計方法と運営者の操作手段は詳細設計で決める。
-- 障害・脆弱性の影響を確認し、必要に応じて該当機能を停止する。掲載情報には確認日と出典を示し、当日の利用可否は施設の案内に誘導する。
+**ユーザー確認事項。** 既存アドレスが個人Gmail、Workspace、確認済みSend as、その他のどれか。Sololioの現在の送信サービスと認証方式、同一メールボックス使用の有無、送信数・上限、送信障害時の許容範囲。値やキーの共有は不要。あわせて運営者だけがOAuth認可する構成での審査・ドメイン条件を確認し、条件が揃ってからユーザーが課金なしの専用プロジェクト・OAuth設定と少数受信者への到達確認を行う。今回は未実施。
 
-## バックアップと復元
+## Open-Meteoへの問い合わせ
 
-- DBと投稿画像を週1回取得し、4週間保持する目安とする。個人情報を含むバックアップを暗号化し、アクセスを制限する。
-- 公開前に、隔離した復元先で最低1回、DBと画像の対応や表示を確認する。退会などで削除済みの個人情報が再公開されないように、削除の記録と復元時の扱いを詳細設計で決める。
-- 取得・保管・復元の具体的な手順は、本番構成と無料枠を確認したうえで整備する。
+送信先 **info@open-meteo.com**。ユーザー送信済み、回答待ち。 [公式利用規約・連絡先](https://open-meteo.com/en/terms)
 
-## 公開前の確認
+**Subject: Free API eligibility for FishSpot, a free fishing-spot beta in Japan**
 
-HTTPS、秘密設定、認証・認可、投稿・画像制限、専用の運営画面を前提としない通報対応、利用規約とプライバシーポリシー、掲載データと出典、PC・スマートフォンの本番表示、バックアップ復元を確認する。運用チェックリストはPhase 4で作成し、公開可否はユーザーが判断する。
+> Hello Open-Meteo team,
+>
+> I’m an independent developer preparing a free public beta of FishSpot, a web service for finding fishing spots in Japan. The beta will have no advertising, paid features, or revenue. I may monetize the service in the future.
+>
+> I’d like to show weather conditions, temperature, wind speed and direction, and precipitation probability on fishing-spot detail pages. Forecasts would be fetched server-side, cached for about one hour, and attributed to Open-Meteo. I expect usage to remain within the free API limits.
+>
+> Would this beta qualify for your free, non-commercial API? If I later introduce advertising or paid features, would it be sufficient to switch to a paid commercial subscription before enabling them?
+>
+> Thank you for your help.
+
+## Cloudinaryの権限設計
+
+### 提案と確認結果
+
+開発 `fishspot-dev`、本番 `fishspot-prod` を別のフォルダとして作成し、それぞれ専用のProduct Environment API Keyを使う。キーのグローバルロールは **Media Library User**。名前で分けるだけなら分類に留まるが、次のフォルダロールを付与すると、対象の管理・更新操作をCloudinary側でも制限できる。公開配信URLの閲覧制限とは別であり、通常の公開画像はURLを知る人が閲覧できる。既存フォルダ・キー・画像は維持する。 [APIキー権限](https://cloudinary.com/documentation/developer_onboarding_faq_find_credentials) · [フォルダロール](https://cloudinary.com/documentation/dam_admin_system_roles_permissions) · [公開配信](https://cloudinary.com/documentation/upload_parameters)
+
+| 操作 | 公式仕様で必要な権限・設計 |
+| --- | --- |
+| 画像アップロード | 署名付きUpload API。対象フォルダのContributor以上で追加できる。Media Library User単独では対象フォルダへの権限は得られない。 |
+| 画像取得 | 公開表示は配信URLを使用。フォルダ内の管理上の閲覧・ダウンロードはViewer以上。Admin APIによる一覧取得を使う場合は、対象フォルダに限定したエンドポイントの動作を実機確認する。 |
+| 画像削除 | 個別のUpload API `destroy` を使用。標準フォルダロールではManagerが削除を含む。対象フォルダに限ったManagerをアプリキーの第一候補とする。特定API操作だけに絞るカスタムロールはEnterprise向け。 |
+| バックアップ | β版はDBの公開画像リストか対象フォルダのダウンロードから、ローカルに画像と対応表を保存する案。必要なら運営用のフォルダViewerを使う。Cloudinary自動バックアップ自体はFreeでも可能だが保存クレジットを消費し、外部バケットは有料限定。バックアップ設定と世代復元はランタイムキーに求めない。 |
+
+[Upload API](https://cloudinary.com/documentation/image_upload_api_reference) · [削除API](https://cloudinary.com/documentation/delete_assets) · [バックアップ](https://cloudinary.com/documentation/backups_and_version_management)
+
+### 設定手順の記録（開発は完了）
+
+1. Cloudinary Console → Settings → Billingでプランと有料アドオンを確認。対象Product EnvironmentのDashboardで保存量・変換・配信量を確認し、必要に応じてReportsで内訳を見る。DashboardのFolder mode表示かSettings → Product Environments → 対象のEditでFixed/Dynamicを確認する。切替は行わない。 [請求の確認](https://cloudinary.com/documentation/billing_and_plans) · [使用量](https://cloudinary.com/documentation/developer_onboarding_faq_track_credits) · [フォルダモード](https://cloudinary.com/documentation/folder_modes)
+2. 対象環境のMedia Library → Foldersでルートに `fishspot-dev` を新規作成。Settings → API Keys → 開発キー `fishspot-dev` のAssign RolesでMedia Library Userを確認する。既存の `FishSpot` フォルダ、画像、他のキーには変更を加えない。 [フォルダと共有](https://cloudinary.com/documentation/dam_folders_collections_sharing)
+3. APIキーへのフォルダ割当はConsoleのShare画面ではできない。無料プランもAdmin APIで付与可能。対象環境でフォルダ権限の付与ができる**運営用のProduct Environment認証**を一時使用する。管理用キーを開発・本番の `.env` に入れず、ひとつの作業端末でのみ使用する。Macでは確認済みのBashで実行する `curl`・`jq` の手順。キー識別子は非表示で読み取り、各curlで聞かれる管理用API secretはプロンプトに入力する。値をコマンド文字列、ログ、チャット、履歴に貼らない。
+
+   ```sh
+   (
+     set +x
+     set -eu
+     set -o pipefail
+     printf 'Cloud name: '
+     IFS= read -r cld_cloud </dev/tty
+     printf '管理用APIキー識別子: '
+     IFS= read -rs cld_admin </dev/tty
+     printf '\n開発用APIキー識別子（secretではない）: '
+     IFS= read -rs cld_dev </dev/tty
+     printf '\n'
+     case "$cld_cloud" in ''|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
+     test -n "$cld_admin" && test -n "$cld_dev" && test "$cld_admin" != "$cld_dev" || exit 1
+     cld_base="https://api.cloudinary.com/v1_1/$cld_cloud"
+
+     # 一意のルートフォルダだけを対象にする。
+     cld_folder_id=$(
+       curl --fail --silent --show-error --user "$cld_admin" "$cld_base/folders" |
+         jq -er '[.folders[] | select(.path == "fishspot-dev") | .external_id]
+                 | if length == 1 and (.[0] | type == "string" and length > 0)
+                   then .[0] else error("fishspot-dev external_id not found or ambiguous") end'
+     )
+     cld_folder_url="$cld_base/folder_operations/invite/$cld_folder_id"
+
+     # 既存の許可が表示された場合は確認結果を見てから付与を判断する。
+     curl --fail --silent --show-error --user "$cld_admin" "$cld_folder_url" |
+       jq '.shared_with[]? | {type, roles: [.roles[]? | {name, inherited}]}'
+
+     printf '対象はルートの fishspot-dev です。Managerを付与する場合は yes: '
+     IFS= read -r cld_confirm </dev/tty
+     test "$cld_confirm" = yes || exit 0
+     jq -n --arg id "$cld_dev" '{
+       principal: {id: $id, type: "apiKey"},
+       operation: "add",
+       roles: ["cld::role::folder::manager"]
+     }' |
+       curl --fail --silent --show-error --user "$cld_admin" \
+         --header 'Content-Type: application/json' --data-binary @- "$cld_folder_url" |
+       jq -e '.success == true'
+
+     # 割り当てを照合し、識別子は表示しない。
+     curl --fail --silent --show-error --user "$cld_admin" "$cld_folder_url" |
+       jq -e --arg id "$cld_dev" '
+         any(.shared_with[]?; .type == "apiKey" and .id == $id and
+         any(.roles[]?; .id == "cld::role::folder::manager" and .inherited != true))'
+   )
+   ```
+
+   `external_id` が表示ページにない場合は公式のページング手順で対象を探す。権限エラー・対象不明・想定外の付与があった場合は手順を止めて確認する。設定後はSettings → API Keys → View Accessでも開発キーの対象範囲と余分なグローバル権限がないことを確認する。 [フォルダ割当手順](https://cloudinary.com/documentation/permissions_assign_roles_api#assign_folder_roles_via_the_admin_api) · [Admin API](https://cloudinary.com/documentation/admin_api#folder_operations) · [アクセス確認](https://cloudinary.com/documentation/dam_admin_role_management)
+4. **後続の画像検証**。開発キーで `fishspot-dev` に使い捨て画像1枚を署名付きで追加し、公開URL取得・必要な管理取得・個別削除を確認する。権限がない別のテストフォルダでは、使い捨て画像への管理取得・書き込み・削除が拒否されることを確認する。公開URLの閲覧は管理権限のテストに使わない。想定外に操作が通ったら画像投稿を保留し、権限を再調査する。開発の確認後に本番専用キー・フォルダについて同様の分離を確認する。
+
+### 既存コードとの互換性
+
+現行はCloudinary SDK v2インターフェースと `multer-storage-cloudinary` で署名付きアップロードし、`folder: 'FishSpot'` に固定。DBの `filename` はCloudinaryの `public_id`、`url` は配信用です。キーの差し替えだけでは、専用フォルダへの保存になりません。Fixed modeは `folder`、Dynamic modeは `asset_folder` を明示する設計とし、削除先はフォルダ名やURLから組み立てずAPIが返したIDを使います。旧データの保存先は移動せず、対象画像か確認する。依存更新後のSDK・権限・各APIの連携は未検証です。 [現行画像設定](../cloudinary/index.js) · [既存アダプター](https://github.com/affanshahid/multer-storage-cloudinary) · [フォルダモード](https://cloudinary.com/documentation/folder_modes)
+
+## 定常運用と復元
+
+- **原則毎日**、問い合わせと通報を確認。通報は受付から原則90日保持し、未解決の場合は対応完了まで保持してから削除する。90日を過ぎて対応完了したものは次回の確認時に削除する。釣り禁止・立入禁止、権利侵害、その他誤情報を管理者の案内と照合し、訂正・非公開化を判断する。
+- **週1回**、稼働状況、利用者数、投稿数、利用枠、バックアップを確認。定期確認の目安は週10〜15分で、バックアップ・障害・通報対応そのものの作業時間は別に計測する。
+- **バックアップ案**。Atlasの対象アプリDBを `mongodump` で取得し、同じ時点のアプリ管理画像・対応表と合わせて週1回、暗号化・アクセス制限して4週間保持する。Freeでは `--oplog` を使えないため、整合性が必要な取得中は投稿更新を一時停止する案。 [Atlasバックアップ手段](https://www.mongodb.com/docs/atlas/backup-restore-cluster/) · [Freeの制限](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/)
+- 削除記録は復元するバックアップと別に保持する。事前に隔離先で、復元、削除再適用、画像対応、公開前確認を最低1回行う。Atlas側の仕様・権限や実際の画像取得は未検証。バックアップにはセッションを含めない。
+- **公開判定**。HTTPS、認証・認可、投稿・画像、通報、利用規約・プライバシーポリシー、外部費用、データと出典、PC・スマートフォン、復元を確認する。判断はユーザーが行う。

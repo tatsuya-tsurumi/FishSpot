@@ -135,9 +135,15 @@
    `external_id` が表示ページにない場合は公式のページング手順で対象を探す。権限エラー・対象不明・想定外の付与があった場合は手順を止めて確認する。設定後はSettings → API Keys → View Accessでも開発キーの対象範囲と余分なグローバル権限がないことを確認する。 [フォルダ割当手順](https://cloudinary.com/documentation/permissions_assign_roles_api#assign_folder_roles_via_the_admin_api) · [Admin API](https://cloudinary.com/documentation/admin_api#folder_operations) · [アクセス確認](https://cloudinary.com/documentation/dam_admin_role_management)
 4. **後続の画像検証**。開発キーで `fishspot-dev` に使い捨て画像1枚を署名付きで追加し、公開URL取得・必要な管理取得・個別削除を確認する。権限がない別のテストフォルダでは、使い捨て画像への管理取得・書き込み・削除が拒否されることを確認する。公開URLの閲覧は管理権限のテストに使わない。想定外に操作が通ったら画像投稿を保留し、権限を再調査する。開発の確認後に本番専用キー・フォルダについて同様の分離を確認する。
 
-### 既存コードとの互換性
+### 画像の処理と整合性
 
-Multer 2で画像をメモリに受け取り、認証・所有者確認、形式とデコードの検証を経て、Cloudinary公式SDKの `upload_stream` で署名付き送信する。開発はDynamic foldersの `fishspot-dev` を使用し、本番は `CLOUDINARY_ASSET_FOLDER` を明示する。既存DBの `url` は配信URL、`filename` は `public_id` として維持する。保存失敗時は新規画像を削除する。差し替えではDB更新の成功後に旧画像を削除し、削除失敗は運営対応用に記録する。圧縮・リサイズ・EXIF除去は後続対応。 [画像設定](../cloudinary/index.js) · [公式SDK](https://cloudinary.com/documentation/node_image_and_video_upload)
+開発は `fishspot-dev`、本番は別の `CLOUDINARY_ASSET_FOLDER` と専用キーを設定する。認証・所有者・CSRFを確認した後、Sharpで変換したWebPを `asset_folder` 指定、ランダムな `public_id`、`overwrite: false` でアップロードする。保存形式は従来どおり `url` が `secure_url`、`filename` が `public_id`。既存のJPEG/PNGも従来のURLで表示する。 [画像設定](../cloudinary/index.js) · [Cloudinary Upload API](https://cloudinary.com/documentation/image_upload_api_reference)
+
+- 途中でアップロードを失敗したら成功が確認できた新規画像を削除する。DBの入力拒否・一意制約違反・更新競合では、その操作でアップロードした画像のみ削除する。
+- 差し替えとスポット削除は、MongoDBが変更を確定してから旧画像を削除する。Cloudinaryの削除失敗では画面に通知し、ログに対象の `public_id` を記録する。DB更新は維持する。
+- アップロードやDB書き込みの結果が通信エラー等で不明なときは、ログのスポットIDや `public_id` を手がかりに、まずDBに参照が残っているか確認する。参照されている画像は維持し、参照がなく対象画像が残っていれば管理画面でその1枚の削除を再試行する。CDN上の画像表示だけで削除成否を判断しない。
+
+**Phase 2-4の開発用キーによる実接続結果**。開発用フォルダでは署名付きアップロード、認証付き取得、公開URL取得、削除が成功した。検証用フォルダへのアップロードはHTTP 403で拒否された。同フォルダに準備済みの画像の認証付き取得・削除は、その `public_id` の確認待ち。公開URLで取得できるかどうかは管理権限の判定に使わない。分離の最終確認を画像機能の公開条件とする。 [Dynamic folders](https://cloudinary.com/documentation/folder_modes_in_integrations) · [フォルダの権限](https://cloudinary.com/documentation/dam_admin_system_roles_permissions)
 
 ## 認証・セッションの公開前確認
 

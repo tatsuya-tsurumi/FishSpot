@@ -15,10 +15,12 @@ module.exports.isLoggedIn = (req, res, next) => {
 module.exports.isAuthor = async (req, res, next) => {
   const { id } = req.params;
   const spot = await Spot.findById(id);
-  if(!spot.author.equals(req.user._id)) {
+  if (!spot) return res.status(404).send('スポットが見つかりませんでした');
+  if (!spot.author?.equals(req.user._id)) {
     req.flash('error', 'そのアクションの権限がありません');
     return res.redirect(`/spots/${id}`);
   }
+  req.spot = spot;
   next();
 };
 

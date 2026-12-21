@@ -143,7 +143,14 @@
 - 差し替えとスポット削除は、MongoDBが変更を確定してから旧画像を削除する。Cloudinaryの削除失敗では画面に通知し、ログに対象の `public_id` を記録する。DB更新は維持する。
 - アップロードやDB書き込みの結果が通信エラー等で不明なときは、ログのスポットIDや `public_id` を手がかりに、まずDBに参照が残っているか確認する。参照されている画像は維持し、参照がなく対象画像が残っていれば管理画面でその1枚の削除を再試行する。CDN上の画像表示だけで削除成否を判断しない。
 
-**Phase 2-4の開発用キーによる実接続結果**。開発用フォルダでは署名付きアップロード、認証付き取得、公開URL取得、削除が成功した。検証用フォルダへのアップロードはHTTP 403で拒否された。同フォルダに準備済みの画像の認証付き取得・削除は、その `public_id` の確認待ち。公開URLで取得できるかどうかは管理権限の判定に使わない。分離の最終確認を画像機能の公開条件とする。 [Dynamic folders](https://cloudinary.com/documentation/folder_modes_in_integrations) · [フォルダの権限](https://cloudinary.com/documentation/dam_admin_system_roles_permissions)
+**Phase 2-4の開発用キーによる実接続結果**。開発用フォルダでは署名付きアップロード、認証付き取得、公開URL取得、削除が成功した。権限を付与していない `fishspot-permission-test` へのアップロードはHTTP 403で拒否された。同フォルダの指定画像だけを対象に、以下の操作も確認した。
+
+| 操作 | HTTP | Cloudinaryのエラー（環境識別子を省略） |
+| --- | --- | --- |
+| Admin APIでの認証付き情報取得 | 403 | `Request forbidden due to missing permissions (actions=["read"])` |
+| Upload APIでの署名付き削除 | 403 | `Request forbidden due to missing permissions (actions=["delete"])` |
+
+開発用キーでのフォルダ権限分離は確認済み。残存検証では公開配信用URLからの取得は行っていない。本番専用のキー・フォルダでも、同様の確認を画像機能の公開前に実施する。 [Dynamic folders](https://cloudinary.com/documentation/folder_modes_in_integrations) · [フォルダの権限](https://cloudinary.com/documentation/dam_admin_system_roles_permissions)
 
 ## 認証・セッションの公開前確認
 

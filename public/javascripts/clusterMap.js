@@ -14,9 +14,7 @@ mapboxgl.accessToken = mapToken;
     map.on('load', () => {
         map.addSource('spots', {
             type: 'geojson',
-            data: {
-              features: spots
-            },
+            data: spots,
             cluster: true,
             clusterMaxZoom: 14, 
             clusterRadius: 50 
@@ -92,7 +90,14 @@ mapboxgl.accessToken = mapToken;
         });
 
         map.on('click', 'unclustered-point', (e) => {
-          const {popupMarkup} = e.features[0].properties;
+          const { id, title, location } = e.features[0].properties;
+          const content = document.createElement('div');
+          const link = document.createElement('a');
+          link.href = '/spots/' + encodeURIComponent(id);
+          link.textContent = title;
+          const address = document.createElement('p');
+          address.textContent = location;
+          content.append(link, address);
             const coordinates = e.features[0].geometry.coordinates.slice();
 
             if (['mercator', 'equirectangular'].includes(map.getProjection().name)) {
@@ -103,7 +108,7 @@ mapboxgl.accessToken = mapToken;
 
             new mapboxgl.Popup()
                 .setLngLat(coordinates)
-                .setHTML(popupMarkup)
+                .setDOMContent(content)
                 .addTo(map);
         });
 

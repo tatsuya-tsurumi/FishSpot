@@ -1,15 +1,45 @@
 const express = require('express');
-const router = express.Router();
 const Users = require('../controllers/users');
+const { isLoggedIn } = require('../middleware');
+
+const router = express.Router();
+const windowMs = 15 * 60 * 1000;
+
+function limitRequests(limit, keyFor = req => req.ip) {
+  const counts = new Map();
+  let resetAt = 0;
+  return (req, res, next) => {
+    const now = Date.now();
+    if (now >= resetAt) {
+      resetAt = now + windowMs;
+      counts.clear();
+    }
+
+    const key = keyFor(req);
+    const count = counts.get(key) || 0;
+    if (count >= limit || (!count && counts.size >= 10000)) {
+      res.set('Retry-After', String(Math.ceil((resetAt - now) / 1000)));
+      return res.status(429).send('試行回数が上限に達しました。時間をおいて再度お試しください。');
+    }
+    counts.set(key, count + 1);
+    next();
+  };
+}
+
+const limitLoginIp = limitRequests(20);
+const limitLoginAccount = limitRequests(10, req => {
+  const name = req.body?.username;
+  return JSON.stringify([req.ip, typeof name === 'string' ? name.slice(0, 1024) : '']);
+});
 
 router.route('/register')
   .get(Users.renderRegister)
-  .post(Users.register);
+  .post(limitRequests(5), Users.register);
 
-  router.route('/login')
+router.route('/login')
   .get(Users.renderLogin)
-  .post(Users.login);
+  .post(limitLoginIp, limitLoginAccount, Users.login);
 
-router.get('/logout', Users.logout)
+router.post('/logout', isLoggedIn, Users.logout);
 
 module.exports = router;

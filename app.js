@@ -1,8 +1,14 @@
-//dotenvを使えるようにする。if文は本番環境用でなければという意味
-//本番では別の方法で環境変数を使うため
-if(process.env.NODE_ENV !== 'process') {
-  require('dotenv').config();
-};
+const isProduction = process.env.NODE_ENV === 'production';
+if (!isProduction) require('dotenv').config();
+
+const requiredSettings = ['SECRET', 'MAPBOX_TOKEN'];
+if (isProduction) requiredSettings.push('DB_URL');
+const missingSettings = requiredSettings.filter(name => !process.env[name]?.trim());
+if (missingSettings.length) {
+  console.error('必須環境変数が設定されていません:', missingSettings.join(', '));
+  process.exit(1);
+}
+
 const express = require('express');
 const app = express();
 const path = require('path');
@@ -20,46 +26,37 @@ const spotRoutes = require('./routes/spots');
 const userRoutes = require('./routes/users');
 const reviewRoutes = require('./routes/reviews');
 const { MongoStore } = require('connect-mongo');
-// const dbUrl = process.env.DB_URL
-const dbUrl = process.env.DB_URL || 'mongodb://localhost:27017/fish-spot';
+const dbUrl = process.env.DB_URL || 'mongodb://127.0.0.1:27017/fish-spot';
+const secret = process.env.SECRET;
+const sessionSeconds = 7 * 24 * 60 * 60;
 
+if (isProduction && process.env.RENDER === 'true') app.set('trust proxy', 1);
 
-// 'mongodb://localhost:27017/fish-spot'
-mongoose.connect(dbUrl)
-  .then(() => {
-    console.log('MongoDBコネクションOK');
-  })
-  .catch(err => {
-    console.log('MongoDBコネクションエラー');
-    console.log(err);
-  });
+const store = MongoStore.create({
+  mongoUrl: dbUrl,
+  ttl: sessionSeconds,
+  crypto: { secret }
+});
+store.on('error', () => console.error('セッションストアでエラーが発生しました'));
 
-  const secret = process.env.SECRET || 'mysecret';
-
-  const store = MongoStore.create({
-    mongoUrl: dbUrl,
-    crypto: {
-      secret,
-      touchAfter: 24 * 3600 
-    }
-  });
-
-  store.on('error', (e) => {
-    console.log('セッションストアエラー', e);
-  })
-
-  const sessionConfig = {
-    name: 'session',
-    store,
-    secret,
-    resave: false,
-    saveUninitialized: true,
-    cookie: {
-      httpOnly: true,
-      // secure: true,
-      maxAge: 1000 * 60 * 60 * 24 * 7
-    }
+const sessionConfig = {
+  name: 'session',
+  store,
+  secret,
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: isProduction,
+    maxAge: sessionSeconds * 1000
   }
+};
+app.locals.clearSessionCookie = (res) => {
+  const { httpOnly, sameSite, secure, path = '/' } = sessionConfig.cookie;
+  res.clearCookie(sessionConfig.name, { httpOnly, sameSite, secure, path });
+};
 
 app.engine('ejs', ejsMate);
 app.set('view engine', 'ejs');
@@ -114,16 +111,21 @@ app.use(helmet({
 //   }
 // }));
 
-//passportに対してローカルストラテジーを使うと宣言してUserのauthenticateという方法でやると宣言
-//authenticate()は宣言していないがpassportLocalMongooseのおかげで宣言しなくても使える
 passport.use(new LocalStrategy(User.authenticate())); 
 //セッションの中にユーザーの情報を詰め込む方法としてserializeUser()を使うと宣言
 passport.serializeUser(User.serializeUser());
-//セッションの中に入っている情報からユーザー情報を取り出す方法としてdeserializeUser()を使うと宣言
-passport.deserializeUser(User.deserializeUser());
+// Keep the existing username stored by Passport, and load only the ID for authorization.
+passport.deserializeUser(async (username, done) => {
+  try {
+    const user = await User.findOne({ username }).select('_id').lean();
+    done(null, user || false);
+  } catch (error) {
+    done(error);
+  }
+});
 
 app.use((req, res, next) => {
-  res.locals.currentUser = req.user;
+  res.locals.currentUser = req.user ? { _id: String(req.user._id) } : null;
   res.locals.success = req.flash('success');
   res.locals.error = req.flash('error');
   next();
@@ -140,8 +142,21 @@ app.use('/spots/:id/reviews', reviewRoutes);
 
 
 
-const port = process.env.PORT || 3000
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error.status === 400) return res.status(400).send('入力を確認してください。');
+  if (error.status === 413) return res.status(413).send('入力が大きすぎます。');
+  console.error('リクエスト処理でエラーが発生しました');
+  res.status(500).send('処理を完了できませんでした。');
+});
 
-app.listen(port, () => {
-  console.log(`ポート${port}でリクエスト待受中`);
+const port = process.env.PORT || 3000;
+async function start() {
+  await mongoose.connect(dbUrl);
+  await User.init();
+  app.listen(port, () => console.log(`ポート${port}でリクエスト待受中`));
+}
+start().catch(() => {
+  console.error('データベースの接続またはユーザー索引の準備に失敗しました');
+  process.exit(1);
 });

@@ -1,11 +1,11 @@
 const express = require('express');
 const router = express.Router({mergeParams: true});
-const { isLoggedIn, isReviewAuthor } = require('../middleware');
+const { isLoggedIn, validSpotId, isReviewAuthor } = require('../middleware');
 const Reviews = require('../controllers/reviews');
 
 
-router.post('/', isLoggedIn, Reviews.createReview);
+router.post('/', isLoggedIn, validSpotId, Reviews.createReview);
 
-router.delete('/:reviewId', isLoggedIn, isReviewAuthor, Reviews.deleteReview);
+router.delete('/:reviewId', isLoggedIn, validSpotId, isReviewAuthor, Reviews.deleteReview);
 
 module.exports = router;

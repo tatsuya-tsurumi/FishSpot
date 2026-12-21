@@ -1,7 +1,7 @@
 const express = require('express');
 const multer = require('multer');
 const sharp = require('sharp');
-const { isLoggedIn, isAuthor } = require('../middleware');
+const { isLoggedIn, validSpotId, isAuthor } = require('../middleware');
 const spots = require('../controllers/spots');
 
 const router = express.Router();
@@ -61,10 +61,10 @@ router.get('/new', isLoggedIn, spots.renderNewForm);
 router.get('/list', spots.showList);
 
 router.route('/:id')
-  .get(spots.showSpot)
-  .put(isLoggedIn, isAuthor, receiveImages, validateImages, spots.updateSpot)
-  .delete(isLoggedIn, isAuthor, spots.deleteSpot);
+  .get(validSpotId, spots.showSpot)
+  .put(isLoggedIn, validSpotId, isAuthor, receiveImages, validateImages, spots.updateSpot)
+  .delete(isLoggedIn, validSpotId, isAuthor, spots.deleteSpot);
 
-router.get('/:id/edit', isLoggedIn, isAuthor, spots.renderEditForm);
+router.get('/:id/edit', isLoggedIn, validSpotId, isAuthor, spots.renderEditForm);
 
 module.exports = router;

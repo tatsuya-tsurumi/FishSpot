@@ -4,9 +4,23 @@ const geocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapBoxToken = process.env.MAPBOX_TOKEN;
 const geocoder = geocoding({ accessToken: mapBoxToken });
 
+function mapFeature(spot) {
+  const coordinates = spot.geometry?.coordinates;
+  if (coordinates?.length !== 2 || !coordinates.every(Number.isFinite)) return null;
+  return {
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [...coordinates] },
+    properties: { id: String(spot._id), title: spot.title ?? '', location: spot.location ?? '' }
+  };
+}
+
+function mapSpots(spots) {
+  return { type: 'FeatureCollection', features: spots.map(mapFeature).filter(Boolean) };
+}
+
 module.exports.index = async (req, res) => {
-  const spots = await Spot.find({});
-  res.render('spots/index', { spots });
+  const spots = await Spot.find({}).select('title location description images.url geometry');
+  res.render('spots/index', { spots, mapData: mapSpots(spots) });
 };
 
 module.exports.renderNewForm =  (req, res) => {
@@ -15,18 +29,18 @@ module.exports.renderNewForm =  (req, res) => {
 
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
-  const spot = await Spot.findById(id)
+  const spot = await Spot.findById(id).select('title location description aim images.url author reviews geometry')
   .populate({
     path: 'reviews',
+    select: 'body rating author',
     populate: {
-      path: 'author'
+      path: 'author', select: 'username'
     }
-  }).populate('author');
+  }).populate('author', 'username');
   if(!spot) {
-    req.flash('error', 'スポットが見つかりませんでした')
-    return res.redirect('/spots');
+    return res.status(404).send('スポットが見つかりませんでした。');
   }
-  res.render('spots/show', { spot });
+  res.render('spots/show', { spot, mapData: mapFeature(spot) });
 };
 
 module.exports.renderEditForm = (req, res) => {
@@ -124,7 +138,7 @@ module.exports.deleteSpot = async (req, res) => {
 };
 
 module.exports.showList = async (req, res) => {
-  const spots = await Spot.find({});
-  res.render('spots/list', { spots });
+  const spots = await Spot.find({}).select('title location description images.url geometry');
+  res.render('spots/list', { spots, mapData: mapSpots(spots) });
 };
 

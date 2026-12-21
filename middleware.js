@@ -1,35 +1,40 @@
+const { isObjectIdOrHexString } = require('mongoose');
 const Spot = require('./models/spot');
 const Review = require('./models/review');
 
+const spotFormPath = /^\/spots\/(new|[\da-f]{24}\/edit)$/i;
+
 module.exports.isLoggedIn = (req, res, next) => {
-  if(!req.isAuthenticated()) {
-    //もともと飛びたかった場所を保存しておく
-    //originalUrlはパス情報が入っている。return Toという名前でセッションに保存する
-    req.session.returnTo = req.originalUrl;
+  if (!req.isAuthenticated()) {
+    const path = req.originalUrl.split('?')[0];
+    if (req.method === 'GET' && spotFormPath.test(path)) req.session.returnTo = path;
     req.flash('error', 'ログインしてください');
     return res.redirect('/login');
   }
   next();
 };
 
+module.exports.validSpotId = (req, res, next) => {
+  if (!isObjectIdOrHexString(req.params.id)) return res.status(400).send('スポットIDが無効です。');
+  next();
+};
+
 module.exports.isAuthor = async (req, res, next) => {
-  const { id } = req.params;
-  const spot = await Spot.findById(id);
-  if (!spot) return res.status(404).send('スポットが見つかりませんでした');
-  if (!spot.author?.equals(req.user._id)) {
-    req.flash('error', 'そのアクションの権限がありません');
-    return res.redirect(`/spots/${id}`);
-  }
+  const spot = await Spot.findById(req.params.id);
+  if (!spot) return res.status(404).send('スポットが見つかりませんでした。');
+  if (!spot.author?.equals(req.user._id)) return res.status(403).send('このスポットを変更する権限がありません。');
   req.spot = spot;
   next();
 };
 
 module.exports.isReviewAuthor = async (req, res, next) => {
-  const {id, reviewId } = req.params;
-  const review = await Review.findById(reviewId);
-  if(!review.author.equals(req.user._id)) {
-    req.flash('error', 'そのアクションの権限がありません');
-    return res.redirect(`/spots/${id}`);
+  const { id, reviewId } = req.params;
+  if (!isObjectIdOrHexString(reviewId)) return res.status(400).send('レビューIDが無効です。');
+  if (!(await Spot.exists({ _id: id, reviews: reviewId }))) {
+    return res.status(404).send('このスポットのレビューが見つかりませんでした。');
   }
+  const review = await Review.findById(reviewId).select('author');
+  if (!review) return res.status(404).send('レビューが見つかりませんでした。');
+  if (!review.author?.equals(req.user._id)) return res.status(403).send('このレビューを削除する権限がありません。');
   next();
 };

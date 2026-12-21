@@ -20,7 +20,7 @@
           <a href="/login" class="nav-link">ログイン</a>
           <a href="/register" class="nav-link">ユーザー登録</a>
           <% } else { %>
-          <a href="/logout" class="nav-link">ログアウト</a>
+          <form action="/logout" method="POST"><button class="btn btn-link text-decoration-none nav-link" type="submit">ログアウト</button></form>
           <% } %>
         </nav>
       </div>

@@ -1,7 +1,10 @@
 //passport関連をインストールしてから作る
 const mongoose = require('mongoose');
+const { pbkdf2 } = require('node:crypto');
+const { promisify } = require('node:util');
 const { Schema } = mongoose;
 const { default: passportLocalMongoose } = require('passport-local-mongoose');
+const derivePasswordHash = promisify(pbkdf2);
 
 const userSchema = new Schema({
   //ユーザー名・パスワード・salt(ソルト)はpassportLocalMongooseによって自動生成される
@@ -13,6 +16,19 @@ const userSchema = new Schema({
 });
 
 userSchema.plugin(passportLocalMongoose, {
+  // A 32-byte salt identifies hashes written with the original plugin defaults.
+  // Separate the new parameters by salt length so existing passwords still work.
+  saltlen: 48,
+  async generateHash(password, salt) {
+    if (salt.length === 64) {
+      const hash = await derivePasswordHash(password, salt, 25000, 512, 'sha256');
+      // The old 512-byte result takes 16 SHA-256 blocks. Keep the total
+      // work close to both new-account verification and the plugin's dummy hash.
+      await derivePasswordHash(password, salt, 200000, 32, 'sha256');
+      return hash;
+    }
+    return derivePasswordHash(password, salt, 600000, 32, 'sha256');
+  },
   errorMessages: {
     UserExistsError: 'そのユーザー名はすでに使われています',
     MissingPasswordError:'パスワードが指定されていません',

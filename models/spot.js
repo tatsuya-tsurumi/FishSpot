@@ -1,7 +1,6 @@
 const mongoose = require('mongoose');
 const {Schema } = mongoose;
 
-const opts = { toJSON: { virtuals: true } };
 //スキーマの定義
 const spotSchema = new Schema({
   title: String,
@@ -35,11 +34,6 @@ const spotSchema = new Schema({
       required: true
     }
   }
-}, opts);
-
-spotSchema.virtual('properties.popupMarkup').get(function () {
-  return `<strong><a href="/spots/${this._id}">${this.title}</a></strong>
-<p>${this.description.substring(0, 20)}...</p>`
 });
 
 //他のファイルでも使えるようにexport

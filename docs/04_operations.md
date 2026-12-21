@@ -152,6 +152,12 @@
 
 開発用キーでのフォルダ権限分離は確認済み。残存検証では公開配信用URLからの取得は行っていない。本番専用のキー・フォルダでも、同様の確認を画像機能の公開前に実施する。 [Dynamic folders](https://cloudinary.com/documentation/folder_modes_in_integrations) · [フォルダの権限](https://cloudinary.com/documentation/dam_admin_system_roles_permissions)
 
+### スポットとレビューを削除するとき
+
+スポット削除は、所有者確認後に削除処理中の状態を記録し、関連レビューを削除してからスポットを削除する。途中でDB処理が失敗した場合は、所有者が詳細画面を開き直して削除を再試行する。処理中は編集とレビューの追加を拒否する。Cloudinary画像の削除は、スポット削除が確定してから行う。
+
+レビューだけを削除するときは、本体の削除後にスポットの参照を外す。参照の更新に二度失敗した場合や、レビュー投稿時に関連付けの結果が確認できなかった場合は、運用ログに記録されたスポットIDとレビューIDで個別に照合する。複数コレクションの操作はスタンドアロンMongoDB上で別々に実行する。 [MongoDBのトランザクション条件](https://www.mongodb.com/docs/manual/core/transactions-production-consideration/)
+
 ## 認証・セッションの公開前確認
 
 本番は `SECRET`、`DB_URL`、移行前は `MAPBOX_TOKEN` を設定する。Renderは `NODE_ENV=production` と `RENDER=true` を提供する。アプリは本番Renderで直前の1ホップを信頼するため、Phase 4で、公開HTTPSからSecure・HttpOnly・SameSite=LaxのCookieが発行されること、プロキシ経由の実クライアントIPで試行制限できること、ログアウトでセッションとCookieが消えることを確認する。アプリまでの経路が複数ある設定では信頼範囲を再確認する。試行回数はプロセス内のため単一インスタンスで運用する。 [Renderの環境変数](https://render.com/docs/environment-variables) · [Expressのプロキシ設定](https://expressjs.com/guide/behind-proxies/)

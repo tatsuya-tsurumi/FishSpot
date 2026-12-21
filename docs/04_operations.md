@@ -6,7 +6,7 @@
 
 - **確認済み（ユーザー報告）**。Mapboxの既存アカウントにログインし、サブスクリプションなし・カード登録済み・地図利用量0回を確認。開発用トークン `fishspot-dev` を作成し、ローカルで地図を表示できた。
 - **Cloudinary設定済み（ユーザー報告）**。Product Environment `dhlpu00lv`、Free、0.31 / 25 credits、308.21 MB、既存画像・動画146件、Dynamic folders。フォルダと開発キーはいずれも `fishspot-dev`。ConsoleでグローバルロールMedia Library Userを確認し、既存のMaster Adminキーを設定作業だけに使用して対象フォルダのManagerを付与。Macのzshでセッション保存エラーが出たためBashで再実行し、Admin APIの付与・照合がともに `true`。既存フォルダ・画像・キーは維持する。
-- **Cloudinary未検証**。開発キーでのアップロード・取得・削除、対象外フォルダの拒否、既存コードの `asset_folder` 対応はPhase 2の画像改修へ。本番用フォルダ・キー作成と支払手段の確認は公開準備へ。
+- **Cloudinary Phase 2-1確認済み**。開発キーと `fishspot-dev` の使い捨て画像で署名付きアップロード、公開URLからの取得、編集時の差し替え、削除を確認。対象外フォルダの拒否は専用検証先がなく未実施。本番用フォルダ・キー作成と支払手段の確認は公開準備へ。
 - **Open-Meteo回答待ち**。API取得は前回の簡易検証で成功し、無料β利用についてユーザーが問い合わせ済み。回答まで公開環境でAPIを有効にしない。他の開発は継続する。
 - **未確認**。Render・Atlasの本番アカウント、Gmail APIの送信元・審査・本番配信。Sololioの既存メール方式は未確認。
 
@@ -137,7 +137,13 @@
 
 ### 既存コードとの互換性
 
-現行はCloudinary SDK v2インターフェースと `multer-storage-cloudinary` で署名付きアップロードし、`folder: 'FishSpot'` に固定。DBの `filename` はCloudinaryの `public_id`、`url` は配信用です。キーの差し替えだけでは、専用フォルダへの保存になりません。Fixed modeは `folder`、Dynamic modeは `asset_folder` を明示する設計とし、削除先はフォルダ名やURLから組み立てずAPIが返したIDを使います。旧データの保存先は移動せず、対象画像か確認する。依存更新後のSDK・権限・各APIの連携は未検証です。 [現行画像設定](../cloudinary/index.js) · [既存アダプター](https://github.com/affanshahid/multer-storage-cloudinary) · [フォルダモード](https://cloudinary.com/documentation/folder_modes)
+Multer 2で画像をメモリに受け取り、認証・所有者確認、形式とデコードの検証を経て、Cloudinary公式SDKの `upload_stream` で署名付き送信する。開発はDynamic foldersの `fishspot-dev` を使用し、本番は `CLOUDINARY_ASSET_FOLDER` を明示する。既存DBの `url` は配信URL、`filename` は `public_id` として維持する。保存失敗時は新規画像を削除する。差し替えではDB更新の成功後に旧画像を削除し、削除失敗は運営対応用に記録する。圧縮・リサイズ・EXIF除去は後続対応。 [画像設定](../cloudinary/index.js) · [公式SDK](https://cloudinary.com/documentation/node_image_and_video_upload)
+
+## Git運用
+
+Codexは開始時に `git status`、`git log`、`git fetch`、`origin/develop` との差分を確認する。作業単位で差分と動作を確認し、対象ファイルだけを `git add` してコミットする。確認済みの変更は `git push origin develop` で反映する。
+
+ユーザーの承認なしに `main` へマージ・pushしない。force push、`reset --hard`、既存履歴の書き換え、ユーザー変更の破棄、認証情報や `.env` のコミットは禁止。競合や想定外の差分がある場合は操作を止めて報告する。
 
 ## 定常運用と復元
 

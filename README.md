@@ -23,7 +23,7 @@ Phase 3でLeaflet＋地理院タイルへ移行します。それまでは既存
 
 ユーザー環境で Node.js v22.13.1、npm 10.9.2、Docker Engine 29.7.2、`npm ci`、開発用 `.env`、`npm start`、[localhost:3000](http://localhost:3000) の表示を確認済みです。開発ブランチは `develop` です。
 
-1. Node.js LTSとnpmを確認する。ロック済みExpress 5.0.1の要件はNode.js 18以上。Node.js 22系LTSとnpm 10での準備を想定する。npm 9以降で使われるロックファイル形式3を採用している。
+1. Node.js LTSとnpmを確認する。Node.js 22系LTSとnpm 10を使う。Express 5.3.0とMongoDBドライバー7系、Mongoose 9系、Sharpをこの環境で確認している。npm 9以降で使われるロックファイル形式3を採用している。
 2. ローカルでMongoDBを起動する。Dockerを使う場合はDocker Desktopを起動して `docker info` を確認し、次の例で開発用コンテナを作る。ホスト側のポートはループバックに限定する。作成済みなら `docker start fishspot-mongodb` を使う。ローカルのMongoDB 8.0はDocker内のLinuxカーネルとの互換性問題で起動できなかったため、7.0で `{ ok: 1 }` を確認した。旧8.0のボリュームは保持している。ローカル専用の回避策とする。 [MongoDB SERVER-121912](https://jira.mongodb.org/browse/SERVER-121912)
 
    ```sh
@@ -40,6 +40,7 @@ Phase 3でLeaflet＋地理院タイルへ移行します。それまでは既存
    | `SECRET` | セッション用の秘密値。開発用のランダムな値を設定する。 |
    | `MAPBOX_TOKEN` | 既存の地図表示とジオコーディングに使用。SDKを起動時に初期化し、ブラウザにも渡すため、両方に使える開発用の公開トークンを設定する。Phase 3の移行完了後に参照を外し、不要になったFishSpotの開発用トークンを削除する。 |
    | `CLOUDINARY_CLOUD_NAME`、`CLOUDINARY_KEY`、`CLOUDINARY_SECRET` | 画像関連の動作確認に必要なCloudinaryの開発用設定。 |
+   | `CLOUDINARY_ASSET_FOLDER` | Dynamic foldersの画像保存先。開発時は未指定なら `fishspot-dev`、本番では画像を受け付けるために明示設定する。 |
    | `PORT`、`NODE_ENV` | 任意。ポートの既定値は3000。ローカルでは `NODE_ENV=development` を指定できる。 |
 
 4. リポジトリ直下で以下を実行し、MongoDBの接続成功ログを確認してから [localhost:3000](http://localhost:3000) を開く。

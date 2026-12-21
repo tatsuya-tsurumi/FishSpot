@@ -4,6 +4,7 @@ const {Schema } = mongoose;
 //スキーマの定義
 const spotSchema = new Schema({
   title: String,
+  deletionPending: Boolean,
   images: [
     {
       url: String,

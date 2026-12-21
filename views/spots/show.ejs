@@ -58,7 +58,11 @@
               </ul>
               <% if(currentUser && spot.author?._id.equals(currentUser._id)) { %>
                 <div class="card-body">
-                  <a href="/spots/<%= spot._id %>/edit" class="btn btn-info">編集する</a>
+                  <% if (spot.deletionPending) { %>
+                    <p role="status">削除が完了していません。削除を再試行してください。</p>
+                  <% } else { %>
+                    <a href="/spots/<%= spot._id %>/edit" class="btn btn-info">編集する</a>
+                  <% } %>
                   <button type="button" class="btn btn-danger" data-bs-toggle="modal"
                     data-bs-target="#modal">削除</button>
                 </div>
@@ -93,7 +97,9 @@
         </div>
         <div class="col-md-6 mb-3">
           <div id='map' class="mb-5" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
-          <% if(currentUser) { %>
+          <% if (spot.deletionPending) { %>
+            <p>削除処理中のためレビューを投稿できません。</p>
+          <% } else if(currentUser) { %>
             <h2>レビュー</h2>
             <form action="/spots/<%= spot._id %>/reviews" method="POST" class="mb-3 validated-form" novalidate>
               <%- include('../partials/csrf') %>

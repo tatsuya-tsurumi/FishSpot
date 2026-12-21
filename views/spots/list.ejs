@@ -1,6 +1,9 @@
 <% layout("layouts/boilerplate") %>
 <div id="cluster-map" class="container" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
 <h1 class="text-center mt-3">スポット一覧</h1>
+<% if (!spots.length) { %>
+  <p class="text-center">登録されているスポットはまだありません。</p>
+<% } %>
 <% for(let spot of spots) { %>
 <div class="card mb-4 container mx-auto" >
   <div class="row" id="index-row">

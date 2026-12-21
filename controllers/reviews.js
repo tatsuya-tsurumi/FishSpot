@@ -3,15 +3,21 @@ const Spot = require('../models/spot');
 
 module.exports.createReview = async (req, res) => {
   const { id } = req.params;
-  if (!(await Spot.exists({ _id: id }))) return res.status(404).send('スポットが見つかりませんでした。');
+  const activeSpot = { _id: id, deletionPending: { $ne: true } };
+  if (!(await Spot.exists(activeSpot))) return res.status(404).send('投稿先のスポットが見つかりませんでした。');
 
   const { body, rating } = req.body.review;
   const review = await Review.create({ body, rating: Number(rating), author: req.user._id });
   let result;
   try {
-    result = await Spot.updateOne({ _id: id }, { $push: { reviews: review._id }, $inc: { __v: 1 } });
+    result = await Spot.updateOne(activeSpot, { $push: { reviews: review._id }, $inc: { __v: 1 } });
   } catch (error) {
-    await Review.deleteOne({ _id: review._id, author: req.user._id });
+    // An uncertain write may already have associated the review with the spot.
+    if (error.name === 'MongoServerError' && error.code === 121) {
+      await Review.deleteOne({ _id: review._id, author: req.user._id });
+    } else {
+      console.error('Check review association after an uncertain DB write:', id, String(review._id));
+    }
     throw error;
   }
   if (!result.matchedCount) {
@@ -24,13 +30,22 @@ module.exports.createReview = async (req, res) => {
 
 module.exports.deleteReview = async (req, res) => {
   const { id, reviewId } = req.params;
-  const result = await Spot.updateOne({ _id: id, reviews: reviewId }, {
+  await Review.deleteOne({ _id: reviewId, author: req.user._id });
+  const unlink = () => Spot.updateOne({ _id: id, reviews: reviewId, deletionPending: { $ne: true } }, {
     $pull: { reviews: reviewId },
     $inc: { __v: 1 }
   });
-  if (!result.matchedCount) return res.status(404).send('このスポットのレビューが見つかりませんでした。');
-
-  await Review.deleteOne({ _id: reviewId, author: req.user._id });
+  try {
+    await unlink();
+  } catch {
+    // The filter makes it safe to retry if the first update was committed.
+    try {
+      await unlink();
+    } catch (error) {
+      console.error('Check spot review reference after failed unlink:', id, reviewId);
+      throw error;
+    }
+  }
   req.flash('success', 'レビューを削除しました');
   res.redirect(`/spots/${id}`);
 };

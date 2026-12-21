@@ -1,4 +1,5 @@
 const Spot = require('../models/spot');
+const Review = require('../models/review');
 const { coordinates: coordinateSchema } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
 const { maxImages } = require('../spot-images');
@@ -31,7 +32,7 @@ module.exports.renderNewForm =  (req, res) => {
 
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
-  const spot = await Spot.findById(id).select('title location description aim images.url author reviews geometry')
+  const spot = await Spot.findById(id).select('title location description aim images.url author reviews geometry deletionPending')
   .populate({
     path: 'reviews',
     select: 'body rating author',
@@ -136,10 +137,27 @@ module.exports.updateSpot = async (req, res) => {
 };
 
 module.exports.deleteSpot = async (req, res) => {
-  const spot = await Spot.findOneAndDelete(ownedVersion(req.spot, req.user));
+  // Leave the review IDs and images available for a retry until the DB deletion succeeds.
+  const spot = await Spot.findOneAndUpdate(ownedVersion(req.spot, req.user), {
+    $set: { deletionPending: true },
+    $inc: { __v: 1 }
+  }, { returnDocument: 'after' });
   if (!spot) return res.status(409).send('スポットが変更されました。画面を開き直してください。');
 
-  const cleanedUp = await deleteImages(spot.images);
+  if (spot.reviews.length) await Review.deleteMany({ _id: { $in: spot.reviews } });
+  let deleted;
+  try {
+    deleted = await Spot.findOneAndDelete(ownedVersion(spot, req.user));
+  } catch (error) {
+    if (spot.images.length) {
+      console.error('Check spot and Cloudinary assets after an uncertain spot deletion:',
+        String(spot._id), spot.images.map(({ filename }) => filename));
+    }
+    throw error;
+  }
+  if (!deleted) return res.status(409).send('スポットが変更されました。画面を開き直してください。');
+
+  const cleanedUp = await deleteImages(deleted.images);
   req.flash(cleanedUp ? 'success' : 'error', cleanedUp ? '削除が完了しました' : 'スポットを削除しましたが、一部の写真を削除できませんでした');
   res.redirect('/spots');
 };

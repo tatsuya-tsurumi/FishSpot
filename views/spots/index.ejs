@@ -7,6 +7,9 @@
 </div>
 
 <h1 class="text-center mb-3">スポット情報</h1>
+<% if (!spots.length) { %>
+  <p class="text-center">登録されているスポットはまだありません。</p>
+<% } %>
 <% for(let i = 0; i < spots.length && i < 5; i++) { %>
 <div class="card mb-4 container mx-auto" >
   <div class="row" id="index-row">
@@ -28,11 +31,13 @@
   </div>
 </div>
 <% } %>
+<% if (spots.length) { %>
 <div class="d-grid gap-2 col-4 mx-auto mb-3">
   <a href="/spots/list" class="w-100 btn btn-success rounded-pill">
     もっと見る
   </a>
 </div>
+<% } %>
 
 <div class="my-5">
   <p class="text-center">地図から選択する</p>

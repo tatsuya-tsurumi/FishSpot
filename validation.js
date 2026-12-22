@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { fishSpeciesLimits } = require('./spot-fields');
 
 const username = Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required();
 const email = Joi.string().trim().lowercase().max(254).email().required();
@@ -27,6 +28,17 @@ const coordinates = Joi.array().ordered(
   Joi.number().strict().min(-90).max(90).required()
 ).length(2).required();
 
+const fishSpecies = Joi.array()
+  .items(Joi.string().strict().allow(''))
+  .max(fishSpeciesLimits.inputCount)
+  .custom((items, helpers) => {
+    const names = [...new Set(items.map(name => name.trim()).filter(Boolean))];
+    if (names.length > fishSpeciesLimits.count || names.some(name => name.length > fishSpeciesLimits.length)) {
+      return helpers.error('any.invalid');
+    }
+    return names;
+  });
+
 function validateForm(schema, message, onError) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.body, { abortEarly: !onError });
@@ -41,4 +53,4 @@ function noFormFields(req, res, next) {
   next();
 }
 
-module.exports = { username, email, newPassword, spotCreate, spotUpdate, reviewCreate, coordinates, validateForm, noFormFields };
+module.exports = { username, email, newPassword, spotCreate, spotUpdate, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };

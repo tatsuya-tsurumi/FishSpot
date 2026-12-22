@@ -1,13 +1,14 @@
 const renderError = require('../render-error');
 const Review = require('../models/review');
 const Spot = require('../models/spot');
+const { userSources } = require('../spot-fields');
 const AccountDeletion = require('../models/account-deletion');
 
 module.exports.createReview = async (req, res) => {
   const { id } = req.params;
   const activeSpot = { _id: id, deletionPending: { $ne: true } };
   const spot = await Spot.findOne(activeSpot).select('author sourceType').lean();
-  if (!spot || (spot.author && (!spot.sourceType || spot.sourceType === 'community') &&
+  if (!spot || (spot.author && userSources.includes(spot.sourceType ?? null) &&
       await AccountDeletion.exists({ _id: spot.author }))) {
     return renderError(res, 404, '投稿先のスポットが見つかりませんでした。');
   }

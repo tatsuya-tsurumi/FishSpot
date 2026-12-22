@@ -1,6 +1,7 @@
 const AccountDeletion = require('./models/account-deletion');
 const User = require('./models/user');
 const Spot = require('./models/spot');
+const { userSources } = require('./spot-fields');
 const Review = require('./models/review');
 const { deleteImages } = require('./cloudinary');
 const { removeUserSessions } = require('./session-store');
@@ -19,14 +20,14 @@ async function processDeletion(userId, store) {
 
   // Keep the exact review and image IDs before any destructive write.
   // Legacy records have no sourceType. Official imports are never selected.
-  const owned = { author: userId, sourceType: { $in: [null, 'community'] } };
+  const owned = { author: userId, sourceType: { $in: userSources } };
   await Spot.updateMany(owned, { $set: { deletionPending: true } });
   const spots = await Spot.find(owned).select('reviews images.filename').lean();
   const authored = await Review.find({ author: userId }).distinct('_id');
   const record = await AccountDeletion.findOneAndUpdate(pending, {
     $addToSet: {
-      reviewIds: { $each: [...authored, ...spots.flatMap(spot => spot.reviews)] },
-      imageIds: { $each: spots.flatMap(spot => spot.images.map(image => image.filename)).filter(Boolean) }
+      reviewIds: { $each: [...authored, ...spots.flatMap(spot => spot.reviews ?? [])] },
+      imageIds: { $each: spots.flatMap(spot => (spot.images ?? []).map(image => image.filename)).filter(Boolean) }
     }
   }, { returnDocument: 'after' }).lean();
   if (!record) return false;

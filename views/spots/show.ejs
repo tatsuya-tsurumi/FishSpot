@@ -1,5 +1,5 @@
 <% layout('layouts/boilerplate') %>
-<% const owner = currentUser && spot.author?._id.equals(currentUser._id); %>
+<% const owner = spot.sourceType !== 'official' && currentUser && spot.author?._id.equals(currentUser._id); %>
 <nav aria-label="パンくずリスト">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/">ホーム</a></li>
@@ -31,7 +31,7 @@
     <% } %>
     <section class="panel">
       <h2>基本情報</h2>
-      <dl><dt>所在地</dt><dd><%= spot.location %></dd><dt>対象魚</dt><dd><%= spot.aim || '未登録' %></dd><dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd></dl>
+      <dl><dt>所在地</dt><dd><%= spot.location %></dd><dt>対象魚</dt><dd><%= spot.aim || spot.fishSpecies?.join('、') || '未登録' %></dd><dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd></dl>
       <h3>説明</h3>
       <p class="description"><%= spot.description %></p>
       <% if (owner) { %>

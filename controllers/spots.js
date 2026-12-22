@@ -4,6 +4,7 @@ const AccountDeletion = require('../models/account-deletion');
 const renderError = require('../render-error');
 const { coordinates: coordinateSchema } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
+const { userSources } = require('../spot-fields');
 const { maxImages } = require('../spot-images');
 const geocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapBoxToken = process.env.MAPBOX_TOKEN;
@@ -25,12 +26,12 @@ function mapSpots(spots) {
 
 async function visibleSpots() {
   const withdrawn = await AccountDeletion.distinct('_id');
-  const filter = { $nor: [{ author: { $in: withdrawn }, sourceType: { $in: [null, 'community'] } }] };
+  const filter = { $nor: [{ author: { $in: withdrawn }, sourceType: { $in: userSources } }] };
   return { filter, withdrawn };
 }
 
 function cardSpots(filter, withdrawn) {
-  return Spot.find(filter).sort({ _id: -1 }).select('title location aim images.url reviews')
+  return Spot.find(filter).sort({ _id: -1 }).select('title location aim fishSpecies images.url reviews')
     .populate({ path: 'reviews', select: 'rating', match: { author: { $nin: withdrawn } } });
 }
 
@@ -86,7 +87,7 @@ module.exports.invalidSpot = (req, res, error) => {
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
   const { filter, withdrawn } = await visibleSpots();
-  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description aim images.url author reviews geometry deletionPending')
+  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description aim fishSpecies images.url author reviews geometry deletionPending sourceType')
   .populate({
     path: 'reviews',
     match: { author: { $nin: withdrawn } },
@@ -110,7 +111,7 @@ async function locate(location) {
 }
 
 function ownedVersion(spot, user) {
-  return { _id: spot._id, author: user._id, __v: spot.__v ?? { $exists: false } };
+  return { _id: spot._id, author: user._id, sourceType: { $in: userSources }, __v: spot.__v ?? { $exists: false } };
 }
 
 async function recoverImagesAfterWriteError(error, spotId, images) {
@@ -132,7 +133,7 @@ module.exports.createSpot = async (req, res) => {
   const geometry = await locate(fields.location);
   if (!geometry) return renderSpotForm(req, res, { status:400, fieldErrors:{ location:'入力した場所を地図で確認できませんでした。地名や住所を確認してください。' } });
 
-  const spot = new Spot({ ...fields, geometry, author: req.user._id });
+  const spot = new Spot({ ...fields, geometry, author: req.user._id, sourceType: 'user', verificationStatus: 'unverified' });
   const images = await uploadImages(req.files || []);
   try {
     spot.images = images;

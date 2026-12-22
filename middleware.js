@@ -27,7 +27,7 @@ module.exports.validSpotId = (req, res, next) => {
 module.exports.isAuthor = async (req, res, next) => {
   const spot = await Spot.findById(req.params.id);
   if (!spot) return renderError(res, 404, 'スポットが見つかりませんでした。');
-  if (!spot.author?.equals(req.user._id)) return res.status(403).send('このスポットを変更する権限がありません。');
+  if (spot.sourceType === 'official' || !spot.author?.equals(req.user._id)) return res.status(403).send('このスポットを変更する権限がありません。');
   if (spot.deletionPending && req.method !== 'DELETE') {
     return res.status(409).send('スポットの削除処理が残っています。詳細画面から削除を再試行してください。');
   }

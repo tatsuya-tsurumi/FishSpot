@@ -25,6 +25,7 @@ const renderError = require('./render-error');
 const { home } = require('./controllers/spots');
 
 const User = require('./models/user');
+const Spot = require('./models/spot');
 const spotRoutes = require('./routes/spots');
 const userRoutes = require('./routes/users');
 const reviewRoutes = require('./routes/reviews');
@@ -164,11 +165,10 @@ app.use((error, req, res, _next) => {
 const port = process.env.PORT || 3000;
 async function start() {
   await mongoose.connect(dbUrl);
-  await User.init();
-  await AccountDeletion.init();
+  await Promise.all([User.init(), Spot.init(), AccountDeletion.init()]);
   app.listen(port, () => console.log(`ポート${port}でリクエスト待受中`));
 }
 start().catch(() => {
-  console.error('データベースの接続またはユーザー索引の準備に失敗しました');
+  console.error('データベースの接続または索引の準備に失敗しました');
   process.exit(1);
 });

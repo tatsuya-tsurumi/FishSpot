@@ -13,7 +13,7 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
     <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-    <% if (mapPage !== 'detail') { %>
+    <% if (mapPage === 'home' || mapPage === 'list') { %>
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
       <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
@@ -25,10 +25,9 @@
     integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
   <script defer src="/javascripts/forms.js"></script>
 </head>
-<% const mobileNav = !['/login', '/register', '/account/delete'].includes(pagePath) && !(typeof hideMobileNav !== 'undefined' && hideMobileNav); %>
-<body class="<%= mobileNav ? 'has-mobile-nav' : '' %><%= pagePath === '/' ? ' home-page' : '' %>">
+<body class="<%= pagePath === '/' ? 'home-page' : '' %>">
   <a class="skip-link" href="#main">本文へ移動</a>
-  <%- include('../partials/navbar', { mobileNav }) %>
+  <%- include('../partials/navbar') %>
   <main id="main" class="site-main <%= pagePath === '/' ? 'site-main-home' : 'site-container' %>">
     <% if (pagePath === '/') { %>
       <div class="site-container"><%- include('../partials/flash') %></div>

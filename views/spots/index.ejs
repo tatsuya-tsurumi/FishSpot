@@ -20,7 +20,7 @@
     <% } else { %><p><%= querySuffix ? '条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。' : '登録されている釣り場はまだありません。' %></p><% } %>
   </section>
   <div class="map-frame">
-    <div id="cluster-map" class="spot-map" role="region" aria-label="釣り場の地図" data-spot-map data-map-data="<%= JSON.stringify(mapData) %>"></div>
+    <div id="cluster-map" class="spot-map" role="region" aria-label="釣り場の地図" data-spot-map <% if (querySuffix) { %>data-filtered-map<% } %> data-map-data="<%= JSON.stringify(mapData) %>"></div>
     <p class="map-status" data-map-status role="status">地図を読み込んでいます。</p>
   </div>
 </div>

@@ -6,10 +6,6 @@ const { coordinates: coordinateSchema, spotSearch } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
 const { prefectures, spotTypes, userSources, fishSpeciesLimits } = require('../spot-fields');
 const { maxImages } = require('../spot-images');
-const geocoding = require('@mapbox/mapbox-sdk/services/geocoding');
-const mapBoxToken = process.env.MAPBOX_TOKEN;
-const geocoder = geocoding({ accessToken: mapBoxToken });
-
 function mapFeature(spot) {
   const coordinates = spot.geometry?.coordinates;
   if (coordinateSchema.validate(coordinates).error) return null;
@@ -93,9 +89,15 @@ function renderSpotForm(req, res, options = {}) {
   fields.fishSpecies = Array.isArray(submitted?.fishSpecies)
     ? submitted.fishSpecies.slice(0, fishSpeciesLimits.inputCount).filter(value => typeof value === 'string' && value.trim())
     : [];
+  const point = status === 200 ? spot?.geometry?.coordinates : [submitted?.longitude, submitted?.latitude];
+  const coordinates = status === 200 ? point : point.map(value =>
+    typeof value === 'number' || (typeof value === 'string' && value.trim()) ? Number(value) : NaN);
+  if (!coordinateSchema.validate(coordinates).error) {
+    [fields.longitude, fields.latitude] = coordinates;
+  }
   const selectedImages = Array.isArray(req.body?.deleteImages) ? req.body.deleteImages.filter(value => typeof value === 'string') : [];
   return res.status(status).render(spot ? 'spots/edit' : 'spots/new', {
-    spot, fields, selectedImages, fieldErrors, prefectures, spotTypes, fishSpeciesLimits, pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
+    spot, fields, selectedImages, fieldErrors, prefectures, spotTypes, fishSpeciesLimits, mapPage: 'picker', pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
     error: message ? [message] : res.locals.error
   });
 }
@@ -109,6 +111,8 @@ module.exports.invalidSpot = (req, res, error) => {
     const [group, key] = detail.path;
     if (group === 'spot' && Object.hasOwn(fieldLabels, key)) {
       fieldErrors[key] = fieldLabels[key] + 'を1〜' + fieldLimits[key] + '文字で入力してください。';
+    } else if (group === 'spot' && (key === 'longitude' || key === 'latitude')) {
+      fieldErrors.position = '地図上で釣り場の位置を指定してください。';
     } else if (group === 'spot' && key === 'prefecture') {
       fieldErrors.prefecture = '都道府県を選択してください。';
     } else if (group === 'spot' && key === 'spotType') {
@@ -142,12 +146,6 @@ module.exports.showSpot = async (req, res) => {
 };
 
 
-async function locate(location) {
-  const result = await geocoder.forwardGeocode({ query: location, limit: 1 }).send();
-  const coordinates = result.body?.features?.[0]?.geometry?.coordinates;
-  return coordinateSchema.validate(coordinates).error ? null : { type: 'Point', coordinates };
-}
-
 function ownedVersion(spot, user) {
   return { _id: spot._id, author: user._id, sourceType: { $in: userSources }, __v: spot.__v ?? { $exists: false } };
 }
@@ -166,11 +164,8 @@ async function recoverImagesAfterWriteError(error, spotId, images) {
 }
 
 module.exports.createSpot = async (req, res) => {
-  const { spot: fields } = req.body;
-
-  const geometry = await locate(fields.location);
-  if (!geometry) return renderSpotForm(req, res, { status:400, fieldErrors:{ location:'入力した場所を地図で確認できませんでした。地名や住所を確認してください。' } });
-
+  const { spot: { longitude, latitude, ...fields } } = req.body;
+  const geometry = { type: 'Point', coordinates: [longitude, latitude] };
   const spot = new Spot({ ...fields, geometry, author: req.user._id, sourceType: 'user', verificationStatus: 'unverified' });
   const images = await uploadImages(req.files || []);
   try {
@@ -187,7 +182,7 @@ module.exports.createSpot = async (req, res) => {
 
 module.exports.updateSpot = async (req, res) => {
   const spot = req.spot;
-  const { spot: fields } = req.body;
+  const { spot: { longitude, latitude, ...fields } } = req.body;
 
   const selected = new Set(req.body.deleteImages);
   const removed = spot.images.filter(({ filename }) => selected.has(filename));
@@ -201,12 +196,7 @@ module.exports.updateSpot = async (req, res) => {
     return renderSpotForm(req, res, { status:413, fieldErrors:{ images:'写真は既存分と合わせて3枚までです。選び直してください。' } });
   }
 
-  const storedGeometryIsValid = !coordinateSchema.validate(spot.geometry?.coordinates).error;
-  const geometry = fields.location === spot.location && storedGeometryIsValid
-    ? spot.geometry
-    : await locate(fields.location);
-  if (!geometry) return renderSpotForm(req, res, { status:400, fieldErrors:{ location:'入力した場所を地図で確認できませんでした。地名や住所を確認してください。' } });
-
+  const geometry = { type: 'Point', coordinates: [longitude, latitude] };
   const added = await uploadImages(files);
   let result;
   try {

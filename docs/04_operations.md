@@ -16,14 +16,14 @@
 | --- | --- | --- |
 | **Render** | Hobby + Free Web ServiceでNode.js・HTTPSを利用可。カードなしで利用できる構成を選ぶ。無料枠の資料・規約に一律の非商用限定は確認できないが、公式は趣味・検証用途向けとし、本番用途を推奨していない。 | ワークスペース共有で750稼働時間/月、Hobbyの転送5 GB/月、ビルド500分/月。カードなしでは転送枠超過でサービス停止、ビルド枠超過で新規ビルド停止。支払手段ありでは超過課金の可能性あり。ビルド支出上限は設定可、転送も含む一括停止上限は確認できず。Dashboard → Billing → Monthly Included Usageを確認。15分アイドルで停止し、再開に約1分。永続DB・画像は外部に保持。 [無料枠](https://render.com/docs/free) · [転送量](https://render.com/docs/outbound-bandwidth) · [ビルド上限](https://render.com/docs/build-pipeline) · [利用規約](https://render.com/terms) |
 | **MongoDB Atlas** | Free（M0）はカード不要で512 MB・最大100操作/秒。小規模のMongoDB接続・アプリDB・セッションに利用可能。本番候補のFreeはMongoDB 8.0で、ローカルの7.0とは接続互換性を確認する。公式無料枠資料に一律の非商用限定は確認できない。運用構成はFreeの制限に従う。 | 1プロジェクト1 Free。転送は7日間で上下各10 GB、超過時はスロットリング。ストレージ容量は固定。Freeの制限内で運用し、Flex/Dedicatedへの変更や有料バックアップを有効にしない。Atlasの対象クラスターのMetricsおよびBillingを確認。Freeのマネージドバックアップは有料プレビューの案内があり前提にしない。 [無料クラスター](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/) · [カード不要の案内](https://www.mongodb.com/resources/products/platform/mongodb-atlas-tutorial) · [制限](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [追加課金](https://www.mongodb.com/docs/atlas/billing/additional-services/) · [利用規約](https://www.mongodb.com/legal/terms-and-conditions/cloud) |
-| **Leaflet＋地理院タイル** | 公開地図として確定。標準地図のリアルタイム表示は出典を明示して利用する。 | 配信の継続性や沿岸の表示はユーザー受入で確認する。Mapboxは登録・編集のサーバー側住所検索に使用する。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) |
+| **Leaflet＋地理院タイル** | 公開地図として確定。標準地図のリアルタイム表示は出典を明示して利用する。 | 配信の継続性や沿岸の表示はユーザー受入で確認する。投稿・編集の位置指定にも使用する。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) |
 | **Cloudinary** | Freeはカード不要、25 credits。保存・変換・配信で共有し、変換と配信は直近30日で計算。自サービスの本番画像にも利用でき、Upload API、CDN、変換を提供。対象アカウントはFree確認済み。支払手段は未確認。 | Freeの基本枠はソフト上限。超過時は通知され、継続すると停止され得る。基本枠を任意値で止める設定は確認できず。Freeに留め、有料アドオンを使わず、運用側で投稿停止できるようにする。Console Dashboard・Billingでプラン、保存・変換・配信使用量を確認。 [Freeの仕様](https://cloudinary.com/documentation/developer_onboarding_faq_free_plan) · [料金と超過](https://cloudinary.com/documentation/billing_and_plans) · [利用規約](https://cloudinary.com/tou) |
 | **Open-Meteo** | 無料は非商用、カード・キー不要。天気・気温・降水確率・風向・風速、当日・翌日の予報に対応。データのCC BY 4.0表示と、ホストされたAPIの非商用条件を両方守る。 | 上限600回/分、5,000回/時、10,000回/日、300,000回/月。上限超過や規約違反で制限され得る。無料エンドポイントから有料への自動切替はなく、商用は別途契約・キーが必要。アカウント別の無料利用量画面は確認できず、サーバー側で上流リクエスト数・制限応答・キャッシュ率を集計する。 [利用規約](https://open-meteo.com/en/terms) · [料金と上限](https://open-meteo.com/en/pricing) · [API仕様](https://open-meteo.com/en/docs) |
 
 ### ユーザーが確認・設定する項目
 
 1. **Render・Atlas**。FishSpot専用のHobbyワークスペースとFreeのサービス種別を確認し、支払手段を追加せず運用できることを確認する。Atlasも専用プロジェクトのFreeを選び、対象DBに限定したユーザーを作り、Renderのサービス画面でConnect → Outboundの範囲をAtlasのIP Access Listに登録する。 [Renderの送信元IP](https://render.com/docs/outbound-ip-addresses) Freeで接続、容量、サーバー停止時の動作、バックアップ・復元を公開前に確認する。稼働時間や容量を確保できなければ、試験公開の範囲を絞るか公開を延期する。
-2. **地図**。閲覧地図の移行後も `MAPBOX_TOKEN` を維持する。登録・編集でMapboxへの参照が不要になった段階で、不要な開発用トークンだけをユーザーが削除する。 [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/)
+2. **地図**。Phase 3-4からアプリの実行にMapboxトークンは不要。既存の `.env` とアカウント設定は利用者側で管理する。 [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/)
 3. **Cloudinary**。Phase 2の画像改修で開発用権限の実動作を確認する。公開準備で支払手段と専用本番設定を確認する。
 4. **Open-Meteo**。回答が無料利用可なら採用し、不可なら[気象庁の天気予報](https://www.jma.go.jp/bosai/forecast/)に切り替える。回答がない間も他の作業を継続し、公開時のAPI連携は無効とする。
 
@@ -160,7 +160,7 @@
 
 ## 認証・セッションの公開前確認
 
-本番は `SECRET`、`DB_URL`、移行前は `MAPBOX_TOKEN` を設定する。Renderは `NODE_ENV=production` と `RENDER=true` を提供する。アプリは本番Renderで直前の1ホップを信頼するため、Phase 4で、公開HTTPSからSecure・HttpOnly・SameSite=LaxのCookieが発行されること、プロキシ経由の実クライアントIPで試行制限できること、ログアウトでセッションとCookieが消えることを確認する。アプリまでの経路が複数ある設定では信頼範囲を再確認する。試行回数はプロセス内のため単一インスタンスで運用する。 [Renderの環境変数](https://render.com/docs/environment-variables) · [Expressのプロキシ設定](https://expressjs.com/guide/behind-proxies/)
+本番は `SECRET` と `DB_URL` を設定する。Renderは `NODE_ENV=production` と `RENDER=true` を提供する。アプリは本番Renderで直前の1ホップを信頼するため、Phase 4で、公開HTTPSからSecure・HttpOnly・SameSite=LaxのCookieが発行されること、プロキシ経由の実クライアントIPで試行制限できること、ログアウトでセッションとCookieが消えることを確認する。アプリまでの経路が複数ある設定では信頼範囲を再確認する。試行回数はプロセス内のため単一インスタンスで運用する。 [Renderの環境変数](https://render.com/docs/environment-variables) · [Expressのプロキシ設定](https://expressjs.com/guide/behind-proxies/)
 
 起動時にユーザーの一意索引を準備する。既存DBを使う場合は、公開前に索引が作成できることを確認する。重複等で準備に失敗した場合は起動を停止するため、データを確認してから再開する。
 
@@ -217,3 +217,10 @@ Phase 3-1の適用に一括移行やseed実行は不要。Phase 3-2では対象�
 3. `node scripts/migrate-spot-fish-species.js --apply fish-spot` を実行する。DB名が異なる場合は、手順2で確認した名前に置き換える。旧サンプルに含まれる魚種名など判別できる値を区切り文字で分割し、同じ内容の既存配列は維持する。対象の魚種配列保存と旧 `aim` の削除は同一更新で行う。移行済みレコードは再実行時の対象外となる。
 4. 要確認のレコードは表示されたIDで旧 `aim` と既存 `fishSpecies` を確認する。内容が不明な間は旧値を保管する。解決後は該当IDの `fishSpecies` に確認した魚種（最大20種・1種40文字、空欄・重複なし）を保存し、同じ更新で `aim` を削除する。移行ツールは更新前の値と世代を照合し、投稿者・写真・レビュー・登録日時を維持する。個別確認が残るスポットでは、画面や検索に現在の配列だけが反映される。
 5. dry-runを再実行し、残りの要確認件数を把握してからアプリを再開する。seedは実行しない。
+
+
+## Geoloniaの住所検索
+
+Node.js 22以上の環境で `@geolonia/normalize-japanese-addresses` 3.2.0（MIT）を使用する。データはデジタル庁のアドレス・ベース・レジストリをもとにGeoloniaが作成し、CC BY 4.0で公開している。出典・ライセンス・ピンの調整について画面に表示し、取得した座標を保存できる。無料β版では公式の公開配信を使う。Geoloniaは配信を停止・変更する場合があり、商用稼働では自前ホスティングを推奨している。収益化や配信条件変更時に提供条件を再確認する。 [ライブラリ](https://github.com/geolonia/normalize-japanese-addresses) · [住所データと公開配信](https://github.com/geolonia/japanese-addresses-v2) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+住所データの整備状況によって、番地・号を認識しても代表点しか得られない場合がある。検索失敗・配信停止時は、投稿・編集画面の地図で直接ピンを指定できる。サーバーは検索文字列をログに出さず、認証済みユーザーの明示的な検索だけを受け付ける。

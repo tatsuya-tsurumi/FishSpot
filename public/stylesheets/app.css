@@ -10,7 +10,6 @@
   --line: #d9dfd8;
   --shadow: 0 4px 18px #244a400e;
   --radius: 12px;
-  --mobile-nav-height: 64px;
   --photo-shade: rgba(0, 0, 0, 0.20);
   --rating-gold: #9c6c0f;
   --rating-empty: #858b85;
@@ -43,7 +42,7 @@ small, .form-text { font-size: .875rem; }
 .header-account { margin-left: auto; flex-wrap: nowrap; }
 .dropdown-item { min-height: 44px; display: flex; align-items: center; }
 .account-name { max-width: 220px; white-space: normal; }
-.mobile-nav { display: none; }
+.mobile-menu { display: none; }
 .site-footer { background: var(--forest); color: white; padding-block: 26px; }
 .footer-inner { display: grid; justify-items: center; gap: 8px; text-align: center; }
 .site-footer small { color: #e0ebe3; }
@@ -188,14 +187,9 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
   .home-page .header-account { margin-left: 0; }
 }
 @media (max-width: 991.98px) {
-  .desktop-nav { display: none; }
-  .has-mobile-nav { padding-bottom: calc(var(--mobile-nav-height) + 1px + env(safe-area-inset-bottom, 0px)); }
-  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 1030; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); min-height: var(--mobile-nav-height); padding-bottom: env(safe-area-inset-bottom, 0px); background: white; border-top: 1px solid var(--line); }
-  .mobile-nav a { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; text-align: center; color: var(--muted); text-decoration: none; min-height: var(--mobile-nav-height); font-size: .75rem; line-height: 1.2; padding: 5px 2px; }
-  .mobile-nav a.active { background: #e9f0e9; color: var(--forest); border-top: 3px solid var(--forest); font-weight: 700; }
-  .mobile-nav a:focus-visible { outline-offset: -4px; }
-}
-@media (max-width: 767.98px) {
+  .desktop-nav, .header-account { display: none; }
+  .mobile-menu { display: block; margin-left: auto; }
+  .mobile-menu [aria-current="page"] { color: var(--forest); font-weight: 700; }
   .header-inner { min-height: 60px; gap: 8px; }
   .site-brand img { width: 124px; }
   .desktop-register { display: none; }

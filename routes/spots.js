@@ -4,7 +4,9 @@ const multer = require('multer');
 const { isLoggedIn, validSpotId, isAuthor } = require('../middleware');
 const spots = require('../controllers/spots');
 const { verifyFormToken } = require('../csrf');
-const { spotCreate, spotUpdate, validateForm, noFormFields } = require('../validation');
+const { spotCreate, spotUpdate, addressLookup, validateForm, noFormFields } = require('../validation');
+const limitRequests = require('../rate-limit');
+const lookupAddress = require('../address-lookup');
 const { fishSpeciesLimits } = require('../spot-fields');
 const { maxImages, prepareSpotImage } = require('../spot-images');
 
@@ -14,12 +16,12 @@ const upload = multer({
   limits: {
     files: maxImages,
     fileSize: 5 * 1024 * 1024,
-    fields: 9 + fishSpeciesLimits.inputCount,
+    fields: 11 + fishSpeciesLimits.inputCount,
     fieldSize: 8192,
     fieldNameSize: 64,
     fieldNestingDepth: 2,
     fieldArrayIndexLimit: 3,
-    parts: 10 + fishSpeciesLimits.inputCount + maxImages
+    parts: 12 + fishSpeciesLimits.inputCount + maxImages
   }
 }).array('image', maxImages);
 
@@ -75,6 +77,14 @@ router.route('/')
     prepareImages, guardWrite(spots.createSpot));
 
 router.get('/new', isLoggedIn, spots.renderNewForm);
+router.post('/address-lookup', isLoggedIn, limitRequests(10, req => String(req.user._id)),
+  validateForm(addressLookup, '住所を1〜200文字で入力してください。'), async (req, res) => {
+    const result = await lookupAddress(req.body.address);
+    res.set('Cache-Control', 'private, no-store');
+    if (result.status === 503) res.set('Retry-After', '2');
+    res.status(result.status).json(result.data);
+  });
+
 router.get('/list', spots.showList);
 router.get('/map', spots.index);
 

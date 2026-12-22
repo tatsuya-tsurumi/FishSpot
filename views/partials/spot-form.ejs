@@ -7,7 +7,6 @@
       <legend><span class="form-step">01</span> 基本情報</legend>
       <%- include('./spot-field', { item: { key:'title', label:'釣り場の名前', max:100 }, value: fields.title, message: fieldErrors.title }) %>
       <%- include('./spot-select', { key:'prefecture', label:'都道府県', options: prefectures.map(name => [name, name]), value: fields.prefecture, message: fieldErrors.prefecture }) %>
-      <%- include('./spot-field', { item: { key:'location', label:'所在地', max:200 }, value: fields.location, message: fieldErrors.location }) %>
       <%- include('./spot-select', { key:'spotType', label:'釣り場の種類', options: Object.entries(spotTypes), value: fields.spotType, message: fieldErrors.spotType }) %>
       <div class="field-row" data-fish-editor data-max-tags="<%= fishSpeciesLimits.count %>">
         <label class="form-label" for="spot-fish">対象魚（任意）</label>
@@ -32,7 +31,21 @@
     </fieldset>
     <fieldset class="panel">
       <legend><span class="form-step">02</span> 釣り場の位置</legend>
-      <p>基本情報に入力した所在地から、地図上の位置を取得します。</p>
+      <%- include('./spot-field', { item: { key:'location', label:'所在地', max:200 }, value: fields.location, message: fieldErrors.location }) %>
+      <p class="form-text">住所を検索するか、地図をクリック・タップして位置を選択してください。番地は「東京都新宿区西新宿2-8-1」の形式でも入力できます。</p>
+      <button type="button" class="btn btn-outline-primary mb-2" data-address-lookup disabled>住所を検索</button>
+      <p class="form-text mb-2" data-address-status role="status"></p>
+      <input type="hidden" name="spot[longitude]" value="<%= fields.longitude ?? '' %>" data-spot-longitude>
+      <input type="hidden" name="spot[latitude]" value="<%= fields.latitude ?? '' %>" data-spot-latitude>
+      <p class="form-text" id="spot-position-status" data-position-status role="status"><%= fields.longitude === undefined ? '位置は未指定です。' : '位置を指定済みです。' %></p>
+      <% if (fieldErrors.position) { %><p class="invalid-feedback d-block" id="spot-position-error"><%= fieldErrors.position %></p><% } %>
+      <div class="map-frame">
+        <div class="spot-map detail-map" role="region" aria-label="釣り場の位置指定" aria-describedby="spot-position-status<%= fieldErrors.position ? ' spot-position-error' : '' %>" data-spot-map data-map-picker></div>
+        <p class="map-status" data-map-status role="status">地図を読み込んでいます。</p>
+      </div>
+      <p class="form-text mt-2 mb-0">住所検索データは、デジタル庁のアドレス・ベース・レジストリをもとに
+        <a href="https://github.com/geolonia/japanese-addresses-v2">Geoloniaが作成</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。
+        保存する位置はピンで調整できます。</p>
     </fieldset>
     <fieldset class="panel">
       <legend><span class="form-step">03</span> 釣り場の写真</legend>

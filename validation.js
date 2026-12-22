@@ -29,6 +29,8 @@ const fishSpecies = Joi.array()
   });
 
 const spot = Joi.object({
+  longitude: Joi.number().min(-180).max(180).required(),
+  latitude: Joi.number().min(-90).max(90).required(),
   title: text(100),
   location: text(200),
   prefecture: Joi.string().valid(...prefectures).required(),
@@ -37,6 +39,7 @@ const spot = Joi.object({
   description: text(2000)
 }).required();
 
+const addressLookup = Joi.object({ address: text(200) }).required();
 const spotCreate = Joi.object({ spot }).required();
 const spotUpdate = spotCreate.keys({
   deleteImages: Joi.array().items(Joi.string().min(1).max(512)).max(3).unique()
@@ -60,4 +63,4 @@ function noFormFields(req, res, next) {
   next();
 }
 
-module.exports = { username, email, newPassword, spotCreate, spotUpdate, spotSearch, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };
+module.exports = { username, email, newPassword, spotCreate, spotUpdate, spotSearch, addressLookup, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };

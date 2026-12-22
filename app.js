@@ -1,7 +1,7 @@
 const isProduction = process.env.NODE_ENV === 'production';
 if (!isProduction) require('dotenv').config();
 
-const requiredSettings = ['SECRET', 'MAPBOX_TOKEN'];
+const requiredSettings = ['SECRET'];
 if (isProduction) requiredSettings.push('DB_URL');
 const missingSettings = requiredSettings.filter(name => !process.env[name]?.trim());
 if (missingSettings.length) {

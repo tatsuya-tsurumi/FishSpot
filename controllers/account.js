@@ -50,7 +50,7 @@ module.exports.remove = async (req, res) => {
     // All stored sessions were removed together. Suppress saving the current one.
     req.session = null;
     req.app.locals.clearSessionCookie(res);
-    return res.set('Cache-Control', 'private, no-store').render('users/account-deleted', { pageTitle: '退会完了', hideMobileNav: true });
+    return res.set('Cache-Control', 'private, no-store').render('users/account-deleted', { pageTitle: '退会完了' });
   } catch {
     console.error('Account deletion could not be completed');
     return renderSettings(req, res, 503, '退会の完了を確認できませんでした。設定画面で処理状況を確認し、再試行できない場合は運営へお問い合わせください。');

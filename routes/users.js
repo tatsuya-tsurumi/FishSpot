@@ -1,5 +1,7 @@
 const express = require('express');
 const Users = require('../controllers/users');
+const Account = require('../controllers/account');
+const { guardWrite } = require('../write-gate');
 const { isLoggedIn } = require('../middleware');
 const { noFormFields } = require('../validation');
 
@@ -35,11 +37,19 @@ const limitLoginAccount = limitRequests(10, req => {
 
 router.route('/register')
   .get(Users.renderRegister)
-  .post(limitRequests(5), Users.register);
+  .post(limitRequests(5), guardWrite(Users.register));
 
 router.route('/login')
   .get(Users.renderLogin)
-  .post(limitLoginIp, limitLoginAccount, Users.login);
+  .post(limitLoginIp, limitLoginAccount, guardWrite(Users.login));
+
+function accountSession(req, res, next) {
+  if (!req.isAuthenticated()) return res.redirect('/login');
+  next();
+}
+
+router.get('/account', accountSession, Account.settings);
+router.post('/account/delete', accountSession, limitRequests(5, req => String(req.user._id)), Account.remove);
 
 router.post('/logout', isLoggedIn, noFormFields, Users.logout);
 

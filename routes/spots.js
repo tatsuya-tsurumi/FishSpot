@@ -1,4 +1,5 @@
 const express = require('express');
+const { guardWrite } = require('../write-gate');
 const multer = require('multer');
 const { isLoggedIn, validSpotId, isAuthor } = require('../middleware');
 const spots = require('../controllers/spots');
@@ -70,7 +71,7 @@ async function prepareImages(req, res, next) {
 router.route('/')
   .get(spots.index)
   .post(isLoggedIn, receiveImages, validateForm(spotCreate, '釣り場の入力項目を確認してください。'),
-    prepareImages, spots.createSpot);
+    prepareImages, guardWrite(spots.createSpot));
 
 router.get('/new', isLoggedIn, spots.renderNewForm);
 router.get('/list', spots.showList);
@@ -79,8 +80,8 @@ router.route('/:id')
   .get(validSpotId, spots.showSpot)
   .put(isLoggedIn, validSpotId, isAuthor, receiveImages,
     validateForm(spotUpdate, '釣り場の入力項目と削除対象の写真を確認してください。'),
-    prepareImages, spots.updateSpot)
-  .delete(isLoggedIn, validSpotId, isAuthor, noFormFields, spots.deleteSpot);
+    prepareImages, guardWrite(spots.updateSpot))
+  .delete(isLoggedIn, validSpotId, isAuthor, noFormFields, guardWrite(spots.deleteSpot));
 
 router.get('/:id/edit', isLoggedIn, validSpotId, isAuthor, spots.renderEditForm);
 

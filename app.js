@@ -26,18 +26,16 @@ const User = require('./models/user');
 const spotRoutes = require('./routes/spots');
 const userRoutes = require('./routes/users');
 const reviewRoutes = require('./routes/reviews');
-const { MongoStore } = require('connect-mongo');
+const AccountDeletion = require('./models/account-deletion');
+const { createSessionStore } = require('./session-store');
 const dbUrl = process.env.DB_URL || 'mongodb://127.0.0.1:27017/fish-spot';
 const secret = process.env.SECRET;
 const sessionSeconds = 7 * 24 * 60 * 60;
 
 if (isProduction && process.env.RENDER === 'true') app.set('trust proxy', 1);
 
-const store = MongoStore.create({
-  mongoUrl: dbUrl,
-  ttl: sessionSeconds,
-  crypto: { secret }
-});
+const store = createSessionStore(dbUrl, secret, sessionSeconds);
+app.locals.sessionStore = store;
 store.on('error', () => console.error('セッションストアでエラーが発生しました'));
 
 const sessionConfig = {
@@ -112,25 +110,28 @@ app.use(flash());
 app.use(passport.initialize());
 app.use(passport.session());
 
-passport.use(new LocalStrategy(User.authenticate())); 
-//セッションの中にユーザーの情報を詰め込む方法としてserializeUser()を使うと宣言
-passport.serializeUser(User.serializeUser());
-// Keep the existing username stored by Passport, and load only the ID for authorization.
-passport.deserializeUser(async (username, done) => {
+passport.use(new LocalStrategy(User.authenticate()));
+passport.serializeUser((user, done) => done(null, { id: String(user._id) }));
+passport.deserializeUser(async (identity, done) => {
   try {
-    const user = await User.findOne({ username }).select('_id').lean();
-    done(null, user || false);
+    // Username-only sessions cannot safely identify accounts after name reuse.
+    if (!identity?.id) return done(null, false);
+    const user = await User.findById(identity.id).select('_id').lean();
+    if (!user) return done(null, false);
+    user.deletionPending = !!await AccountDeletion.exists({ _id: user._id });
+    done(null, user);
   } catch (error) {
     done(error);
   }
 });
 
 app.use((req, res, next) => {
-  res.locals.currentUser = req.user ? { _id: String(req.user._id) } : null;
+  res.locals.deletionPending = !!req.user?.deletionPending;
+  res.locals.currentUser = req.user && !req.user.deletionPending ? { _id: String(req.user._id) } : null;
   res.locals.success = req.flash('success');
   res.locals.error = req.flash('error');
   next();
-})
+});
 
 app.get('/', (req, res) => {
   res.render('home');
@@ -155,6 +156,7 @@ const port = process.env.PORT || 3000;
 async function start() {
   await mongoose.connect(dbUrl);
   await User.init();
+  await AccountDeletion.init();
   app.listen(port, () => console.log(`ポート${port}でリクエスト待受中`));
 }
 start().catch(() => {

@@ -1,6 +1,13 @@
 const Joi = require('joi');
 const passport = require('passport');
 const User = require('../models/user');
+const AccountDeletion = require('../models/account-deletion');
+
+function establishSession(req, user) {
+  return new Promise((resolve, reject) => {
+    req.logIn(user, error => error ? reject(error) : resolve());
+  });
+}
 
 const registration = Joi.object({
   username: Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required(),
@@ -16,7 +23,7 @@ const loginMessage = 'ユーザー名またはパスワードが正しくあり�
 
 module.exports.renderRegister = (req, res) => res.render('users/register');
 
-module.exports.register = async (req, res, next) => {
+module.exports.register = async (req, res) => {
   const { error, value } = registration.validate(req.body || {});
   if (error) {
     return res.status(400).render('users/register', {
@@ -35,32 +42,29 @@ module.exports.register = async (req, res, next) => {
     if (err.name === 'ValidationError') {
       return res.status(400).render('users/register', { error: [duplicateMessage] });
     }
-    return next(err);
+    throw err;
   }
-  req.logIn(user, err => {
-    if (err) return next(err);
-    req.flash('success', 'ユーザー登録が完了しました');
-    res.redirect('/spots');
-  });
+  await establishSession(req, user);
+  req.flash('success', 'ユーザー登録が完了しました');
+  res.redirect('/spots');
 };
 
 module.exports.renderLogin = (req, res) => res.render('users/login');
 
-module.exports.login = (req, res, next) => {
+module.exports.login = async (req, res) => {
   const rejectLogin = () => res.status(401).render('users/login', { error: [loginMessage] });
   if (login.validate(req.body).error) return rejectLogin();
 
   const returnTo = req.session.returnTo;
   const target = /^\/spots\/(new|[\da-f]{24}\/edit)$/i.test(returnTo) ? returnTo : '/spots';
-  passport.authenticate('local', (err, user) => {
-    if (err) return next(err);
-    if (!user) return rejectLogin();
-    req.logIn(user, err => {
-      if (err) return next(err);
-      req.flash('success', 'おかえりなさい');
-      res.redirect(target);
-    });
-  })(req, res, next);
+  const user = await new Promise((resolve, reject) => {
+    passport.authenticate('local', (error, account) => error ? reject(error) : resolve(account))(req, res, reject);
+  });
+  if (!user || await AccountDeletion.exists({ _id: user._id })) return rejectLogin();
+
+  await establishSession(req, user);
+  req.flash('success', 'おかえりなさい');
+  res.redirect(target);
 };
 
 module.exports.logout = (req, res, next) => {

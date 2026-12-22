@@ -11,6 +11,10 @@ module.exports.isLoggedIn = (req, res, next) => {
     req.flash('error', 'ログインしてください');
     return res.redirect('/login');
   }
+  if (req.user.deletionPending) {
+    if (req.method === 'GET') return res.redirect('/account');
+    return res.status(403).send('退会手続き中は変更できません。');
+  }
   next();
 };
 

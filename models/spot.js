@@ -5,6 +5,7 @@ const {Schema } = mongoose;
 const spotSchema = new Schema({
   title: String,
   deletionPending: Boolean,
+  sourceType: String,
   images: [
     {
       url: String,

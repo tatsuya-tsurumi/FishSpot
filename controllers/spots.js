@@ -1,5 +1,6 @@
 const Spot = require('../models/spot');
 const Review = require('../models/review');
+const AccountDeletion = require('../models/account-deletion');
 const { coordinates: coordinateSchema } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
 const { maxImages } = require('../spot-images');
@@ -21,8 +22,15 @@ function mapSpots(spots) {
   return { type: 'FeatureCollection', features: spots.map(mapFeature).filter(Boolean) };
 }
 
+async function visibleSpots() {
+  const withdrawn = await AccountDeletion.distinct('_id');
+  const filter = { $nor: [{ author: { $in: withdrawn }, sourceType: { $in: [null, 'community'] } }] };
+  return { filter, withdrawn };
+}
+
 module.exports.index = async (req, res) => {
-  const spots = await Spot.find({}).select('title location description images.url geometry');
+  const { filter } = await visibleSpots();
+  const spots = await Spot.find(filter).select('title location description images.url geometry');
   res.render('spots/index', { spots, mapData: mapSpots(spots) });
 };
 
@@ -32,9 +40,11 @@ module.exports.renderNewForm =  (req, res) => {
 
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
-  const spot = await Spot.findById(id).select('title location description aim images.url author reviews geometry deletionPending')
+  const { filter, withdrawn } = await visibleSpots();
+  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description aim images.url author reviews geometry deletionPending')
   .populate({
     path: 'reviews',
+    match: { author: { $nin: withdrawn } },
     select: 'body rating author',
     populate: {
       path: 'author', select: 'username'
@@ -163,7 +173,8 @@ module.exports.deleteSpot = async (req, res) => {
 };
 
 module.exports.showList = async (req, res) => {
-  const spots = await Spot.find({}).select('title location description images.url geometry');
+  const { filter } = await visibleSpots();
+  const spots = await Spot.find(filter).select('title location description images.url geometry');
   res.render('spots/list', { spots, mapData: mapSpots(spots) });
 };
 

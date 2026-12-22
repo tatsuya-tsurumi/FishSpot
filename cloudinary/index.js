@@ -7,7 +7,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_SECRET
 });
 
-async function deleteImages(images) {
+async function deleteImages(images, { logFailures = true } = {}) {
   let deleted = true;
   for (const { filename } of images) {
     try {
@@ -19,7 +19,7 @@ async function deleteImages(images) {
       // Log only the asset identifier needed for operator reconciliation.
     }
     deleted = false;
-    console.error('Cloudinary image deletion needs attention:', filename);
+    if (logFailures) console.error('Cloudinary image deletion needs attention:', filename);
   }
   return deleted;
 }

@@ -1,10 +1,15 @@
 const Review = require('../models/review');
 const Spot = require('../models/spot');
+const AccountDeletion = require('../models/account-deletion');
 
 module.exports.createReview = async (req, res) => {
   const { id } = req.params;
   const activeSpot = { _id: id, deletionPending: { $ne: true } };
-  if (!(await Spot.exists(activeSpot))) return res.status(404).send('投稿先のスポットが見つかりませんでした。');
+  const spot = await Spot.findOne(activeSpot).select('author sourceType').lean();
+  if (!spot || (spot.author && (!spot.sourceType || spot.sourceType === 'community') &&
+      await AccountDeletion.exists({ _id: spot.author }))) {
+    return res.status(404).send('投稿先のスポットが見つかりませんでした。');
+  }
 
   const { body, rating } = req.body.review;
   const review = await Review.create({ body, rating: Number(rating), author: req.user._id });

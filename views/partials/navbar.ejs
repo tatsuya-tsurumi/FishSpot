@@ -12,10 +12,13 @@
         <a class="nav-link text-dark" href="/spots/new">スポット登録</a>
       </div>
       <div class="navbar-nav ms-auto">
-        <% if(!currentUser) { %>
+        <% if (deletionPending) { %>
+          <a class="nav-link text-dark" href="/account">退会手続き</a>
+        <% } else if (!currentUser) { %>
           <a class="nav-link text-dark" href="/login">ログイン</a>
           <a class="nav-link text-dark" href="/register">ユーザー登録</a>
         <% } else { %>
+            <a class="nav-link text-dark" href="/account">アカウント設定</a>
             <form action="/logout" method="POST">
               <%- include('./csrf') %>
               <button class="btn btn-link text-decoration-none nav-link text-dark" type="submit">ログアウト</button>

@@ -56,7 +56,6 @@ const sessionConfig = {
   }
 };
 app.locals.defaultImageUrl = '/images/no-image.webp';
-app.locals.mapboxToken = process.env.MAPBOX_TOKEN;
 app.locals.imageUrl = (value) => {
   try {
     const url = new URL(value);
@@ -92,14 +91,18 @@ app.use(helmet({
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
       scriptSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/',
-        'https://api.mapbox.com/mapbox-gl-js/'],
+        'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+        'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'],
       scriptSrcAttr: ["'none'"],
       styleSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/',
-        'https://api.mapbox.com/mapbox-gl-js/'],
+        'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
+        'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
+        'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'],
       fontSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://images.unsplash.com'],
-      connectSrc: ["'self'", 'https://api.mapbox.com', 'https://events.mapbox.com'],
-      workerSrc: ["'self'", 'blob:'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://images.unsplash.com',
+        'https://cyberjapandata.gsi.go.jp/xyz/std/', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/'],
+      connectSrc: ["'self'"],
+      workerSrc: ["'none'"],
       upgradeInsecureRequests: isProduction ? [] : null
     }
   },

@@ -123,7 +123,7 @@ fieldset .rating-label { font-size: 1rem; }
 .rating-option:focus-within { outline: 2px solid var(--forest); outline-offset: -2px; }
 .home-discover { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: clamp(28px, 3vw, 44px); overflow: hidden; border-radius: var(--radius); background: var(--sand); }
 .discover-copy { align-self: center; padding: clamp(24px, 3vw, 48px); }
-.discover-map-frame { position: relative; min-width: 0; }
+.map-frame { position: relative; min-width: 0; }
 .home-discover .discover-map { height: 100%; min-height: clamp(330px, 34vw, 440px); border-radius: 0; }
 .map-status { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; margin: 0; padding: 1rem; pointer-events: none; }
 .home-share { text-align: center; padding: clamp(32px, 5vw, 68px) 16px; background: var(--paper); }
@@ -134,7 +134,7 @@ fieldset .rating-label { font-size: 1rem; }
 .map-cards .spot-card-photo { aspect-ratio: auto; min-height: 100%; }
 .map-cards .spot-card-body { padding: 10px; }
 .map-cards .photo-label { left: 4px; bottom: 4px; padding: 1px 3px; font-size: .72rem; }
-.spot-map { position: relative; height: clamp(320px, 66vh, 620px); width: 100%; border-radius: var(--radius); background: #dde7dc; overflow: hidden; }
+.spot-map { position: relative; isolation: isolate; height: clamp(320px, 66vh, 620px); width: 100%; border-radius: var(--radius); background: #dde7dc; overflow: hidden; }
 .detail-map { height: clamp(280px, 45vh, 425px); }
 .breadcrumb { margin-bottom: .9rem; font-size: .875rem; }
 .detail-meta { display: flex; flex-wrap: wrap; gap: .3rem 1.15rem; margin-block: .5rem 1.2rem; }

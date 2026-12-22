@@ -30,8 +30,8 @@
       <p>気になるエリアから、次の釣り場を見つけよう。</p>
       <a class="btn btn-primary" href="/spots/map">地図を開く <span aria-hidden="true">→</span></a>
     </div>
-    <div class="discover-map-frame">
-      <div id="cluster-map" class="spot-map discover-map" role="region" aria-label="釣り場の地図" data-lazy-map data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
+    <div class="map-frame">
+      <div id="cluster-map" class="spot-map discover-map" role="region" aria-label="釣り場の地図" data-lazy-map data-spot-map data-map-data="<%= JSON.stringify(mapData) %>"></div>
       <p class="map-status" data-map-status role="status">表示範囲に入ると地図を読み込みます。</p>
     </div>
   </section>

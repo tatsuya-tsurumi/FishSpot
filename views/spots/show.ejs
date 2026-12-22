@@ -65,7 +65,10 @@
     <section aria-labelledby="detail-map-heading">
       <h2 id="detail-map-heading">地図</h2>
       <% if (mapData) { %>
-        <div id="map" class="spot-map detail-map" aria-label="釣り場の位置" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
+        <div class="map-frame">
+          <div id="map" class="spot-map detail-map" role="region" aria-label="釣り場の位置" data-spot-map data-map-detail data-map-data="<%= JSON.stringify(mapData) %>"></div>
+          <p class="map-status" data-map-status role="status">地図を読み込んでいます。</p>
+        </div>
       <% } else { %><p class="empty-state">地図に表示できる位置情報がありません。</p><% } %>
     </section>
     <section class="panel" aria-labelledby="spot-reviews">

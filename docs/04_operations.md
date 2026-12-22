@@ -16,14 +16,14 @@
 | --- | --- | --- |
 | **Render** | Hobby + Free Web ServiceでNode.js・HTTPSを利用可。カードなしで利用できる構成を選ぶ。無料枠の資料・規約に一律の非商用限定は確認できないが、公式は趣味・検証用途向けとし、本番用途を推奨していない。 | ワークスペース共有で750稼働時間/月、Hobbyの転送5 GB/月、ビルド500分/月。カードなしでは転送枠超過でサービス停止、ビルド枠超過で新規ビルド停止。支払手段ありでは超過課金の可能性あり。ビルド支出上限は設定可、転送も含む一括停止上限は確認できず。Dashboard → Billing → Monthly Included Usageを確認。15分アイドルで停止し、再開に約1分。永続DB・画像は外部に保持。 [無料枠](https://render.com/docs/free) · [転送量](https://render.com/docs/outbound-bandwidth) · [ビルド上限](https://render.com/docs/build-pipeline) · [利用規約](https://render.com/terms) |
 | **MongoDB Atlas** | Free（M0）はカード不要で512 MB・最大100操作/秒。小規模のMongoDB接続・アプリDB・セッションに利用可能。本番候補のFreeはMongoDB 8.0で、ローカルの7.0とは接続互換性を確認する。公式無料枠資料に一律の非商用限定は確認できない。運用構成はFreeの制限に従う。 | 1プロジェクト1 Free。転送は7日間で上下各10 GB、超過時はスロットリング。ストレージ容量は固定。Freeの制限内で運用し、Flex/Dedicatedへの変更や有料バックアップを有効にしない。Atlasの対象クラスターのMetricsおよびBillingを確認。Freeのマネージドバックアップは有料プレビューの案内があり前提にしない。 [無料クラスター](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/) · [カード不要の案内](https://www.mongodb.com/resources/products/platform/mongodb-atlas-tutorial) · [制限](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [追加課金](https://www.mongodb.com/docs/atlas/billing/additional-services/) · [利用規約](https://www.mongodb.com/legal/terms-and-conditions/cloud) |
-| **Leaflet＋地理院タイル** | 公開地図として確定。標準地図のリアルタイム表示は出典を明示して利用する。 | 配信の継続性や沿岸の表示はPhase 3で確認。Mapboxは移行前のローカル開発に限定。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) |
+| **Leaflet＋地理院タイル** | 公開地図として確定。標準地図のリアルタイム表示は出典を明示して利用する。 | 配信の継続性や沿岸の表示はユーザー受入で確認する。Mapboxは登録・編集のサーバー側住所検索に使用する。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) |
 | **Cloudinary** | Freeはカード不要、25 credits。保存・変換・配信で共有し、変換と配信は直近30日で計算。自サービスの本番画像にも利用でき、Upload API、CDN、変換を提供。対象アカウントはFree確認済み。支払手段は未確認。 | Freeの基本枠はソフト上限。超過時は通知され、継続すると停止され得る。基本枠を任意値で止める設定は確認できず。Freeに留め、有料アドオンを使わず、運用側で投稿停止できるようにする。Console Dashboard・Billingでプラン、保存・変換・配信使用量を確認。 [Freeの仕様](https://cloudinary.com/documentation/developer_onboarding_faq_free_plan) · [料金と超過](https://cloudinary.com/documentation/billing_and_plans) · [利用規約](https://cloudinary.com/tou) |
 | **Open-Meteo** | 無料は非商用、カード・キー不要。天気・気温・降水確率・風向・風速、当日・翌日の予報に対応。データのCC BY 4.0表示と、ホストされたAPIの非商用条件を両方守る。 | 上限600回/分、5,000回/時、10,000回/日、300,000回/月。上限超過や規約違反で制限され得る。無料エンドポイントから有料への自動切替はなく、商用は別途契約・キーが必要。アカウント別の無料利用量画面は確認できず、サーバー側で上流リクエスト数・制限応答・キャッシュ率を集計する。 [利用規約](https://open-meteo.com/en/terms) · [料金と上限](https://open-meteo.com/en/pricing) · [API仕様](https://open-meteo.com/en/docs) |
 
 ### ユーザーが確認・設定する項目
 
 1. **Render・Atlas**。FishSpot専用のHobbyワークスペースとFreeのサービス種別を確認し、支払手段を追加せず運用できることを確認する。Atlasも専用プロジェクトのFreeを選び、対象DBに限定したユーザーを作り、Renderのサービス画面でConnect → Outboundの範囲をAtlasのIP Access Listに登録する。 [Renderの送信元IP](https://render.com/docs/outbound-ip-addresses) Freeで接続、容量、サーバー停止時の動作、バックアップ・復元を公開前に確認する。稼働時間や容量を確保できなければ、試験公開の範囲を絞るか公開を延期する。
-2. **地図**。Phase 3のLeaflet移行完了後、FishSpotがMapboxを参照していないことを確認し、不要な開発用トークンだけをユーザーが削除する。 [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/)
+2. **地図**。閲覧地図の移行後も `MAPBOX_TOKEN` を維持する。登録・編集でMapboxへの参照が不要になった段階で、不要な開発用トークンだけをユーザーが削除する。 [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/)
 3. **Cloudinary**。Phase 2の画像改修で開発用権限の実動作を確認する。公開準備で支払手段と専用本番設定を確認する。
 4. **Open-Meteo**。回答が無料利用可なら採用し、不可なら[気象庁の天気予報](https://www.jma.go.jp/bosai/forecast/)に切り替える。回答がない間も他の作業を継続し、公開時のAPI連携は無効とする。
 
@@ -185,9 +185,9 @@
 
 URLエンコードフォームの上限は32 KiB、32項目、ネスト深さ2。圧縮されたURLエンコードフォームとJSONは受け付けない。画像フォームは最大3ファイル・各5 MiB、テキスト最大8項目・1項目8 KiB。入力エラーは400、CSRF拒否は403、容量超過は413、未対応の送信形式は415。内部エラーは汎用の500を返す。パスワード、Cookie、CSRFトークン、接続先の値をリクエストエラーのログに出さない。
 
-HelmetでCSP、nosniff、フレーム埋め込み拒否、`strict-origin-when-cross-origin` を適用する。本番のみHSTSを1年有効化し、CSPのHTTPSへのアップグレードも本番のみとする。JSとCSSは同一オリジンと利用中のBootstrap・Mapbox CDNのパスを許可する。Mapboxのワーカーに `blob:`、画像には `data:`・`blob:` とCloudinary・Unsplash、通信先にMapboxのAPI・イベントホストを許可する。インラインJS・CSSと `unsafe-eval` は許可しない。 [MapboxのCSP仕様](https://docs.mapbox.com/mapbox-gl-js/guides/security-and-testing/) · [Helmet](https://helmetjs.github.io/)
+HelmetでCSP、nosniff、フレーム埋め込み拒否、`strict-origin-when-cross-origin` を適用する。本番のみHSTSを1年有効化し、CSPのHTTPSへのアップグレードも本番のみとする。JSとCSSは同一オリジンと、既存のBootstrapおよび固定バージョンのLeaflet・MarkerClusterの配信パスを許可する。地図画像は標準地図タイルのパスとLeafletマーカー画像のパスを許可する。ブラウザからのMapbox通信とワーカーの許可は撤去し、画像プレビューの `blob:` は維持する。インラインJS・CSSと `unsafe-eval` は許可しない。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) · [Helmet](https://helmetjs.github.io/)
 
-ブラウザで地図、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP違反記録を確認し、必要な配信先だけを見直す。Phase 3のLeaflet移行時にMapboxの配信元・通信先とblobワーカー許可を見直す。Phase 4の公開HTTPS上でHSTSとCSPを確認する。
+ブラウザで地図、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP違反記録を確認し、必要な配信先だけを見直す。閲覧地図のCSP変更後の実ブラウザ操作はユーザー受入に含める。Phase 4の公開HTTPS上でHSTSとCSPを確認する。
 
 ## Git運用
 

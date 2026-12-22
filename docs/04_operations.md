@@ -224,3 +224,17 @@ Phase 3-1の適用に一括移行やseed実行は不要。Phase 3-2では対象�
 Node.js 22以上の環境で `@geolonia/normalize-japanese-addresses` 3.2.0（MIT）を使用する。データはデジタル庁のアドレス・ベース・レジストリをもとにGeoloniaが作成し、CC BY 4.0で公開している。出典・ライセンス・ピンの調整について画面に表示し、取得した座標を保存できる。無料β版では公式の公開配信を使う。Geoloniaは配信を停止・変更する場合があり、商用稼働では自前ホスティングを推奨している。収益化や配信条件変更時に提供条件を再確認する。 [ライブラリ](https://github.com/geolonia/normalize-japanese-addresses) · [住所データと公開配信](https://github.com/geolonia/japanese-addresses-v2) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 住所データの整備状況によって、番地・号を認識しても代表点しか得られない場合がある。検索失敗・配信停止時は、投稿・編集画面の地図で直接ピンを指定できる。サーバーは検索文字列をログに出さず、認証済みユーザーの明示的な検索だけを受け付ける。
+
+
+## 初期スポットの登録
+
+開発用の `DB_URL` を確認し、リポジトリ直下で以下を実行する。既定入力は `data/fishspot_initial_spots_coordinates.json`。別の入力を使う場合は末尾にJSONのパスを指定する。
+
+```sh
+node scripts/import-initial-spots.js --dry-run
+node scripts/import-initial-spots.js --apply fish-spot
+```
+
+dry-runのエラーが0件で、接続先と件数を確認した場合に限り、2行目を実行する。`fish-spot` は接続先のDB名に合わせる。同じファイルを再実行しても、公式IDごとに登録・更新される。一般投稿、JSONに含まれないスポット、既存の写真・レビューを保持する。
+
+支給データは東北14件・関東11件。現時点では全25件の `verifiedAt` と8件の `sourceUrl` が不足しているため、既定ファイルの取込は全件停止する。出典と実際の確認日を照合できるまで、データは保留する。概算座標や現行の確認状態は元データのまま保持している。

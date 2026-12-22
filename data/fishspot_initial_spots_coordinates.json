@@ -1,0 +1,712 @@
+[
+  {
+    "externalId": "official-aomori-asamushi-001",
+    "title": "浅虫海づり公園",
+    "location": "青森県青森市浅虫",
+    "prefecture": "青森県",
+    "spotType": "海釣り施設",
+    "description": "陸奥湾の海釣り施設。管理棟で釣具や餌を取り扱う。季節営業のため営業日を確認すること。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.860094,
+        40.889633
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "restricted",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.city.aomori.aomori.jp/bunka_sports_kankou/kankou/1005230/1005243/1005246.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-aomori-hattaro-001",
+    "title": "八太郎3号ふ頭緑地",
+    "location": "青森県八戸市河原木海岸",
+    "prefecture": "青森県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.509172,
+        40.546373
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://fish.boy.jp/sf-facilities/hattaro-3go.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-aomori-oja-001",
+    "title": "大蛇海岸",
+    "location": "青森県三戸郡階上町",
+    "prefecture": "青森県",
+    "spotType": "磯",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.662,
+        40.435
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://aomori-tourism.com/spot/detail_9786.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-iwate-miyako-001",
+    "title": "宮古港しおかぜ公園",
+    "location": "岩手県宮古市臨港通",
+    "prefecture": "岩手県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.970132,
+        39.638975
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.pref.iwate.jp/engan/miya_doboku/1068762/1068763/1058063.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-iwate-kuji-001",
+    "title": "久慈港シーサイドパーク",
+    "location": "岩手県久慈市",
+    "prefecture": "岩手県",
+    "spotType": "堤防",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.79962,
+        40.19115
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-miyagi-sendai-001",
+    "title": "NX仙台港パーク 海の広場",
+    "location": "宮城県仙台市宮城野区",
+    "prefecture": "宮城県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.99733,
+        38.27166
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-miyagi-onagawa-001",
+    "title": "女川港の釣り場",
+    "location": "宮城県牡鹿郡女川町",
+    "prefecture": "宮城県",
+    "spotType": "漁港・港湾",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        141.449,
+        38.445
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-akita-kita-001",
+    "title": "秋田港北防波堤",
+    "location": "秋田県秋田市",
+    "prefecture": "秋田県",
+    "spotType": "堤防",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.035,
+        39.755
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.pa.thr.mlit.go.jp/akita/100/20200101002000.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-akita-gao-001",
+    "title": "男鹿水族館GAO周辺の岩場",
+    "location": "秋田県男鹿市戸賀",
+    "prefecture": "秋田県",
+    "spotType": "磯",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.704676,
+        39.942934
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-akita-marina-001",
+    "title": "男鹿マリーナ周辺",
+    "location": "秋田県男鹿市船川港",
+    "prefecture": "秋田県",
+    "spotType": "漁港・港湾",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.854397,
+        39.882578
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://marinaakita.co.jp/use/facility/oga.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-yamagata-yura-001",
+    "title": "由良海岸",
+    "location": "山形県鶴岡市由良",
+    "prefecture": "山形県",
+    "spotType": "磯",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.688697,
+        38.722715
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-yamagata-yuratsuri-001",
+    "title": "由良海洋釣り堀",
+    "location": "山形県鶴岡市由良",
+    "prefecture": "山形県",
+    "spotType": "管理釣り場",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.686364,
+        38.72156
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-fukushima-shinchi-001",
+    "title": "新地町海釣り公園",
+    "location": "福島県相馬郡新地町",
+    "prefecture": "福島県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.974,
+        37.832
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.shinchi-fishing.com/?page_id=13",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-fukushima-iwaki-001",
+    "title": "いわきサンマリーナ釣り桟橋",
+    "location": "福島県いわき市",
+    "prefecture": "福島県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.86,
+        36.925
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://kankou-iwaki.or.jp/spot/10030",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-tokyo-wakasu-001",
+    "title": "若洲海浜公園",
+    "location": "東京都江東区若洲三丁目1番2号",
+    "prefecture": "東京都",
+    "spotType": "海釣り施設",
+    "description": "防波堤、人工磯、護岸の指定区域で釣りを楽しめる公園。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.832237,
+        35.616062
+      ]
+    },
+    "fishSpecies": [
+      "スズキ",
+      "カサゴ",
+      "メバル",
+      "クロダイ",
+      "マハゼ",
+      "サヨリ"
+    ],
+    "fee": "",
+    "openingHours": "防波堤6:00〜21:00、人工磯・護岸は終日。荒天時制限あり。",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": "振りかぶる投げ釣り・撒き餌禁止。指定区域のみ。 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "restricted",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.tptc.co.jp/park/03_10/fishing",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-tokyo-odaiba-001",
+    "title": "お台場海浜公園（磯浜）",
+    "location": "東京都港区台場一丁目4番地",
+    "prefecture": "東京都",
+    "spotType": "磯",
+    "description": "磯浜の指定区域で釣りができる公園。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.775,
+        35.632
+      ]
+    },
+    "fishSpecies": [
+      "マハゼ",
+      "スズキ"
+    ],
+    "fee": "無料",
+    "openingHours": "通年",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定区域のみ。投げ釣り・撒き餌禁止。 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "restricted",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.tptc.co.jp/park/01_02/fishing",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-chiba-ichihara-001",
+    "title": "オリジナルメーカー海づり公園",
+    "location": "千葉県市原市",
+    "prefecture": "千葉県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.057,
+        35.535
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://ichihara-umizuri.com/",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-chiba-tateyama-001",
+    "title": "館山夕日桟橋",
+    "location": "千葉県館山市",
+    "prefecture": "千葉県",
+    "spotType": "海釣り施設",
+    "description": "船舶係留施設を兼ねる桟橋。利用ルールに従って釣りができる。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.852511,
+        34.991578
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": "施設の利用ルールを遵守。 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "restricted",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.city.tateyama.chiba.jp/minato/page100352.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-chiba-port-001",
+    "title": "千葉港ポートパーク",
+    "location": "千葉県千葉市中央区",
+    "prefecture": "千葉県",
+    "spotType": "漁港・港湾",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.09841,
+        35.59921
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.chibaport-park.com/",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-kanagawa-daikoku-001",
+    "title": "大黒海づり施設",
+    "location": "神奈川県横浜市鶴見区",
+    "prefecture": "神奈川県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.698,
+        35.455
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.yokohama-fishingpiers.jp/",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-kanagawa-honmoku-001",
+    "title": "本牧海づり施設",
+    "location": "神奈川県横浜市中区",
+    "prefecture": "神奈川県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.686669,
+        35.43017
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.yokohama-fishingpiers.jp/",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-kanagawa-isogo-001",
+    "title": "磯子海づり施設",
+    "location": "神奈川県横浜市磯子区",
+    "prefecture": "神奈川県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.643221,
+        35.402448
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.yokohama-fishingpiers.jp/",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-kanagawa-umibe-001",
+    "title": "海辺つり公園",
+    "location": "神奈川県横須賀市平成町",
+    "prefecture": "神奈川県",
+    "spotType": "海釣り施設",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        139.688,
+        35.268
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": "https://www.city.yokosuka.kanagawa.jp/5820/minato/amenity_kouen/umituri/index.html",
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-ibaraki-hirataro-001",
+    "title": "大洗海岸（平太郎浜）",
+    "location": "茨城県東茨城郡大洗町",
+    "prefecture": "茨城県",
+    "spotType": "磯",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.59,
+        36.314
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  },
+  {
+    "externalId": "official-ibaraki-sunbeach-001",
+    "title": "大洗サンビーチ南側",
+    "location": "茨城県東茨城郡大洗町",
+    "prefecture": "茨城県",
+    "spotType": "砂浜・サーフ",
+    "description": "釣り可能区域・営業状況は公開前に確認が必要です。",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        140.568324,
+        36.303239
+      ]
+    },
+    "fishSpecies": [],
+    "fee": "",
+    "openingHours": "",
+    "parking": "unknown",
+    "toilet": "unknown",
+    "rules": " 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishingStatus": "unknown",
+    "sourceType": "official",
+    "verificationStatus": "unverified",
+    "sourceUrl": null,
+    "verifiedAt": null,
+    "images": [],
+    "reviews": []
+  }
+]

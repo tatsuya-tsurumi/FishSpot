@@ -1,0 +1,11 @@
+<div class="field-row">
+  <% const id = 'spot-' + key; %>
+  <label class="form-label" for="<%= id %>"><%= label %>（必須）</label>
+  <select class="form-select <%= message ? 'is-invalid' : '' %>" name="spot[<%= key %>]" id="<%= id %>" <% if (message) { %>aria-invalid="true" aria-describedby="<%= id %>-error"<% } %> required>
+    <option value="">選択してください</option>
+    <% for (const [option, name] of options) { %>
+      <option value="<%= option %>" <% if (value === option) { %>selected<% } %>><%= name %></option>
+    <% } %>
+  </select>
+  <% if (message) { %><p class="invalid-feedback" id="<%= id %>-error"><%= message %></p><% } %>
+</div>

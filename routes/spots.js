@@ -5,6 +5,7 @@ const { isLoggedIn, validSpotId, isAuthor } = require('../middleware');
 const spots = require('../controllers/spots');
 const { verifyFormToken } = require('../csrf');
 const { spotCreate, spotUpdate, validateForm, noFormFields } = require('../validation');
+const { fishSpeciesLimits } = require('../spot-fields');
 const { maxImages, prepareSpotImage } = require('../spot-images');
 
 const router = express.Router();
@@ -13,12 +14,12 @@ const upload = multer({
   limits: {
     files: maxImages,
     fileSize: 5 * 1024 * 1024,
-    fields: 8,
+    fields: 9 + fishSpeciesLimits.inputCount,
     fieldSize: 8192,
     fieldNameSize: 64,
     fieldNestingDepth: 2,
     fieldArrayIndexLimit: 3,
-    parts: 16
+    parts: 10 + fishSpeciesLimits.inputCount + maxImages
   }
 }).array('image', maxImages);
 

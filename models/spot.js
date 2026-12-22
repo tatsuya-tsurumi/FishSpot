@@ -43,8 +43,6 @@ const spotSchema = new Schema({
   title: String,
   location: String,
   description: String,
-  // Keep the original free-text representation for the existing forms and records.
-  aim: String,
   prefecture: { type: String, enum: prefectures },
   spotType: { type: String, enum: Object.keys(spotTypes) },
   fishSpecies: {

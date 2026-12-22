@@ -1,22 +1,11 @@
 const Joi = require('joi');
-const { fishSpeciesLimits } = require('./spot-fields');
+const { prefectures, spotTypes, fishSpeciesLimits } = require('./spot-fields');
 
 const username = Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required();
 const email = Joi.string().trim().lowercase().max(254).email().required();
 const newPassword = Joi.string().min(15).max(128).required();
 
 const text = (max) => Joi.string().trim().min(1).max(max).required();
-const spot = Joi.object({
-  title: text(100),
-  location: text(200),
-  aim: text(100),
-  description: text(2000)
-}).required();
-
-const spotCreate = Joi.object({ spot }).required();
-const spotUpdate = spotCreate.keys({
-  deleteImages: Joi.array().items(Joi.string().min(1).max(512)).max(3).unique()
-});
 const reviewCreate = Joi.object({
   review: Joi.object({
     body: text(1000),
@@ -39,6 +28,24 @@ const fishSpecies = Joi.array()
     return names;
   });
 
+const spot = Joi.object({
+  title: text(100),
+  location: text(200),
+  prefecture: Joi.string().valid(...prefectures).required(),
+  spotType: Joi.string().valid(...Object.keys(spotTypes)).required(),
+  fishSpecies: fishSpecies.default([]),
+  description: text(2000)
+}).required();
+
+const spotCreate = Joi.object({ spot }).required();
+const spotUpdate = spotCreate.keys({
+  deleteImages: Joi.array().items(Joi.string().min(1).max(512)).max(3).unique()
+});
+const spotSearch = Joi.object({
+  prefecture: Joi.string().valid('', ...prefectures).default(''),
+  fish: Joi.string().trim().max(fishSpeciesLimits.length).allow('').default('')
+}).required();
+
 function validateForm(schema, message, onError) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.body, { abortEarly: !onError });
@@ -53,4 +60,4 @@ function noFormFields(req, res, next) {
   next();
 }
 
-module.exports = { username, email, newPassword, spotCreate, spotUpdate, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };
+module.exports = { username, email, newPassword, spotCreate, spotUpdate, spotSearch, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };

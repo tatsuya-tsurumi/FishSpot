@@ -11,9 +11,9 @@
   </figure>
 </section>
 <div class="site-container home-sections">
-  <section class="panel home-search section-heading" aria-labelledby="next-spot">
+  <section class="panel home-search" aria-labelledby="next-spot">
     <h2 id="next-spot">次の釣り場を探す</h2>
-    <a class="btn btn-primary" href="/spots/list">釣り場一覧を見る <span aria-hidden="true">→</span></a>
+    <%- include('partials/spot-search', { action: '/spots/list' }) %>
   </section>
   <section class="page-section" aria-labelledby="recent-spots">
     <div class="section-heading"><h2 id="recent-spots">最近登録された釣り場</h2><% if (spots.length) { %><a class="text-link" href="/spots/list">一覧を見る <span aria-hidden="true">→</span></a><% } %></div>

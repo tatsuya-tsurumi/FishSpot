@@ -97,7 +97,7 @@ function initializeClusterMap(mapContainer) {
         });
 
         map.on('click', 'unclustered-point', (e) => {
-          const { id, title, location } = e.features[0].properties;
+          const { id, title, location, spotType, fishSpecies } = e.features[0].properties;
           const content = document.createElement('div');
           const link = document.createElement('a');
           link.href = '/spots/' + encodeURIComponent(id);
@@ -105,6 +105,12 @@ function initializeClusterMap(mapContainer) {
           const address = document.createElement('p');
           address.textContent = location;
           content.append(link, address);
+          for (const text of [spotType, fishSpecies && '対象魚：' + fishSpecies]) {
+            if (!text) continue;
+            const line = document.createElement('p');
+            line.textContent = text;
+            content.append(line);
+          }
             const coordinates = e.features[0].geometry.coordinates.slice();
 
             if (['mercator', 'equirectangular'].includes(map.getProjection().name)) {

@@ -8,7 +8,8 @@
     <div class="spot-card-body">
       <h3><%= spot.title %></h3>
       <p class="muted"><%= spot.location %></p>
-      <% const fish = spot.aim || spot.fishSpecies?.join('、'); %>
+      <% if (Object.hasOwn(spotTypes, spot.spotType)) { %><p class="muted"><%= spotTypes[spot.spotType] %></p><% } %>
+      <% const fish = spot.fishSpecies?.join('、'); %>
       <% if (fish) { %><p>対象魚 <span class="muted"><%= fish %></span></p><% } %>
       <%- include('./review-summary', { reviews: spot.reviews }) %>
     </div>

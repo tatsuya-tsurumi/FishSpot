@@ -2,9 +2,9 @@ const Spot = require('../models/spot');
 const Review = require('../models/review');
 const AccountDeletion = require('../models/account-deletion');
 const renderError = require('../render-error');
-const { coordinates: coordinateSchema } = require('../validation');
+const { coordinates: coordinateSchema, spotSearch } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
-const { userSources } = require('../spot-fields');
+const { prefectures, spotTypes, userSources, fishSpeciesLimits } = require('../spot-fields');
 const { maxImages } = require('../spot-images');
 const geocoding = require('@mapbox/mapbox-sdk/services/geocoding');
 const mapBoxToken = process.env.MAPBOX_TOKEN;
@@ -16,7 +16,11 @@ function mapFeature(spot) {
   return {
     type: 'Feature',
     geometry: { type: 'Point', coordinates: [...coordinates] },
-    properties: { id: String(spot._id), title: spot.title ?? '', location: spot.location ?? '' }
+    properties: {
+      id: String(spot._id), title: spot.title ?? '', location: spot.location ?? '',
+      spotType: Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '',
+      fishSpecies: spot.fishSpecies?.join('、') ?? ''
+    }
   };
 }
 
@@ -31,7 +35,7 @@ async function visibleSpots() {
 }
 
 function cardSpots(filter, withdrawn) {
-  return Spot.find(filter).sort({ _id: -1 }).select('title location aim fishSpecies images.url reviews')
+  return Spot.find(filter).sort({ _id: -1 }).select('title location prefecture spotType fishSpecies images.url reviews')
     .populate({ path: 'reviews', select: 'rating', match: { author: { $nin: withdrawn } } });
 }
 
@@ -39,31 +43,59 @@ module.exports.home = async (req, res) => {
   const { filter, withdrawn } = await visibleSpots();
   const [spots, locations] = await Promise.all([
     cardSpots(filter, withdrawn).limit(6),
-    Spot.find(filter).select('title location geometry').lean()
+    Spot.find(filter).select('title location spotType fishSpecies geometry').lean()
   ]);
-  res.render('home', { spots, mapData: mapSpots(locations), mapPage: 'home' });
+  res.render('home', { spots, prefectures, spotTypes, fishSpeciesLimits, search: {}, mapData: mapSpots(locations), mapPage: 'home' });
 };
 
-module.exports.index = async (req, res) => {
-  const { filter, withdrawn } = await visibleSpots();
-  const spots = await cardSpots(filter, withdrawn).select('geometry');
-  res.render('spots/index', { spots, mapData: mapSpots(spots), pageTitle: '地図', mapPage: 'list' });
-};
+function showResults(onMap) {
+  return async (req, res) => {
+    const { value: search, error } = spotSearch.validate(req.query);
+    if (error) return renderError(res, 400, '検索条件を確認してください。都道府県と対象魚をそれぞれ1つ指定できます。');
 
-const fieldLabels = { title:'釣り場の名前', location:'所在地', aim:'対象魚', description:'説明' };
-const fieldLimits = { title:100, location:200, aim:100, description:2000 };
+    const { filter, withdrawn } = await visibleSpots();
+    const query = new URLSearchParams();
+    if (search.prefecture) {
+      filter.prefecture = search.prefecture;
+      query.set('prefecture', search.prefecture);
+    }
+    if (search.fish) {
+      filter.fishSpecies = search.fish;
+      query.set('fish', search.fish);
+    }
+    const results = cardSpots(filter, withdrawn);
+    const spots = await (onMap ? results.select('geometry') : results);
+    const mapData = onMap ? mapSpots(spots) : null;
+    res.render(onMap ? 'spots/index' : 'spots/list', {
+      spots, mapData, search, prefectures, spotTypes, fishSpeciesLimits,
+      querySuffix: query.size ? '?' + query : '',
+      mapPage: onMap ? 'list' : null,
+      pageTitle: onMap ? '地図' : '釣り場を探す'
+    });
+  };
+}
+
+module.exports.index = showResults(true);
+module.exports.showList = showResults(false);
+
+const fieldLabels = { title:'釣り場の名前', location:'所在地', description:'説明' };
+const fieldLimits = { title:100, location:200, description:2000 };
 
 function renderSpotForm(req, res, options = {}) {
   const { status = 200, fieldErrors = {}, message } = options;
   const spot = req.spot ?? null;
-  const submitted = req.body?.spot;
+  const submitted = status === 200 ? spot : req.body?.spot;
   const fields = Object.fromEntries(Object.keys(fieldLabels).map(key => {
-    const value = status === 200 ? spot?.[key] : submitted?.[key];
+    const value = submitted?.[key];
     return [key, typeof value === 'string' ? value.slice(0, fieldLimits[key]) : ''];
   }));
+  for (const key of ['prefecture', 'spotType']) fields[key] = submitted?.[key];
+  fields.fishSpecies = Array.isArray(submitted?.fishSpecies)
+    ? submitted.fishSpecies.slice(0, fishSpeciesLimits.inputCount).filter(value => typeof value === 'string' && value.trim())
+    : [];
   const selectedImages = Array.isArray(req.body?.deleteImages) ? req.body.deleteImages.filter(value => typeof value === 'string') : [];
   return res.status(status).render(spot ? 'spots/edit' : 'spots/new', {
-    spot, fields, selectedImages, fieldErrors, pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
+    spot, fields, selectedImages, fieldErrors, prefectures, spotTypes, fishSpeciesLimits, pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
     error: message ? [message] : res.locals.error
   });
 }
@@ -77,6 +109,12 @@ module.exports.invalidSpot = (req, res, error) => {
     const [group, key] = detail.path;
     if (group === 'spot' && Object.hasOwn(fieldLabels, key)) {
       fieldErrors[key] = fieldLabels[key] + 'を1〜' + fieldLimits[key] + '文字で入力してください。';
+    } else if (group === 'spot' && key === 'prefecture') {
+      fieldErrors.prefecture = '都道府県を選択してください。';
+    } else if (group === 'spot' && key === 'spotType') {
+      fieldErrors.spotType = '釣り場の種類を選択してください。';
+    } else if (group === 'spot' && key === 'fishSpecies') {
+      fieldErrors.fishSpecies = `対象魚は1種類${fishSpeciesLimits.length}文字、最大${fishSpeciesLimits.count}種類です。`;
     } else if (group === 'deleteImages') {
       fieldErrors.images = '削除対象の写真を確認してください。';
     }
@@ -87,7 +125,7 @@ module.exports.invalidSpot = (req, res, error) => {
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
   const { filter, withdrawn } = await visibleSpots();
-  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description aim fishSpecies images.url author reviews geometry deletionPending sourceType')
+  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url author reviews geometry deletionPending sourceType')
   .populate({
     path: 'reviews',
     match: { author: { $nin: withdrawn } },
@@ -100,7 +138,7 @@ module.exports.showSpot = async (req, res) => {
     return renderError(res, 404, '釣り場が見つかりませんでした。');
   }
   const mapData = mapFeature(spot);
-  res.render('spots/show', { spot, mapData, pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
+  res.render('spots/show', { spot, mapData, spotTypes, pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
 };
 
 
@@ -215,10 +253,3 @@ module.exports.deleteSpot = async (req, res) => {
   req.flash(cleanedUp ? 'success' : 'error', cleanedUp ? '削除が完了しました' : 'スポットを削除しましたが、一部の写真を削除できませんでした');
   res.redirect('/spots');
 };
-
-module.exports.showList = async (req, res) => {
-  const { filter, withdrawn } = await visibleSpots();
-  const spots = await cardSpots(filter, withdrawn);
-  res.render('spots/list', { spots, pageTitle: '釣り場を探す' });
-};
-

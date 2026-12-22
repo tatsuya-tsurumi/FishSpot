@@ -31,7 +31,13 @@
     <% } %>
     <section class="panel">
       <h2>基本情報</h2>
-      <dl><dt>所在地</dt><dd><%= spot.location %></dd><dt>対象魚</dt><dd><%= spot.aim || spot.fishSpecies?.join('、') || '未登録' %></dd><dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd></dl>
+      <dl>
+        <dt>都道府県</dt><dd><%= spot.prefecture || '情報なし' %></dd>
+        <dt>所在地</dt><dd><%= spot.location %></dd>
+        <dt>釣り場の種類</dt><dd><%= Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '情報なし' %></dd>
+        <dt>対象魚</dt><dd><%= spot.fishSpecies?.join('、') || '情報なし' %></dd>
+        <dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd>
+      </dl>
       <h3>説明</h3>
       <p class="description"><%= spot.description %></p>
       <% if (owner) { %>

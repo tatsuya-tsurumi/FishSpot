@@ -5,14 +5,30 @@
     <%- include('./csrf') %>
     <fieldset class="panel">
       <legend><span class="form-step">01</span> 基本情報</legend>
-      <% for (const item of [
-        { key:'title', label:'釣り場の名前', max:100 },
-        { key:'location', label:'所在地', max:200 },
-        { key:'description', label:'説明', max:2000, multiline:true },
-        { key:'aim', label:'対象魚', max:100 }
-      ]) { %>
-        <%- include('./spot-field', { item, value: fields[item.key], message: fieldErrors[item.key] }) %>
-      <% } %>
+      <%- include('./spot-field', { item: { key:'title', label:'釣り場の名前', max:100 }, value: fields.title, message: fieldErrors.title }) %>
+      <%- include('./spot-select', { key:'prefecture', label:'都道府県', options: prefectures.map(name => [name, name]), value: fields.prefecture, message: fieldErrors.prefecture }) %>
+      <%- include('./spot-field', { item: { key:'location', label:'所在地', max:200 }, value: fields.location, message: fieldErrors.location }) %>
+      <%- include('./spot-select', { key:'spotType', label:'釣り場の種類', options: Object.entries(spotTypes), value: fields.spotType, message: fieldErrors.spotType }) %>
+      <div class="field-row" data-fish-editor data-max-tags="<%= fishSpeciesLimits.count %>">
+        <label class="form-label" for="spot-fish">対象魚（任意）</label>
+        <ul class="list-unstyled fish-tags" data-fish-tags aria-label="追加した対象魚">
+          <% for (const name of fields.fishSpecies) { %>
+            <li class="fish-tag">
+              <span><%= name %></span>
+              <input type="hidden" name="spot[fishSpecies][]" value="<%= name %>">
+              <button type="button" class="btn btn-sm btn-outline-primary" data-remove-fish aria-label="<%= name %>を削除">×</button>
+            </li>
+          <% } %>
+        </ul>
+        <div class="fish-entry">
+          <input class="form-control <%= fieldErrors.fishSpecies ? 'is-invalid' : '' %>" id="spot-fish" type="text" name="spot[fishSpecies][]" maxlength="<%= fishSpeciesLimits.length %>" aria-describedby="spot-fish-help<%= fieldErrors.fishSpecies ? ' spot-fish-error' : '' %>" <% if (fieldErrors.fishSpecies) { %>aria-invalid="true"<% } %>>
+          <button type="button" class="btn btn-outline-primary" data-add-fish>追加</button>
+        </div>
+        <% if (fieldErrors.fishSpecies) { %><p id="spot-fish-error" class="invalid-feedback d-block"><%= fieldErrors.fishSpecies %></p><% } %>
+        <p class="form-text" id="spot-fish-help">1種類ずつ入力できます。最大<%= fishSpeciesLimits.count %>種類、1種類<%= fishSpeciesLimits.length %>文字まで。</p>
+        <p class="form-text" data-fish-status role="status"></p>
+      </div>
+      <%- include('./spot-field', { item: { key:'description', label:'説明', max:2000, multiline:true }, value: fields.description, message: fieldErrors.description }) %>
     </fieldset>
     <fieldset class="panel">
       <legend><span class="form-step">02</span> 釣り場の位置</legend>

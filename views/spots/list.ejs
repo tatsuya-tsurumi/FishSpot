@@ -1,10 +1,14 @@
 <% layout('layouts/boilerplate') %>
 <div class="section-heading page-heading">
   <div><h1>釣り場を探す</h1><p>場所や対象魚を見ながら、次に訪れたい釣り場を探せます。</p></div>
-  <a class="btn btn-outline-primary" href="/spots/map">地図で見る</a>
+  <a class="btn btn-outline-primary" href="/spots/map<%= querySuffix %>">地図で見る</a>
 </div>
+<section class="panel spot-search-panel" aria-label="検索条件">
+  <%- include('../partials/spot-search', { action: '/spots/list' }) %>
+</section>
+<p class="muted">検索結果 <strong><%= spots.length %></strong> 件</p>
 <% if (spots.length) { %>
   <div class="spot-grid"><% for (const spot of spots) { %><%- include('../partials/spot-card', { spot }) %><% } %></div>
 <% } else { %>
-  <%- include('../partials/empty-spots') %>
+  <% if (querySuffix) { %><p>条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。</p><% } else { %><%- include('../partials/empty-spots') %><% } %>
 <% } %>

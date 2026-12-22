@@ -1,18 +1,23 @@
 <% layout('layouts/boilerplate') %>
 <div class="section-heading page-heading">
   <div><h1>地図で釣り場を探す</h1><p>地図上の釣り場を選ぶと、詳細ページへ移動できます。</p></div>
-  <a class="btn btn-outline-primary" href="/spots/list">一覧で見る</a>
+  <a class="btn btn-outline-primary" href="/spots/list<%= querySuffix %>">一覧で見る</a>
 </div>
+<section class="panel spot-search-panel" aria-label="検索条件">
+  <%- include('../partials/spot-search', { action: '/spots/map' }) %>
+</section>
+<p class="muted">検索結果 <strong><%= spots.length %></strong> 件</p>
 <div class="map-layout">
   <section class="map-sidebar" aria-labelledby="map-spot-list">
     <h2 id="map-spot-list">釣り場一覧</h2>
     <% if (spots.length) { %>
+      <% if (mapData.features.length < spots.length) { %><p class="muted">座標が未登録・無効の釣り場は一覧から確認できます。</p><% } %>
       <div class="map-cards">
         <% for (const spot of spots) { %>
           <%- include('../partials/spot-card', { spot }) %>
         <% } %>
       </div>
-    <% } else { %><p>登録されている釣り場はまだありません。</p><% } %>
+    <% } else { %><p><%= querySuffix ? '条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。' : '登録されている釣り場はまだありません。' %></p><% } %>
   </section>
   <div id="cluster-map" class="spot-map" aria-label="釣り場の地図" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
 </div>

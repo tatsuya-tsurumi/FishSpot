@@ -1,0 +1,19 @@
+<form method="get" action="<%= action %>" class="spot-search-form" aria-label="釣り場検索">
+  <div>
+    <label class="form-label" for="search-prefecture">都道府県</label>
+    <select class="form-select" id="search-prefecture" name="prefecture">
+      <option value="">すべて</option>
+      <% for (const prefecture of prefectures) { %>
+        <option value="<%= prefecture %>" <% if (search.prefecture === prefecture) { %>selected<% } %>><%= prefecture %></option>
+      <% } %>
+    </select>
+  </div>
+  <div>
+    <label class="form-label" for="search-fish">対象魚</label>
+    <input class="form-control" id="search-fish" name="fish" type="search" maxlength="<%= fishSpeciesLimits.length %>" value="<%= search.fish || '' %>" placeholder="例：アジ">
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">検索</button>
+    <% if (search.prefecture || search.fish) { %><a class="text-link" href="<%= action %>">条件をクリア</a><% } %>
+  </div>
+</form>

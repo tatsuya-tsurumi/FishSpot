@@ -34,7 +34,7 @@ const seedDB = async () => {
           cities[randomCityIndex].latitude,
         ]
       },
-      aim: `${sample(fishes)}`,
+      fishSpecies: sample(fishes).split('、'),
       images:  [
         {
           url: 'https://res.cloudinary.com/dhlpu00lv/image/upload/v1740789147/YelpCamp/g2brizgvcexqxnizynmg.jpg',

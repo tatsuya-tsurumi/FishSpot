@@ -158,9 +158,9 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
 .auth-media { min-width: 0; }
 .auth-photo { position: absolute; inset: 0; height: 100%; min-width: 0; width: 100%; display: block; object-fit: cover; }
 .auth-content { padding: clamp(20px,4vw,42px); }
-.password-group { display: flex; gap: 8px; }
-.password-group .form-control { min-width: 0; }
-.password-group .btn { flex: none; }
+.password-group, .fish-entry { display: flex; gap: 8px; }
+.password-group .form-control, .fish-entry .form-control { min-width: 0; }
+.password-group .btn, .fish-entry .btn { flex: none; }
 .account-shell { width: min(100%, 560px); margin-inline: auto; }
 .account-shell > h1 { margin-bottom: 14px; }
 .account-panel { padding: 16px; }
@@ -210,3 +210,10 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
   .auth-media { display: none; }
   .photo-list, .photo-previews { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.spot-search-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: .75rem; align-items: end; }
+.spot-search-panel { margin-bottom: 1rem; }
+.fish-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .5rem; }
+.fish-tags:empty, [data-fish-status]:empty { display: none; }
+.fish-tag { display: flex; gap: .4rem; align-items: center; max-width: 100%; background: var(--paper); border-radius: 8px; padding: .25rem .4rem; }
+.fish-tag span { min-width: 0; overflow-wrap: anywhere; }

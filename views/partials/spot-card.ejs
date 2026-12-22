@@ -10,7 +10,6 @@
       <p class="muted"><%= spot.location %></p>
       <% if (spot.aim) { %><p>対象魚 <span class="muted"><%= spot.aim %></span></p><% } %>
       <%- include('./review-summary', { reviews: spot.reviews }) %>
-      <span class="card-link" aria-hidden="true">詳細を見る <span>→</span></span>
     </div>
   </a>
 </article>

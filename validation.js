@@ -23,10 +23,10 @@ const coordinates = Joi.array().ordered(
   Joi.number().strict().min(-90).max(90).required()
 ).length(2).required();
 
-function validateForm(schema, message) {
+function validateForm(schema, message, onError) {
   return (req, res, next) => {
-    const { error, value } = schema.validate(req.body);
-    if (error) return res.status(400).send(message);
+    const { error, value } = schema.validate(req.body, { abortEarly: !onError });
+    if (error) return onError ? onError(req, res, error) : res.status(400).send(message);
     req.body = value;
     next();
   };

@@ -1,31 +1,10 @@
-<% layout("layouts/boilerplate") %>
-<div id="cluster-map" class="container" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
-<h1 class="text-center mt-3">スポット一覧</h1>
-<% if (!spots.length) { %>
-  <p class="text-center">登録されているスポットはまだありません。</p>
-<% } %>
-<% for(let spot of spots) { %>
-<div class="card mb-4 container mx-auto" >
-  <div class="row" id="index-row">
-    <div class="col-md-5">
-      <% if (spot.images && spot.images.length > 0) { %>
-        <img src="<%= imageUrl(spot.images[0].url) || defaultImageUrl %>" alt="..." class="img-fluid">
-      <% } else { %>
-        <img src="<%= defaultImageUrl %>" alt="デフォルト画像" class="img-fluid">
-      <% } %>
-    </div>
-    <div class="col-md-7 ">
-      <div class="card-body d-flex flex-column justify-content-around ">
-        <h5 class="card-title"><%= spot.title %></h5>
-        <p class="card-text"><%= spot.location %></p>
-        <p class="card-text"><%= spot.description %></p>
-        <a href="/spots/<%= spot._id %>" class="btn btn-info w-25 rounded-pill">詳細を見る</a>
-      </div>
-    </div>
-  </div>
+<% layout('layouts/boilerplate') %>
+<div class="section-heading page-heading">
+  <div><h1>釣り場を探す</h1><p>場所や対象魚を見ながら、次に訪れたい釣り場を探せます。</p></div>
+  <a class="btn btn-outline-primary" href="/spots/map">地図で見る</a>
 </div>
+<% if (spots.length) { %>
+  <div class="spot-grid"><% for (const spot of spots) { %><%- include('../partials/spot-card', { spot }) %><% } %></div>
+<% } else { %>
+  <%- include('../partials/empty-spots') %>
 <% } %>
-
-<script src='https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-language/v1.0.0/mapbox-gl-language.js'></script>
-
-<script src="/javascripts/clusterMap.js"></script>

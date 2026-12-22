@@ -1,0 +1,54 @@
+<% const editing = !!spot; %>
+<div class="form-shell">
+  <h1><%= editing ? '釣り場を編集する' : '釣り場を投稿する' %></h1>
+  <form action="<%= editing ? '/spots/' + spot._id + '?_method=PUT' : '/spots' %>" method="post" enctype="multipart/form-data" class="stacked" data-spot-form>
+    <%- include('./csrf') %>
+    <fieldset class="panel">
+      <legend>基本情報</legend>
+      <% for (const item of [
+        { key:'title', label:'釣り場の名前', max:100 },
+        { key:'aim', label:'対象魚', max:100 },
+        { key:'description', label:'説明', max:2000, multiline:true }
+      ]) { %>
+        <%- include('./spot-field', { item, value: fields[item.key], message: fieldErrors[item.key] }) %>
+      <% } %>
+    </fieldset>
+    <fieldset class="panel">
+      <legend>釣り場の位置</legend>
+      <%- include('./spot-field', { item: { key:'location', label:'所在地', max:200 }, value: fields.location, message: fieldErrors.location }) %>
+      <p class="form-text">地名や住所を入力すると、地図上の位置を取得します。</p>
+    </fieldset>
+    <fieldset class="panel">
+      <legend>釣り場の写真</legend>
+      <label class="form-label" for="spot-photos">写真を追加（任意）</label>
+      <input class="form-control <%= fieldErrors.images ? 'is-invalid' : '' %>" id="spot-photos" name="image" type="file" accept="image/jpeg,image/png" multiple aria-describedby="spot-photo-help<%= fieldErrors.images ? ' spot-photo-error' : '' %>" <% if (fieldErrors.images) { %>aria-invalid="true"<% } %> data-photo-input>
+      <% if (fieldErrors.images) { %><p id="spot-photo-error" class="invalid-feedback"><%= fieldErrors.images %></p><% } %>
+      <p id="spot-photo-help" class="form-text">JPEG・PNG、1枚5 MiBまで、既存分と合わせて3枚まで。先頭の写真が代表写真になります。</p>
+      <p data-photo-status role="status" class="form-text" hidden></p>
+      <div class="photo-previews" data-photo-previews></div>
+      <% if (editing && spot.images.length) { %>
+        <h3 class="mt-3">登録済みの写真</h3>
+        <div class="photo-list">
+          <% for (const [index, image] of spot.images.entries()) { %>
+            <div>
+              <% const photo = imageUrl(image.url); %>
+              <img src="<%= photo || defaultImageUrl %>" alt="<%= photo ? '写真 ' + (index + 1) : '写真を表示できないため代替画像を表示' %>">
+              <label class="d-flex gap-2 align-items-start" for="remove-photo-<%= index %>">
+                <input class="form-check-input flex-shrink-0" name="deleteImages[]" type="checkbox" id="remove-photo-<%= index %>" value="<%= image.filename %>" <% if (selectedImages.includes(image.filename)) { %>checked<% } %>>
+                写真 <%= index + 1 %>を削除
+              </label>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </fieldset>
+    <aside class="alert alert-info mb-0">
+      <strong>投稿前にご確認ください</strong>
+      <p class="mb-0">釣り禁止・立入禁止の区域や、許可のない私有地は投稿できません。写真はご自身で撮影したものなど、掲載する権利のあるものを使用してください。</p>
+    </aside>
+    <div class="actions">
+      <button class="btn btn-primary" type="submit"><%= editing ? '変更を保存する' : '釣り場を投稿する' %></button>
+      <a class="btn btn-outline-primary" href="<%= editing ? '/spots/' + spot._id : '/spots/list' %>">キャンセル</a>
+    </div>
+  </form>
+</div>

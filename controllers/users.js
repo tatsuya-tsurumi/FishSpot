@@ -12,7 +12,8 @@ function establishSession(req, user) {
 const registration = Joi.object({
   username: Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required(),
   email: Joi.string().trim().lowercase().max(254).email().required(),
-  password: Joi.string().min(15).max(128).required()
+  password: Joi.string().min(15).max(128).required(),
+  passwordConfirmation: Joi.string().valid(Joi.ref('password')).required()
 });
 const login = Joi.object({
   username: Joi.string().max(1024).required(),
@@ -21,18 +22,26 @@ const login = Joi.object({
 const duplicateMessage = '登録できませんでした。入力を確認してください。';
 const loginMessage = 'ユーザー名またはパスワードが正しくありません。';
 
-module.exports.renderRegister = (req, res) => res.render('users/register');
+function renderRegistration(req, res, status = 200, message) {
+  const fields = {};
+  for (const [key, limit] of [['username', 30], ['email', 254]]) {
+    fields[key] = typeof req.body?.[key] === 'string' ? req.body[key].slice(0, limit) : '';
+  }
+  return res.status(status).render('users/register', { fields, pageTitle: '無料登録', error: message ? [message] : res.locals.error });
+}
+
+module.exports.renderRegister = (req, res) => renderRegistration(req, res);
 
 module.exports.register = async (req, res) => {
   const { error, value } = registration.validate(req.body || {});
   if (error) {
-    return res.status(400).render('users/register', {
-      error: ['ユーザー名は3〜30文字（文字・数字・_・-）、パスワードは15〜128文字です。メールアドレスの形式も確認してください。']
-    });
+    const mismatched = error.details.some(detail => detail.path[0] === 'passwordConfirmation');
+    return renderRegistration(req, res, 400, mismatched ? 'パスワード確認が一致しません。' :
+      'ユーザー名、メールアドレス、パスワードの形式を確認してください。');
   }
 
   const { username, email, password } = value;
-  const rejectRegistration = () => res.status(409).render('users/register', { error: [duplicateMessage] });
+  const rejectRegistration = () => renderRegistration(req, res, 409, duplicateMessage);
   let user;
   try {
     if (await User.exists({ email }).collation({ locale: 'en', strength: 2 })) return rejectRegistration();
@@ -40,7 +49,7 @@ module.exports.register = async (req, res) => {
   } catch (err) {
     if (err.code === 11000 || err.name === 'UserExistsError') return rejectRegistration();
     if (err.name === 'ValidationError') {
-      return res.status(400).render('users/register', { error: [duplicateMessage] });
+      return renderRegistration(req, res, 400, duplicateMessage);
     }
     throw err;
   }
@@ -49,14 +58,21 @@ module.exports.register = async (req, res) => {
   res.redirect('/spots');
 };
 
-module.exports.renderLogin = (req, res) => res.render('users/login');
+module.exports.renderLogin = (req, res) => {
+  if (req.query.next === 'post') req.session.returnTo = '/spots/new';
+  if (req.query.next === 'account') req.session.returnTo = '/account';
+  res.render('users/login', { pageTitle: 'ログイン' });
+};
 
 module.exports.login = async (req, res) => {
-  const rejectLogin = () => res.status(401).render('users/login', { error: [loginMessage] });
+  const rejectLogin = () => res.status(401).render('users/login', {
+    pageTitle: 'ログイン', error: [loginMessage],
+    username: typeof req.body?.username === 'string' ? req.body.username.slice(0, 1024) : ''
+  });
   if (login.validate(req.body).error) return rejectLogin();
 
   const returnTo = req.session.returnTo;
-  const target = /^\/spots\/(new|[\da-f]{24}\/edit)$/i.test(returnTo) ? returnTo : '/spots';
+  const target = returnTo === '/account' || /^\/spots\/(new|[\da-f]{24}\/edit)$/i.test(returnTo) ? returnTo : '/spots';
   const user = await new Promise((resolve, reject) => {
     passport.authenticate('local', (error, account) => error ? reject(error) : resolve(account))(req, res, reject);
   });

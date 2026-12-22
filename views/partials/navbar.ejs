@@ -1,30 +1,51 @@
-<nav class="navbar navbar-light sticky-top navbar-expand-lg bg-white">
-  <div class="container-fluid">
-    <a class="navbar-brand text-dark" href="/spots">FishSpot</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
-      aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon "></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-      <div class="navbar-nav">
-        <a class="nav-link text-dark" href="/">ホーム</a>
-        <a class="nav-link text-dark" href="/spots/list">スポット</a>
-        <a class="nav-link text-dark" href="/spots/new">スポット登録</a>
-      </div>
-      <div class="navbar-nav ms-auto">
-        <% if (deletionPending) { %>
-          <a class="nav-link text-dark" href="/account">退会手続き</a>
-        <% } else if (!currentUser) { %>
-          <a class="nav-link text-dark" href="/login">ログイン</a>
-          <a class="nav-link text-dark" href="/register">ユーザー登録</a>
-        <% } else { %>
-            <a class="nav-link text-dark" href="/account">アカウント設定</a>
-            <form action="/logout" method="POST">
+<%
+  const tab = pagePath === '/' ? 'home' : ['/spots', '/spots/map'].includes(pagePath) ? 'map' :
+    pagePath === '/spots/new' || pagePath.endsWith('/edit') ? 'add' :
+    pagePath.startsWith('/account') ? 'account' : pagePath.startsWith('/spots') ? 'search' : '';
+  const links = [
+    { key: 'home', href: '/', label: 'ホーム' },
+    { key: 'search', href: '/spots/list', label: '探す' },
+    { key: 'map', href: '/spots/map', label: '地図' },
+    { key: 'add', href: currentUser ? '/spots/new' : '/login?next=post', label: '投稿' },
+    { key: 'account', href: currentUser || deletionPending ? '/account' : '/login?next=account', label: 'アカウント' }
+  ];
+%>
+<header class="site-header">
+  <div class="site-container header-inner">
+    <a class="site-brand" href="/" aria-label="FishSpot ホーム"><img src="/images/logo.png" width="1856" height="518" alt="FishSpot"></a>
+    <nav class="desktop-nav" aria-label="メインナビゲーション">
+      <% for (const item of links.slice(1, 4)) { %>
+        <a class="<%= tab === item.key ? 'active' : '' %>" href="<%= item.href %>" <% if (tab === item.key) { %>aria-current="page"<% } %>><%= item.key === 'search' ? '釣り場を探す' : item.key === 'add' ? '投稿する' : item.label %></a>
+      <% } %>
+    </nav>
+    <div class="header-account">
+      <% if (deletionPending) { %>
+        <a class="btn btn-outline-primary" href="/account">退会手続き</a>
+      <% } else if (currentUser) { %>
+        <div class="dropdown">
+          <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">アカウント</button>
+          <div class="dropdown-menu dropdown-menu-end">
+            <p class="dropdown-header account-name"><%= currentUser.username %></p>
+            <a class="dropdown-item" href="/account">アカウント設定</a>
+            <form action="/logout" method="post">
               <%- include('./csrf') %>
-              <button class="btn btn-link text-decoration-none nav-link text-dark" type="submit">ログアウト</button>
+              <button class="dropdown-item" type="submit">ログアウト</button>
             </form>
-        <% } %>
-      </div>
+          </div>
+        </div>
+      <% } else { %>
+        <a class="btn btn-outline-primary" href="/login">ログイン</a>
+        <a class="btn btn-primary desktop-register" href="/register">無料登録</a>
+      <% } %>
     </div>
   </div>
-</nav>
+</header>
+<% if (mobileNav) { %>
+  <nav class="mobile-nav" aria-label="モバイルナビゲーション">
+    <% for (const item of links) { %>
+      <a href="<%= item.href %>" class="<%= tab === item.key ? 'active' : '' %>" <% if (tab === item.key) { %>aria-current="page"<% } %>>
+        <%- include('./nav-icon', { icon: item.key }) %><span><%= item.label %></span>
+      </a>
+    <% } %>
+  </nav>
+<% } %>

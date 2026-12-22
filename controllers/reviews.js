@@ -1,3 +1,4 @@
+const renderError = require('../render-error');
 const Review = require('../models/review');
 const Spot = require('../models/spot');
 const AccountDeletion = require('../models/account-deletion');
@@ -8,7 +9,7 @@ module.exports.createReview = async (req, res) => {
   const spot = await Spot.findOne(activeSpot).select('author sourceType').lean();
   if (!spot || (spot.author && (!spot.sourceType || spot.sourceType === 'community') &&
       await AccountDeletion.exists({ _id: spot.author }))) {
-    return res.status(404).send('投稿先のスポットが見つかりませんでした。');
+    return renderError(res, 404, '投稿先のスポットが見つかりませんでした。');
   }
 
   const { body, rating } = req.body.review;
@@ -27,7 +28,7 @@ module.exports.createReview = async (req, res) => {
   }
   if (!result.matchedCount) {
     await Review.deleteOne({ _id: review._id, author: req.user._id });
-    return res.status(404).send('スポットが見つかりませんでした。');
+    return renderError(res, 404, 'スポットが見つかりませんでした。');
   }
   req.flash('success', 'レビューの投稿が完了しました');
   res.redirect(`/spots/${id}`);

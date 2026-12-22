@@ -1,38 +1,27 @@
 <% layout('layouts/boilerplate') %>
-<div class="row justify-content-center">
-  <div class="col-md-7">
-    <h1>アカウント設定</h1>
-    <h2 class="h4 mt-4">アカウント削除</h2>
-    <% if (deletionPending) { %>
-      <p role="status">退会手続き中です。すべての削除が完了するまで、投稿や編集はできません。</p>
-    <% } %>
-    <p>アカウント、全端末のログイン情報、あなたが投稿したスポット・写真・レビューが削除されます。削除するスポットに付いた他の利用者のレビューも削除されます。</p>
-    <p class="fw-bold">削除後は復元できません。</p>
-    <form action="/account/delete" method="POST">
-      <%- include('../partials/csrf') %>
-      <div class="mb-3">
-        <label class="form-label" for="deletion-password">現在のパスワード</label>
-        <input class="form-control" id="deletion-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
-      </div>
-      <div class="form-check mb-3">
-        <input class="form-check-input" id="deletion-consent" name="consent" type="checkbox" value="yes" required>
-        <label class="form-check-label" for="deletion-consent">削除内容を確認し、アカウントの削除に同意します</label>
-      </div>
-      <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#confirm-deletion">最終確認へ</button>
-      <div class="modal fade" id="confirm-deletion" tabindex="-1" aria-labelledby="confirm-deletion-title" aria-hidden="true">
-        <div class="modal-dialog">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h2 class="modal-title h5" id="confirm-deletion-title">アカウントを削除しますか？</h2>
-            </div>
-            <div class="modal-body">削除を開始すると取り消せません。</div>
-            <div class="modal-footer">
-              <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">戻る</button>
-              <button class="btn btn-danger" type="submit"><%= deletionPending ? '退会を再試行する' : 'アカウントを削除する' %></button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </form>
+<h1 class="form-heading">アカウント設定</h1>
+<div class="account-grid">
+  <section class="panel">
+    <h2>基本情報</h2>
+    <dl>
+      <dt>ユーザー名</dt><dd><%= profile.username %></dd>
+      <dt>メールアドレス</dt><dd><%= profile.email %></dd>
+    </dl>
+    <p class="form-text">メールアドレスは他の利用者には公開されません。</p>
+  </section>
+  <div class="stacked">
+    <section class="panel">
+      <h2>セキュリティ</h2>
+      <% if (!deletionPending) { %>
+        <form action="/logout" method="post"><%- include('../partials/csrf') %><button class="btn btn-outline-primary" type="submit">ログアウト</button></form>
+      <% } else { %>
+        <p role="status">退会手続き中です。新規ログイン・投稿・編集は停止しています。</p>
+      <% } %>
+    </section>
+    <section class="panel">
+      <h2>アカウントの削除</h2>
+      <p>アカウントを削除すると、投稿した釣り場・写真・レビューも削除されます。</p>
+      <a class="btn btn-outline-danger" href="/account/delete"><%= deletionPending ? '退会手続きを再開する' : '退会手続きへ' %></a>
+    </section>
   </div>
 </div>

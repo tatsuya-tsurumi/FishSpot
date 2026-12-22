@@ -1,0 +1,31 @@
+<% layout('layouts/boilerplate') %>
+<div class="form-shell">
+  <h1>アカウントの削除</h1>
+  <div class="panel">
+    <% if (deletionPending) { %><p role="status" class="alert alert-info">退会手続き中です。すべての削除が完了するまで、投稿や編集はできません。</p><% } %>
+    <p>アカウントと全端末のログイン情報、あなたが投稿した釣り場・写真・レビューを削除します。削除する釣り場に付いた他の利用者のレビューも対象です。</p>
+    <p class="alert alert-warning"><strong>ご注意</strong> 削除後は元に戻せません。</p>
+    <form action="/account/delete" method="post">
+      <%- include('../partials/csrf') %>
+      <%- include('../partials/password-field', { id:'password', label:'現在のパスワード', autocomplete:'current-password', min:null, max:1024 }) %>
+      <div class="form-check mb-2">
+        <input class="form-check-input" id="deletion-consent" name="consent" type="checkbox" value="yes" required>
+        <label class="form-check-label" for="deletion-consent">削除内容を確認し、アカウントの削除に同意します</label>
+      </div>
+      <div class="actions">
+        <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#confirm-deletion">最終確認へ</button>
+        <a class="btn btn-outline-primary" href="/account">キャンセル</a>
+      </div>
+      <div class="modal fade" id="confirm-deletion" tabindex="-1" aria-labelledby="confirm-deletion-title" aria-hidden="true">
+        <div class="modal-dialog"><div class="modal-content">
+          <div class="modal-header"><h2 class="modal-title h5" id="confirm-deletion-title">アカウントを削除しますか？</h2></div>
+          <div class="modal-body">削除を開始すると取り消せません。</div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-primary" type="button" data-bs-dismiss="modal">戻る</button>
+            <button class="btn btn-danger" type="submit"><%= deletionPending ? '退会を再試行する' : 'アカウントを削除する' %></button>
+          </div>
+        </div></div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,161 +1,98 @@
-<h1 class="text-center mb-5">詳細画面</h1>
-
-<% layout("layouts/boilerplate") %>
-  <%# 星のCSSを使えるように取り込み処理 %>
-    <%# <link rel="stylesheet" href="/stylesheets/stars.css"> %>
-      <div class="row">
-        <div class="col-md-6 ">
-          <%# 画像が複数ある場合にbootstrapのCarouselを使い画像スライドできるようにする %>
-            <div id="spotCarousel" class="carousel slide" data-bs-ride="carousel">
-              <div class="carousel-inner">
-                <% if (spot.images && spot.images.length> 0) { %>
-                  <% spot.images.forEach((img, i)=> { %>
-                    <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
-                      <img src="<%= imageUrl(img.url) || defaultImageUrl %>" class="d-block w-100" alt="...">
-                    </div>
-                    <% }) %>
-                      <% } else { %>
-                        <div class="carousel-item active">
-                          <img
-                            src="<%= defaultImageUrl %>"
-                            class="d-block w-100" alt="デフォルト画像">
-                        </div>
-                        <% } %>
-              </div>
-              <%# 画像が複数あった場合のみ矢印ボタンが出るようにする %>
-                <% if(spot.images.length> 1) { %>
-                  <button class="carousel-control-prev" type="button" data-bs-target="#spotCarousel"
-                    data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Previous</span>
-                  </button>
-                  <button class="carousel-control-next" type="button" data-bs-target="#spotCarousel"
-                    data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Next</span>
-                  </button>
-                  <% } %>
+<% layout('layouts/boilerplate') %>
+<% const owner = currentUser && spot.author?._id.equals(currentUser._id); %>
+<nav aria-label="パンくずリスト">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="/">ホーム</a></li>
+    <li class="breadcrumb-item"><a href="/spots/list">釣り場一覧</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= spot.title %></li>
+  </ol>
+</nav>
+<h1><%= spot.title %></h1>
+<div class="detail-meta"><span><%= spot.location %></span><%- include('../partials/review-summary', { reviews: spot.reviews }) %></div>
+<div class="detail-layout">
+  <div>
+    <% const photos = spot.images.slice(0, 3).map(image => imageUrl(image.url)).filter(Boolean); %>
+    <% if (photos.length) { %>
+      <div id="spot-gallery" class="carousel slide" aria-label="釣り場の写真">
+        <div class="carousel-inner">
+          <% for (const [index, photo] of photos.entries()) { %>
+            <div class="carousel-item <%= index === 0 ? 'active' : '' %>">
+              <div class="gallery-photo"><img src="<%= photo %>" alt="<%= spot.title %>の写真 <%= index + 1 %>"></div>
             </div>
-            <div class="card mb-3">
-              <div class="card-body">
-                <h5 class="card-title">
-                  <%= spot.title %>
-                </h5>
-                <p class="card-text">
-                  <%= spot.description %>
-                </p>
-              </div>
-              <ul class="list-group list-group-flush">
-                <li class="list-group-item text-muted">
-                  場所:<%= spot.location %>
-                </li>
-                <li class="list-group-item">
-                  作成者:<%= spot.author?.username ?? "不明" %>
-                </li>
-
-                <li class="list-group-item">狙い目:<%= spot.aim%>
-                </li>
-              </ul>
-              <% if(currentUser && spot.author?._id.equals(currentUser._id)) { %>
-                <div class="card-body">
-                  <% if (spot.deletionPending) { %>
-                    <p role="status">削除が完了していません。削除を再試行してください。</p>
-                  <% } else { %>
-                    <a href="/spots/<%= spot._id %>/edit" class="btn btn-info">編集する</a>
-                  <% } %>
-                  <button type="button" class="btn btn-danger" data-bs-toggle="modal"
-                    data-bs-target="#modal">削除</button>
-                </div>
-                <% } %>
-                  <div class="ms-3 mb-3 mt-3">
-                    <a href="/spots/list" class="btn btn-secondary">一覧へ戻る</a>
-                  </div>
-            </div>
-            <% if (currentUser && spot.author?._id.equals(currentUser._id)) { %>
-
-
-            <!-- Modal -->
-            <div class="modal fade" id="modal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-              <div class="modal-dialog">
-                <div class="modal-content">
-                  <div class="modal-body">
-                    削除してよろしいですか？
-                  </div>
-                  <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
-
-                    <form action="/spots/<%= spot._id %>?_method=DELETE" method="POST" class="d-inline">
-                      <%- include('../partials/csrf') %>
-                      <button type="submit" class="btn btn-primary">実行</button>
-                    </form>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <% } %>
-
+          <% } %>
         </div>
-        <div class="col-md-6 mb-3">
-          <div id='map' class="mb-5" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
-          <% if (spot.deletionPending) { %>
-            <p>削除処理中のためレビューを投稿できません。</p>
-          <% } else if(currentUser) { %>
-            <h2>レビュー</h2>
-            <form action="/spots/<%= spot._id %>/reviews" method="POST" class="mb-3 validated-form" novalidate>
-              <%- include('../partials/csrf') %>
-              <%# 評価を星で選択できるようにする %>
-                <div>
-                  <fieldset class="starability-basic">
-                    <input type="radio" id="first-rate1" name="review[rating]" checked value="1" />
-                    <label for="first-rate1" title="1">評価1</label>
-                    <input type="radio" id="first-rate2" name="review[rating]" value="2" />
-                    <label for="first-rate2" title="2">評価2</label>
-                    <input type="radio" id="first-rate3" name="review[rating]" value="3" />
-                    <label for="first-rate3" title="3">評価3</label>
-                    <input type="radio" id="first-rate4" name="review[rating]" value="4" />
-                    <label for="first-rate4" title="4">評価4</label>
-                    <input type="radio" id="first-rate5" name="review[rating]" value="5" />
-                    <label for="first-rate5" title="5">評価5</label>
-                  </fieldset>
-                </div>
-                <div class="mb-3">
-                  <label class="form-label" for="body">コメント</label>
-                  <textarea class="form-control" name="review[body]" maxlength="1000" id="body" cols="30" rows="3" required></textarea>
-                </div>
-                <div class="text-end">
-                  <button class="btn btn-success">投稿する</button>
-                </div>
-            </form>
-            <% } else { %>
-              <p>ログインをするとレビューを投稿できます</p>
-              <% } %>
-                <%# レビューがある限りレビューを表示する処理 %>
-                  <p class="fw-bold fs-3">レビュー一覧</p>
-                  <% if(spot.reviews.length===0) { %>
-                    レビューはまだありません
-                    <% } %>
-                      <% for(let review of spot.reviews) {%>
-                        <div class="card mb-3">
-                          <div class="card-body">
-                            <h5 class="card-title">
-                              投稿者: <%= review.author?.username ?? "不明" %>
-                            </h5>
-                            <%# 評価を星で表現できるように指定のclassを設定 %>
-                              <p class="starability-result" data-rating="<%= review.rating %>">評価: <%= review.rating %>
-                              </p>
-                              <p class="card-text">コメント: <%= review.body %>
-                              </p>
-                              <% if(currentUser && review.author?._id.equals(currentUser._id)) { %>
-                                <form action="/spots/<%= spot._id %>/reviews/<%= review._id %>?_method=DELETE"
-                                  method="POST" class="text-end">
-                                  <%- include('../partials/csrf') %>
-                                  <button class="btn btn-danger btn-sm">削除する</button>
-                                </form>
-                                <% } %>
-                          </div>
-                        </div>
-                        <% } %>
-        </div>
+        <% if (photos.length > 1) { %>
+          <button class="carousel-control-prev" type="button" data-bs-target="#spot-gallery" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">前の写真</span></button>
+          <button class="carousel-control-next" type="button" data-bs-target="#spot-gallery" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">次の写真</span></button>
+        <% } %>
       </div>
-      <script src='https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-language/v1.0.0/mapbox-gl-language.js'></script>
-      <script src="/javascripts/showPageMap.js"></script>
+    <% } else { %>
+      <div class="gallery-photo"><img src="<%= defaultImageUrl %>" alt=""><span class="photo-label">写真未登録</span></div>
+    <% } %>
+    <section class="panel">
+      <h2>基本情報</h2>
+      <dl><dt>所在地</dt><dd><%= spot.location %></dd><dt>対象魚</dt><dd><%= spot.aim || '未登録' %></dd><dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd></dl>
+      <h3>説明</h3>
+      <p class="description"><%= spot.description %></p>
+      <% if (owner) { %>
+        <% if (spot.deletionPending) { %><p role="status">削除が完了していません。削除を再試行してください。</p><% } %>
+        <div class="actions">
+          <% if (!spot.deletionPending) { %><a class="btn btn-outline-primary" href="/spots/<%= spot._id %>/edit">編集する</a><% } %>
+          <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#delete-spot">削除する</button>
+        </div>
+        <div class="modal fade" id="delete-spot" tabindex="-1" aria-labelledby="delete-spot-title" aria-hidden="true">
+          <div class="modal-dialog"><div class="modal-content">
+            <div class="modal-header"><h2 class="modal-title h5" id="delete-spot-title">この釣り場を削除しますか？</h2></div>
+            <div class="modal-body">登録済みの写真と関連レビューも削除されます。</div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">キャンセル</button>
+              <form action="/spots/<%= spot._id %>?_method=DELETE" method="post">
+                <%- include('../partials/csrf') %><button type="submit" class="btn btn-danger">削除する</button>
+              </form>
+            </div>
+          </div></div>
+        </div>
+      <% } %>
+    </section>
+  </div>
+  <div>
+    <section aria-labelledby="detail-map-heading">
+      <h2 id="detail-map-heading">地図</h2>
+      <% if (mapData) { %>
+        <div id="map" class="spot-map detail-map" aria-label="釣り場の位置" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>
+      <% } else { %><p class="empty-state">地図に表示できる位置情報がありません。</p><% } %>
+    </section>
+    <section class="panel" aria-labelledby="spot-reviews">
+      <h2 id="spot-reviews">レビュー</h2>
+      <% if (spot.deletionPending) { %>
+        <p>削除処理中のためレビューを投稿できません。</p>
+      <% } else if (currentUser) { %>
+        <form action="/spots/<%= spot._id %>/reviews" method="post" class="mb-4">
+          <%- include('../partials/csrf') %>
+          <div class="field-row">
+            <label class="form-label" for="rating">評価</label>
+            <select class="form-select" id="rating" name="review[rating]" required>
+              <% for (let rating = 1; rating <= 5; rating++) { %><option value="<%= rating %>"><%= rating %> / 5</option><% } %>
+            </select>
+          </div>
+          <div class="field-row"><label class="form-label" for="review-body">コメント</label><textarea class="form-control" name="review[body]" id="review-body" maxlength="1000" rows="3" required></textarea></div>
+          <button type="submit" class="btn btn-primary">レビューを投稿する</button>
+        </form>
+      <% } else { %><p><a href="/login">ログイン</a>するとレビューを投稿できます。</p><% } %>
+      <% if (!spot.reviews.length) { %><p class="empty-state">レビューはまだありません。</p><% } %>
+      <% for (const review of spot.reviews) { %>
+        <article class="review-block">
+          <h3><%= review.author?.username ?? '不明' %></h3>
+          <p class="review-summary"><span aria-hidden="true">★</span> 評価 <%= review.rating %> / 5</p>
+          <p class="description"><%= review.body %></p>
+          <% if (currentUser && review.author?._id.equals(currentUser._id)) { %>
+            <form action="/spots/<%= spot._id %>/reviews/<%= review._id %>?_method=DELETE" method="post">
+              <%- include('../partials/csrf') %><button type="submit" class="btn btn-outline-danger">レビューを削除</button>
+            </form>
+          <% } %>
+        </article>
+      <% } %>
+    </section>
+  </div>
+</div>
+<a class="text-link mt-3" href="/spots/list">釣り場一覧に戻る</a>

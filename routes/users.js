@@ -44,11 +44,12 @@ router.route('/login')
   .post(limitLoginIp, limitLoginAccount, guardWrite(Users.login));
 
 function accountSession(req, res, next) {
-  if (!req.isAuthenticated()) return res.redirect('/login');
+  if (!req.isAuthenticated()) return res.redirect('/login?next=account');
   next();
 }
 
 router.get('/account', accountSession, Account.settings);
+router.get('/account/delete', accountSession, Account.confirm);
 router.post('/account/delete', accountSession, limitRequests(5, req => String(req.user._id)), Account.remove);
 
 router.post('/logout', isLoggedIn, noFormFields, Users.logout);

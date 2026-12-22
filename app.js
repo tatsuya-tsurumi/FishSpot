@@ -21,6 +21,8 @@ const session = require('express-session');
 const flash = require('connect-flash');
 const helmet = require('helmet');
 const { protectForms } = require('./csrf');
+const renderError = require('./render-error');
+const { home } = require('./controllers/spots');
 
 const User = require('./models/user');
 const spotRoutes = require('./routes/spots');
@@ -52,7 +54,7 @@ const sessionConfig = {
     maxAge: sessionSeconds * 1000
   }
 };
-app.locals.defaultImageUrl = 'https://res.cloudinary.com/dhlpu00lv/image/upload/v1740789149/YelpCamp/t8y4sq8oumsv2hjn0j29.jpg';
+app.locals.defaultImageUrl = '/images/no-image.webp';
 app.locals.mapboxToken = process.env.MAPBOX_TOKEN;
 app.locals.imageUrl = (value) => {
   try {
@@ -73,6 +75,13 @@ app.engine('ejs', ejsMate);
 app.set('view engine', 'ejs');
 
 app.set('views', path.join(__dirname, 'views'));
+app.use((req, res, next) => {
+  Object.assign(res.locals, {
+    pagePath: req.path.replace(/\/$/, '') || '/',
+    currentUser: null, deletionPending: false, success: [], error: []
+  });
+  next();
+});
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -99,6 +108,7 @@ app.use(helmet({
 }));
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/favicon.ico', (req, res) => res.redirect(301, '/images/favicon.ico'));
 app.use(express.urlencoded({ extended: true, limit: '32kb', parameterLimit: 32, depth: 2, inflate: false }));
 app.use(methodOverride(req => {
   const method = req.query._method;
@@ -116,7 +126,7 @@ passport.deserializeUser(async (identity, done) => {
   try {
     // Username-only sessions cannot safely identify accounts after name reuse.
     if (!identity?.id) return done(null, false);
-    const user = await User.findById(identity.id).select('_id').lean();
+    const user = await User.findById(identity.id).select('_id username').lean();
     if (!user) return done(null, false);
     user.deletionPending = !!await AccountDeletion.exists({ _id: user._id });
     done(null, user);
@@ -127,29 +137,27 @@ passport.deserializeUser(async (identity, done) => {
 
 app.use((req, res, next) => {
   res.locals.deletionPending = !!req.user?.deletionPending;
-  res.locals.currentUser = req.user && !req.user.deletionPending ? { _id: String(req.user._id) } : null;
+  res.locals.currentUser = req.user && !req.user.deletionPending ? { _id: String(req.user._id), username: req.user.username } : null;
   res.locals.success = req.flash('success');
   res.locals.error = req.flash('error');
   next();
 });
 
-app.get('/', (req, res) => {
-  res.render('home');
-});
+app.get('/', home);
 
 app.use('/spots', spotRoutes);
 app.use('/', userRoutes);
 app.use('/spots/:id/reviews', reviewRoutes);
 
-app.use((req, res) => res.status(404).send('ページが見つかりませんでした。'));
+app.use((req, res) => renderError(res, 404, 'ページが見つかりませんでした。'));
 
 app.use((error, req, res, _next) => {
   if (res.headersSent) return res.destroy();
-  if (error.status === 400) return res.status(400).send('入力を確認してください。');
-  if (error.status === 413) return res.status(413).send('入力が大きすぎます。');
-  if (error.status === 415) return res.status(415).send('この送信形式には対応していません。');
+  if (error.status === 400) return renderError(res, 400, '入力を確認してください。');
+  if (error.status === 413) return renderError(res, 413, '入力が大きすぎます。');
+  if (error.status === 415) return renderError(res, 415, 'この送信形式には対応していません。');
   console.error('リクエスト処理でエラーが発生しました');
-  res.status(500).send('処理を完了できませんでした。');
+  renderError(res, 500, '処理を完了できませんでした。');
 });
 
 const port = process.env.PORT || 3000;

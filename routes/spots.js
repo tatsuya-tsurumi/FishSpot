@@ -40,9 +40,9 @@ function receiveImages(req, res, next) {
     if (res.destroyed) return;
     if (error instanceof multer.MulterError && error.code.startsWith('LIMIT_') &&
         error.code !== 'LIMIT_UNEXPECTED_FILE') {
-      return res.status(413).send('写真は3枚まで、1枚5 MBまでです。入力項目の数と長さも確認してください。');
+      return spots.renderFormError(req, res, { status:413, fieldErrors:{ images:'写真は3枚・各5 MiBまでです。入力項目の数と長さも確認してください。' } });
     }
-    if (error) return res.status(400).send('写真またはフォームの送信内容を確認してください。');
+    if (error) return spots.renderFormError(req, res, { status:400, fieldErrors:{ images:'写真または送信内容を確認してください。' } });
     verifyFormToken(req, res, next);
   });
 }
@@ -58,7 +58,7 @@ async function prepareImages(req, res, next) {
     }
   } catch {
     if (!res.destroyed) {
-      return res.status(400).send('1,300万画素以下のJPEGまたはPNGの静止画を指定してください。');
+      return spots.renderFormError(req, res, { status:400, fieldErrors:{ images:'1,300万画素以下のJPEGまたはPNGの静止画を指定してください。' } });
     }
     return;
   } finally {
@@ -70,16 +70,17 @@ async function prepareImages(req, res, next) {
 
 router.route('/')
   .get(spots.index)
-  .post(isLoggedIn, receiveImages, validateForm(spotCreate, '釣り場の入力項目を確認してください。'),
+  .post(isLoggedIn, receiveImages, validateForm(spotCreate, null, spots.invalidSpot),
     prepareImages, guardWrite(spots.createSpot));
 
 router.get('/new', isLoggedIn, spots.renderNewForm);
 router.get('/list', spots.showList);
+router.get('/map', spots.index);
 
 router.route('/:id')
   .get(validSpotId, spots.showSpot)
   .put(isLoggedIn, validSpotId, isAuthor, receiveImages,
-    validateForm(spotUpdate, '釣り場の入力項目と削除対象の写真を確認してください。'),
+    validateForm(spotUpdate, null, spots.invalidSpot),
     prepareImages, guardWrite(spots.updateSpot))
   .delete(isLoggedIn, validSpotId, isAuthor, noFormFields, guardWrite(spots.deleteSpot));
 

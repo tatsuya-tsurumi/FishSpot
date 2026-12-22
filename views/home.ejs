@@ -1,49 +1,26 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FishSpot</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-  integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-  <link rel="stylesheet" href="/stylesheets/home.css">
-</head>
-<body class="d-flex text-center text-white bg-dark">
-  <div class="cover-container d-flex w-100 h-100 p-3 mx-auto flex-column">
-    <header class="mb-auto">
-      <div>
-        <a href="/" class="home_logo"><h3 class="float-md-start mb-0">FishSpot</h3></a>
-        <nav class="nav nav-masthead justify-content-center float-md-end">
-          <a href="#" class="nav-link active">ホーム</a>
-          <a href="/spots" class="nav-link">スポット</a>
-          <% if (deletionPending) { %>
-          <a href="/account" class="nav-link">退会手続き</a>
-          <% } else if (!currentUser) { %>
-          <a href="/login" class="nav-link">ログイン</a>
-          <a href="/register" class="nav-link">ユーザー登録</a>
-          <% } else { %>
-          <a href="/account" class="nav-link">アカウント設定</a>
-          <form action="/logout" method="POST">
-            <%- include('partials/csrf') %>
-            <button class="btn btn-link text-decoration-none nav-link" type="submit">ログアウト</button>
-          </form>
-          <% } %>
-        </nav>
-      </div>
-    </header>
-    <main class="px-3">
-      <h1>FishSpot</h1>
-      <p class="lead">FishSpotへよこそ<br>
-        全国の釣りスポットを簡単に一望できます<br>
-        スポットの登録やレビューをして交流を深めていきましょう！
-      </p>
-      <a href="/spots" class="btn btn-lg btn-secondary font-weight-bold border-wgite bg-white">スポットへ</a>
-    </main>
-    <footer class="mt-auto text-white-50">
-      <p>&copy; 2025 FishSpot</p>
-    </footer>
+<% layout('layouts/boilerplate') %>
+<section class="hero">
+  <div class="hero-copy">
+    <h1>釣りに行く前に、<br>FishSpot。</h1>
+    <p>まだ知らない釣り場へ。<br>次の釣りの楽しみを、ここから。</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/spots/list">釣り場を探す <span aria-hidden="true">→</span></a>
+      <a class="btn btn-outline-primary" href="/spots/map">地図で見る</a>
+    </div>
   </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
-</body>
-</html>
+  <figure class="hero-media">
+    <img src="/images/hero.webp" alt="" width="662" height="255" fetchpriority="high">
+  </figure>
+</section>
+<section class="page-section" aria-labelledby="recent-spots">
+  <div class="section-heading"><h2 id="recent-spots">最近登録された釣り場</h2><% if (spots.length) { %><a class="text-link" href="/spots/list">一覧を見る <span aria-hidden="true">→</span></a><% } %></div>
+  <% if (spots.length) { %>
+    <div class="spot-grid"><% for (const spot of spots) { %><%- include('partials/spot-card', { spot }) %><% } %></div>
+  <% } else { %>
+    <%- include('partials/empty-spots') %>
+  <% } %>
+</section>
+<section class="home-paths" aria-label="釣り場の見つけ方と共有">
+  <div><%- include('partials/nav-icon', { icon: 'map' }) %><h2>地図から探す</h2><p>行きたいエリアを地図で見ながら、近くの釣り場を見つけられます。</p><a class="text-link" href="/spots/map">地図を開く <span aria-hidden="true">→</span></a></div>
+  <div><%- include('partials/nav-icon', { icon: 'add' }) %><h2>釣り場を投稿する</h2><p>知っている釣り場の情報を、次に訪れる人へ共有できます。</p><a class="text-link" href="/spots/new">投稿フォームへ <span aria-hidden="true">→</span></a></div>
+</section>

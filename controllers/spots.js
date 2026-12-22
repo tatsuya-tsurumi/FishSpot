@@ -1,6 +1,7 @@
 const Spot = require('../models/spot');
 const Review = require('../models/review');
 const AccountDeletion = require('../models/account-deletion');
+const renderError = require('../render-error');
 const { coordinates: coordinateSchema } = require('../validation');
 const { uploadImages, deleteImages } = require('../cloudinary');
 const { maxImages } = require('../spot-images');
@@ -28,14 +29,55 @@ async function visibleSpots() {
   return { filter, withdrawn };
 }
 
-module.exports.index = async (req, res) => {
-  const { filter } = await visibleSpots();
-  const spots = await Spot.find(filter).select('title location description images.url geometry');
-  res.render('spots/index', { spots, mapData: mapSpots(spots) });
+function cardSpots(filter, withdrawn) {
+  return Spot.find(filter).sort({ _id: -1 }).select('title location aim images.url reviews')
+    .populate({ path: 'reviews', select: 'rating', match: { author: { $nin: withdrawn } } });
+}
+
+module.exports.home = async (req, res) => {
+  const { filter, withdrawn } = await visibleSpots();
+  const spots = await cardSpots(filter, withdrawn).limit(6);
+  res.render('home', { spots });
 };
 
-module.exports.renderNewForm =  (req, res) => {
-  res.render('spots/new');
+module.exports.index = async (req, res) => {
+  const { filter } = await visibleSpots();
+  const spots = await Spot.find(filter).sort({ _id: -1 }).select('title location geometry');
+  res.render('spots/index', { spots, mapData: mapSpots(spots), pageTitle: '地図', mapPage: 'list' });
+};
+
+const fieldLabels = { title:'釣り場の名前', location:'所在地', aim:'対象魚', description:'説明' };
+const fieldLimits = { title:100, location:200, aim:100, description:2000 };
+
+function renderSpotForm(req, res, options = {}) {
+  const { status = 200, fieldErrors = {}, message } = options;
+  const spot = req.spot ?? null;
+  const submitted = req.body?.spot;
+  const fields = Object.fromEntries(Object.keys(fieldLabels).map(key => {
+    const value = status === 200 ? spot?.[key] : submitted?.[key];
+    return [key, typeof value === 'string' ? value.slice(0, fieldLimits[key]) : ''];
+  }));
+  const selectedImages = Array.isArray(req.body?.deleteImages) ? req.body.deleteImages.filter(value => typeof value === 'string') : [];
+  return res.status(status).render(spot ? 'spots/edit' : 'spots/new', {
+    spot, fields, selectedImages, fieldErrors, pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
+    error: message ? [message] : res.locals.error
+  });
+}
+
+module.exports.renderNewForm = renderSpotForm;
+module.exports.renderEditForm = renderSpotForm;
+module.exports.renderFormError = renderSpotForm;
+module.exports.invalidSpot = (req, res, error) => {
+  const fieldErrors = {};
+  for (const detail of error.details) {
+    const [group, key] = detail.path;
+    if (group === 'spot' && Object.hasOwn(fieldLabels, key)) {
+      fieldErrors[key] = fieldLabels[key] + 'を1〜' + fieldLimits[key] + '文字で入力してください。';
+    } else if (group === 'deleteImages') {
+      fieldErrors.images = '削除対象の写真を確認してください。';
+    }
+  }
+  return renderSpotForm(req, res, { status:400, fieldErrors, message:'入力内容を確認してください。写真は必要に応じて選び直してください。' });
 };
 
 module.exports.showSpot = async (req, res) => {
@@ -51,14 +93,12 @@ module.exports.showSpot = async (req, res) => {
     }
   }).populate('author', 'username');
   if(!spot) {
-    return res.status(404).send('スポットが見つかりませんでした。');
+    return renderError(res, 404, '釣り場が見つかりませんでした。');
   }
-  res.render('spots/show', { spot, mapData: mapFeature(spot) });
+  const mapData = mapFeature(spot);
+  res.render('spots/show', { spot, mapData, pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
 };
 
-module.exports.renderEditForm = (req, res) => {
-  res.render('spots/edit', { spot: req.spot });
-};
 
 async function locate(location) {
   const result = await geocoder.forwardGeocode({ query: location, limit: 1 }).send();
@@ -87,7 +127,7 @@ module.exports.createSpot = async (req, res) => {
   const { spot: fields } = req.body;
 
   const geometry = await locate(fields.location);
-  if (!geometry) return res.status(400).send('入力した場所の座標を取得できませんでした。');
+  if (!geometry) return renderSpotForm(req, res, { status:400, fieldErrors:{ location:'入力した場所を地図で確認できませんでした。地名や住所を確認してください。' } });
 
   const spot = new Spot({ ...fields, geometry, author: req.user._id });
   const images = await uploadImages(req.files || []);
@@ -110,20 +150,20 @@ module.exports.updateSpot = async (req, res) => {
   const selected = new Set(req.body.deleteImages);
   const removed = spot.images.filter(({ filename }) => selected.has(filename));
   if (removed.length !== selected.size) {
-    return res.status(400).send('削除対象の写真を確認してください。');
+    return renderSpotForm(req, res, { status:400, fieldErrors:{ images:'削除対象の写真を確認してください。' } });
   }
 
   const retained = spot.images.filter(({ filename }) => !selected.has(filename));
   const files = req.files || [];
   if (files.length && retained.length + files.length > maxImages) {
-    return res.status(413).send('保存できる写真は1スポット3枚までです。');
+    return renderSpotForm(req, res, { status:413, fieldErrors:{ images:'写真は既存分と合わせて3枚までです。選び直してください。' } });
   }
 
   const storedGeometryIsValid = !coordinateSchema.validate(spot.geometry?.coordinates).error;
   const geometry = fields.location === spot.location && storedGeometryIsValid
     ? spot.geometry
     : await locate(fields.location);
-  if (!geometry) return res.status(400).send('入力した場所の座標を取得できませんでした。');
+  if (!geometry) return renderSpotForm(req, res, { status:400, fieldErrors:{ location:'入力した場所を地図で確認できませんでした。地名や住所を確認してください。' } });
 
   const added = await uploadImages(files);
   let result;
@@ -173,8 +213,8 @@ module.exports.deleteSpot = async (req, res) => {
 };
 
 module.exports.showList = async (req, res) => {
-  const { filter } = await visibleSpots();
-  const spots = await Spot.find(filter).select('title location description images.url geometry');
-  res.render('spots/list', { spots, mapData: mapSpots(spots) });
+  const { filter, withdrawn } = await visibleSpots();
+  const spots = await cardSpots(filter, withdrawn);
+  res.render('spots/list', { spots, pageTitle: '釣り場を探す' });
 };
 

@@ -1,0 +1,10 @@
+<div class="field-row">
+  <label class="form-label" for="spot-<%= item.key %>"><%= item.label %>（必須）</label>
+  <% const id = 'spot-' + item.key; %>
+  <% if (item.multiline) { %>
+    <textarea class="form-control <%= message ? 'is-invalid' : '' %>" name="spot[<%= item.key %>]" id="<%= id %>" maxlength="<%= item.max %>" rows="5" <% if (message) { %>aria-invalid="true" aria-describedby="<%= id %>-error"<% } %> required><%= value || '' %></textarea>
+  <% } else { %>
+    <input class="form-control <%= message ? 'is-invalid' : '' %>" name="spot[<%= item.key %>]" id="<%= id %>" type="text" maxlength="<%= item.max %>" value="<%= value || '' %>" <% if (message) { %>aria-invalid="true" aria-describedby="<%= id %>-error"<% } %> required>
+  <% } %>
+  <% if (message) { %><p class="invalid-feedback" id="<%= id %>-error"><%= message %></p><% } %>
+</div>

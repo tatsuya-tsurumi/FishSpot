@@ -10,10 +10,17 @@ const confirmation = Joi.object({
 
 function renderSettings(req, res, status = 200, message) {
   res.set('Cache-Control', 'private, no-store');
-  return res.status(status).render('users/account', { error: message ? [message] : res.locals.error });
+  return res.status(status).render('users/account-delete', { pageTitle: 'アカウントの削除', error: message ? [message] : res.locals.error });
 }
 
-module.exports.settings = (req, res) => renderSettings(req, res);
+module.exports.settings = async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  const profile = await User.findById(req.user._id).select('username email').lean();
+  if (!profile) return res.redirect('/login');
+  res.render('users/account', { profile, pageTitle: 'アカウント設定' });
+};
+
+module.exports.confirm = (req, res) => renderSettings(req, res);
 
 module.exports.remove = async (req, res) => {
   const { error, value } = confirmation.validate(req.body);
@@ -39,7 +46,7 @@ module.exports.remove = async (req, res) => {
     // All stored sessions were removed together. Suppress saving the current one.
     req.session = null;
     req.app.locals.clearSessionCookie(res);
-    return res.set('Cache-Control', 'private, no-store').render('users/account-deleted');
+    return res.set('Cache-Control', 'private, no-store').render('users/account-deleted', { pageTitle: '退会完了', hideMobileNav: true });
   } catch {
     console.error('Account deletion could not be completed');
     return renderSettings(req, res, 503, '退会の完了を確認できませんでした。設定画面で処理状況を確認し、再試行できない場合は運営へお問い合わせください。');

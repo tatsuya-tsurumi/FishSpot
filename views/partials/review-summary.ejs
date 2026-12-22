@@ -1,0 +1,9 @@
+<% const ratings = reviews.map(review => review.rating).filter(rating => Number.isInteger(rating) && rating >= 1 && rating <= 5); %>
+<p class="review-summary">
+  <% if (ratings.length) { %>
+    <span aria-hidden="true">★</span> <strong><%= (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1) %></strong>
+    <span class="muted">（<%= ratings.length %>件）</span>
+  <% } else { %>
+    <span class="muted">レビューなし</span>
+  <% } %>
+</p>

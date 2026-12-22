@@ -1,17 +1,28 @@
 <% layout('layouts/boilerplate') %>
-<div class="form-shell">
+<div class="form-shell account-shell">
+  <a class="text-link" href="/account/details">← アカウント情報の変更に戻る</a>
   <h1><%= pageTitle %></h1>
   <form class="panel" method="post" action="/account/<%= mode %>" data-account-change>
     <%- include('../partials/csrf') %>
     <p class="alert alert-info">変更すると、すべての端末で再ログインが必要になります。</p>
     <% if (mode === 'username') { %>
-      <p>現在のユーザー名 <strong><%= accountName %></strong></p>
+      <p>現在のユーザー名 <strong><%= currentValue %></strong></p>
       <div class="field-row">
         <label class="form-label" for="username">新しいユーザー名</label>
         <input type="text" class="form-control<%= fields.username ? ' is-invalid' : '' %>" id="username" name="username"
-          value="<%= submittedName %>" maxlength="30" minlength="3" autocomplete="username" required
+          value="<%= submittedValue %>" maxlength="30" minlength="3" autocomplete="username" required
           <% if (fields.username) { %>aria-invalid="true" aria-describedby="username-error"<% } %>>
         <% if (fields.username) { %><p id="username-error" class="invalid-feedback"><%= fields.username %></p><% } %>
+      </div>
+    <% } else if (mode === 'email') { %>
+      <p>現在のメールアドレス <strong><%= currentValue %></strong></p>
+      <p class="form-text">現在、メールアドレスの認証機能は提供していません。入力内容に誤りがないことをご確認ください。</p>
+      <div class="field-row">
+        <label class="form-label" for="email">新しいメールアドレス</label>
+        <input type="email" class="form-control<%= fields.email ? ' is-invalid' : '' %>" id="email" name="email"
+          value="<%= submittedValue %>" maxlength="254" autocomplete="email" required
+          <% if (fields.email) { %>aria-invalid="true" aria-describedby="email-error"<% } %>>
+        <% if (fields.email) { %><p id="email-error" class="invalid-feedback"><%= fields.email %></p><% } %>
       </div>
     <% } %>
     <%- include('../partials/password-field', { id: 'currentPassword', label: '現在のパスワード', autocomplete: 'current-password', min: 0, max: 1024, fieldError: fields.currentPassword, toggle: true }) %>
@@ -21,7 +32,7 @@
     <% } %>
     <div class="actions">
       <button type="submit" class="btn btn-primary">変更する</button>
-      <a class="btn btn-outline-primary" href="/account">キャンセル</a>
+      <a class="btn btn-outline-primary" href="/account/details">キャンセル</a>
     </div>
   </form>
 </div>

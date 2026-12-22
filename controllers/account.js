@@ -13,12 +13,15 @@ function renderSettings(req, res, status = 200, message) {
   return res.status(status).render('users/account-delete', { pageTitle: 'アカウントの削除', error: message ? [message] : res.locals.error });
 }
 
-module.exports.settings = async (req, res) => {
+async function renderProfile(req, res, view, pageTitle) {
   res.set('Cache-Control', 'private, no-store');
   const profile = await User.findById(req.user._id).select('username email').lean();
   if (!profile) return res.redirect('/login');
-  res.render('users/account', { profile, pageTitle: 'アカウント設定' });
-};
+  res.render(view, { profile, pageTitle });
+}
+
+module.exports.settings = (req, res) => renderProfile(req, res, 'users/account', 'アカウント設定');
+module.exports.details = (req, res) => renderProfile(req, res, 'users/account-details', 'アカウント情報の変更');
 
 module.exports.confirm = (req, res) => renderSettings(req, res);
 

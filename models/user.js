@@ -42,6 +42,13 @@ userSchema.plugin(passportLocalMongoose, {
   }
 });
 
+// Older accounts can have addresses stored with mixed case.
+userSchema.statics.emailOwner = function (email, excluding) {
+  const filter = { email };
+  if (excluding) filter._id = { $ne: excluding };
+  return this.exists(filter).collation({ locale: 'en', strength: 2 });
+};
+
 // Sessions created before Phase 2-8 have version zero until a credential changes.
 userSchema.statics.sessionFilter = function (identity) {
   const version = identity?.version ?? 0;

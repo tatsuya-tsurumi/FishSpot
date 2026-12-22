@@ -1,0 +1,11 @@
+<% layout('layouts/boilerplate') %>
+<div class="account-shell">
+  <a class="text-link" href="/account">← アカウント設定に戻る</a>
+  <h1>アカウント情報の変更</h1>
+  <div class="panel account-panel">
+    <%- include('../partials/account-row', { row: { href: '/account/username', icon: 'account', title: 'ユーザー名', description: profile.username, change: true } }) %>
+    <%- include('../partials/account-row', { row: { href: '/account/email', icon: 'mail', title: 'メールアドレス', description: profile.email, change: true } }) %>
+    <%- include('../partials/account-row', { row: { href: '/account/password', icon: 'lock', title: 'パスワード', description: '••••••••', masked: true, change: true } }) %>
+    <p class="form-text account-security-note">アカウントの安全性を確保するため、登録情報の変更には現在のパスワードが必要です。</p>
+  </div>
+</div>

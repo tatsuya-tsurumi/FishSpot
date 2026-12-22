@@ -1,0 +1,8 @@
+<a class="account-row<%= row.danger ? ' account-row-danger' : '' %>" href="<%= row.href %>">
+  <span class="account-row-icon"><%- include('./nav-icon', { icon: row.icon }) %></span>
+  <span class="account-row-copy">
+    <strong><%= row.title %></strong>
+    <small class="muted"<% if (row.masked) { %> aria-hidden="true"<% } %>><%= row.description %></small>
+  </span>
+  <span class="account-row-end"><% if (row.change) { %><span>変更</span><% } %><%- include('./nav-icon', { icon: 'chevron' }) %></span>
+</a>

@@ -2,7 +2,7 @@ const Joi = require('joi');
 const passport = require('passport');
 const User = require('../models/user');
 const AccountDeletion = require('../models/account-deletion');
-const { username, newPassword } = require('../validation');
+const { username, email, newPassword } = require('../validation');
 
 function establishSession(req, user) {
   return new Promise((resolve, reject) => {
@@ -12,7 +12,7 @@ function establishSession(req, user) {
 
 const registration = Joi.object({
   username,
-  email: Joi.string().trim().lowercase().max(254).email().required(),
+  email,
   password: newPassword,
   passwordConfirmation: Joi.string().valid(Joi.ref('password')).required()
 });
@@ -45,7 +45,7 @@ module.exports.register = async (req, res) => {
   const rejectRegistration = () => renderRegistration(req, res, 409, duplicateMessage);
   let user;
   try {
-    if (await User.exists({ email }).collation({ locale: 'en', strength: 2 })) return rejectRegistration();
+    if (await User.emailOwner(email)) return rejectRegistration();
     user = await User.register(new User({ username, email }), password);
   } catch (err) {
     if (err.code === 11000 || err.name === 'UserExistsError') return rejectRegistration();

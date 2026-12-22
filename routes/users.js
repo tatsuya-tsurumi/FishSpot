@@ -50,9 +50,13 @@ function accountSession(req, res, next) {
 }
 
 router.get('/account', accountSession, Account.settings);
+router.get('/account/details', isLoggedIn, Account.details);
 router.route('/account/username')
   .get(isLoggedIn, Credentials.showUsername)
   .post(isLoggedIn, Credentials.updateUsername);
+router.route('/account/email')
+  .get(isLoggedIn, Credentials.showEmail)
+  .post(isLoggedIn, Credentials.updateEmail);
 router.route('/account/password')
   .get(isLoggedIn, Credentials.showPassword)
   .post(isLoggedIn, Credentials.updatePassword);

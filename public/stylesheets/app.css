@@ -161,8 +161,26 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
 .password-group { display: flex; gap: 8px; }
 .password-group .form-control { min-width: 0; }
 .password-group .btn { flex: none; }
-.account-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); gap: 18px; align-items: start; }
-.account-grid dd { margin: 0 0 1rem; }
+.account-shell { width: min(100%, 560px); margin-inline: auto; }
+.account-shell > h1 { margin-bottom: 14px; }
+.account-panel { padding: 16px; }
+.account-panel + .account-panel { margin-top: 14px; }
+.account-panel h2 { font-size: 1.125rem; margin: 0 0 10px; }
+.account-profile { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.account-profile strong, .account-profile small { display: block; }
+.account-avatar, .account-row-icon { display: grid; place-items: center; color: var(--forest); background: var(--paper); border-radius: 50%; }
+.account-avatar { width: 44px; height: 44px; flex: 0 0 44px; }
+.account-panel dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .75rem; margin: 10px 0 0; align-items: baseline; }
+.account-panel dd { margin: 0; }
+.account-row { min-height: 56px; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--ink); text-decoration: none; padding: 8px 2px; }
+.account-row + .account-row, .account-security-note { border-top: 1px solid var(--line); }
+.account-row:hover { background: var(--paper); }
+.account-row:focus-visible { outline-offset: -2px; }
+.account-row-icon { width: 34px; height: 34px; }
+.account-row-copy strong, .account-row-copy small { display: block; overflow-wrap: anywhere; }
+.account-row-end { display: flex; align-items: center; gap: 2px; font-size: .875rem; color: var(--forest); }
+.account-row-danger strong, .account-row-danger .account-row-icon, .account-row-danger .account-row-end { color: var(--danger); }
+.account-security-note { padding-top: 10px; margin-top: 2px; }
 .error-panel { max-width: 620px; margin: clamp(12px, 7vw, 64px) auto; }
 [hidden] { display: none !important; }
 @media (min-width: 992px) {
@@ -181,7 +199,7 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
   .header-inner { min-height: 60px; gap: 8px; }
   .site-brand img { width: 124px; }
   .desktop-register { display: none; }
-  .hero, .spot-grid, .home-discover, .map-layout, .detail-layout, .auth-shell, .account-grid { grid-template-columns: minmax(0,1fr); }
+  .hero, .spot-grid, .home-discover, .map-layout, .detail-layout, .auth-shell { grid-template-columns: minmax(0,1fr); }
   .hero { min-height: 0; }
   .hero-copy { padding: 20px 16px 24px; }
   .hero h1 { font-size: clamp(1.625rem, 8vw, 2rem); }

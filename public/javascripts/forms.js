@@ -75,3 +75,19 @@ for (const form of document.querySelectorAll('[data-spot-form]')) {
     renderPreviews();
   });
 }
+
+for (const form of document.querySelectorAll('[data-account-change]')) {
+  const submit = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', event => {
+    if (submit.disabled) {
+      event.preventDefault();
+      return;
+    }
+    submit.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+  });
+  window.addEventListener('pageshow', () => {
+    submit.disabled = false;
+    form.removeAttribute('aria-busy');
+  });
+}

@@ -1,5 +1,8 @@
 const Joi = require('joi');
 
+const username = Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required();
+const newPassword = Joi.string().min(15).max(128).required();
+
 const text = (max) => Joi.string().trim().min(1).max(max).required();
 const spot = Joi.object({
   title: text(100),
@@ -37,4 +40,4 @@ function noFormFields(req, res, next) {
   next();
 }
 
-module.exports = { spotCreate, spotUpdate, reviewCreate, coordinates, validateForm, noFormFields };
+module.exports = { username, newPassword, spotCreate, spotUpdate, reviewCreate, coordinates, validateForm, noFormFields };

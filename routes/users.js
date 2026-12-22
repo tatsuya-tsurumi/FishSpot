@@ -1,6 +1,7 @@
 const express = require('express');
 const Users = require('../controllers/users');
 const Account = require('../controllers/account');
+const Credentials = require('../controllers/credentials');
 const { guardWrite } = require('../write-gate');
 const { isLoggedIn } = require('../middleware');
 const { noFormFields } = require('../validation');
@@ -49,6 +50,12 @@ function accountSession(req, res, next) {
 }
 
 router.get('/account', accountSession, Account.settings);
+router.route('/account/username')
+  .get(isLoggedIn, Credentials.showUsername)
+  .post(isLoggedIn, Credentials.updateUsername);
+router.route('/account/password')
+  .get(isLoggedIn, Credentials.showPassword)
+  .post(isLoggedIn, Credentials.updatePassword);
 router.get('/account/delete', accountSession, Account.confirm);
 router.post('/account/delete', accountSession, limitRequests(5, req => String(req.user._id)), Account.remove);
 

@@ -1,7 +1,7 @@
 const Joi = require('joi');
 const User = require('../models/user');
 const { requestDeletion, processDeletion } = require('../account-deletion');
-const { beginDeletion } = require('../write-gate');
+const { beginExclusiveWrite } = require('../write-gate');
 
 const confirmation = Joi.object({
   password: Joi.string().max(1024).required(),
@@ -26,11 +26,12 @@ module.exports.remove = async (req, res) => {
   const { error, value } = confirmation.validate(req.body);
   if (error) return renderSettings(req, res, 400, '現在のパスワードと削除への同意を確認してください。');
 
-  const release = beginDeletion();
+  const release = beginExclusiveWrite();
   if (!release) return renderSettings(req, res, 409, '処理中の操作があります。少し待ってから再度お試しください。');
   try {
     const userId = req.user._id;
-    const account = await User.findById(userId).select('+hash +salt');
+    const filter = User.sessionFilter(req.session.passport?.user);
+    const account = filter && await User.findOne(filter).select('+hash +salt');
     if (!account || !(await account.authenticate(value.password)).user) {
       return renderSettings(req, res, 401, '現在のパスワードを確認してください。');
     }

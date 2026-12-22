@@ -7,6 +7,7 @@ const { default: passportLocalMongoose } = require('passport-local-mongoose');
 const derivePasswordHash = promisify(pbkdf2);
 
 const userSchema = new Schema({
+  authVersion: { type: Number, default: 0 },
   //ユーザー名・パスワード・salt(ソルト)はpassportLocalMongooseによって自動生成される
   email: {
     type: String,
@@ -40,5 +41,12 @@ userSchema.plugin(passportLocalMongoose, {
     MissingUsernameError: 'ユーザー名が指定されていません'
   }
 });
+
+// Sessions created before Phase 2-8 have version zero until a credential changes.
+userSchema.statics.sessionFilter = function (identity) {
+  const version = identity?.version ?? 0;
+  if (!mongoose.isObjectIdOrHexString(identity?.id) || !Number.isSafeInteger(version) || version < 0) return null;
+  return { _id: identity.id, authVersion: version === 0 ? { $in: [null, 0] } : version };
+};
 
 module.exports = mongoose.model('User', userSchema);

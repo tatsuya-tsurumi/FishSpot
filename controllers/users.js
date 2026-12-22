@@ -2,6 +2,7 @@ const Joi = require('joi');
 const passport = require('passport');
 const User = require('../models/user');
 const AccountDeletion = require('../models/account-deletion');
+const { username, newPassword } = require('../validation');
 
 function establishSession(req, user) {
   return new Promise((resolve, reject) => {
@@ -10,9 +11,9 @@ function establishSession(req, user) {
 }
 
 const registration = Joi.object({
-  username: Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required(),
+  username,
   email: Joi.string().trim().lowercase().max(254).email().required(),
-  password: Joi.string().min(15).max(128).required(),
+  password: newPassword,
   passwordConfirmation: Joi.string().valid(Joi.ref('password')).required()
 });
 const login = Joi.object({
@@ -61,7 +62,10 @@ module.exports.register = async (req, res) => {
 module.exports.renderLogin = (req, res) => {
   if (req.query.next === 'post') req.session.returnTo = '/spots/new';
   if (req.query.next === 'account') req.session.returnTo = '/account';
-  res.render('users/login', { pageTitle: 'ログイン' });
+  const success = req.query.credentials === 'updated'
+    ? ['アカウント情報を変更しました。再度ログインしてください。']
+    : res.locals.success;
+  res.render('users/login', { pageTitle: 'ログイン', success });
 };
 
 module.exports.login = async (req, res) => {

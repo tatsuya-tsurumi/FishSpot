@@ -121,12 +121,13 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 passport.use(new LocalStrategy(User.authenticate()));
-passport.serializeUser((user, done) => done(null, { id: String(user._id) }));
+passport.serializeUser((user, done) => done(null, { id: String(user._id), version: user.authVersion ?? 0 }));
 passport.deserializeUser(async (identity, done) => {
   try {
     // Username-only sessions cannot safely identify accounts after name reuse.
-    if (!identity?.id) return done(null, false);
-    const user = await User.findById(identity.id).select('_id username').lean();
+    const filter = User.sessionFilter(identity);
+    if (!filter) return done(null, false);
+    const user = await User.findOne(filter).select('_id username').lean();
     if (!user) return done(null, false);
     user.deletionPending = !!await AccountDeletion.exists({ _id: user._id });
     done(null, user);

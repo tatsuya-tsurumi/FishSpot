@@ -4,7 +4,11 @@
   <section class="panel">
     <h2>基本情報</h2>
     <dl>
-      <dt>ユーザー名</dt><dd><%= profile.username %></dd>
+      <dt>ユーザー名</dt>
+      <dd class="actions">
+        <span><%= profile.username %></span>
+        <% if (!deletionPending) { %><a class="btn btn-outline-primary" href="/account/username">ユーザー名を編集</a><% } %>
+      </dd>
       <dt>メールアドレス</dt><dd><%= profile.email %></dd>
     </dl>
     <p class="form-text">メールアドレスは他の利用者には公開されません。</p>
@@ -13,7 +17,7 @@
     <section class="panel">
       <h2>アカウント管理</h2>
       <% if (!deletionPending) { %>
-        <form action="/logout" method="post"><%- include('../partials/csrf') %><button class="btn btn-outline-primary" type="submit">ログアウト</button></form>
+        <a class="btn btn-outline-primary" href="/account/password">パスワードを変更</a>
       <% } else { %>
         <p role="status">退会手続き中です。新規ログイン・投稿・編集は停止しています。</p>
       <% } %>

@@ -13,12 +13,13 @@ function createSessionStore(dbUrl, secret, ttl) {
     const release = beginWrite();
     if (!release) return callback(null);
 
-    // Never recreate a session from a response still in flight after deletion.
-    if (!identity.id) {
+    // Reject a stale write even after the credential change or deletion finished.
+    const filter = User.sessionFilter(identity);
+    if (!filter) {
       release();
       return callback(null);
     }
-    User.exists({ _id: identity.id }).then(user => {
+    User.exists(filter).then(user => {
       if (!user) {
         release();
         return callback(null);
@@ -43,7 +44,8 @@ async function removeUserSessions(store, user) {
   const sessions = mongoose.connection.db.collection('sessions');
   for await (const { _id } of sessions.find({ expires: { $gt: new Date() } }, { projection: { _id: 1 } })) {
     const identity = (await get(_id))?.passport?.user;
-    if (identity?.id === String(user._id) || identity === user.username) await destroy(_id);
+    const legacyMatch = typeof user.username === 'string' && identity === user.username;
+    if (identity?.id === String(user._id) || legacyMatch) await destroy(_id);
   }
 }
 

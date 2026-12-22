@@ -1,0 +1,2 @@
+<% const stars = Math.max(0, Math.min(50, Math.round((Number(rating) || 0) * 10))); %>
+<span class="rating-stars" aria-hidden="true"><% for (let index = 0; index < 5; index++) { %><span class="rating-star"><span class="rating-star-fill fill-<%= Math.min(10, Math.max(0, stars - index * 10)) %>">★</span>★</span><% } %></span>

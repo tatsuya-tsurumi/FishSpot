@@ -7,11 +7,11 @@
   <section class="map-sidebar" aria-labelledby="map-spot-list">
     <h2 id="map-spot-list">釣り場一覧</h2>
     <% if (spots.length) { %>
-      <ul class="map-list">
+      <div class="map-cards">
         <% for (const spot of spots) { %>
-          <li><a href="/spots/<%= spot._id %>"><strong><%= spot.title %></strong><span><%= spot.location %></span></a></li>
+          <%- include('../partials/spot-card', { spot }) %>
         <% } %>
-      </ul>
+      </div>
     <% } else { %><p>登録されている釣り場はまだありません。</p><% } %>
   </section>
   <div id="cluster-map" class="spot-map" aria-label="釣り場の地図" data-map-token="<%= mapboxToken %>" data-map-data="<%= JSON.stringify(mapData) %>"></div>

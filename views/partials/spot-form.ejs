@@ -4,22 +4,22 @@
   <form action="<%= editing ? '/spots/' + spot._id + '?_method=PUT' : '/spots' %>" method="post" enctype="multipart/form-data" class="stacked" data-spot-form>
     <%- include('./csrf') %>
     <fieldset class="panel">
-      <legend>基本情報</legend>
+      <legend><span class="form-step">01</span> 基本情報</legend>
       <% for (const item of [
         { key:'title', label:'釣り場の名前', max:100 },
-        { key:'aim', label:'対象魚', max:100 },
-        { key:'description', label:'説明', max:2000, multiline:true }
+        { key:'location', label:'所在地', max:200 },
+        { key:'description', label:'説明', max:2000, multiline:true },
+        { key:'aim', label:'対象魚', max:100 }
       ]) { %>
         <%- include('./spot-field', { item, value: fields[item.key], message: fieldErrors[item.key] }) %>
       <% } %>
     </fieldset>
     <fieldset class="panel">
-      <legend>釣り場の位置</legend>
-      <%- include('./spot-field', { item: { key:'location', label:'所在地', max:200 }, value: fields.location, message: fieldErrors.location }) %>
-      <p class="form-text">地名や住所を入力すると、地図上の位置を取得します。</p>
+      <legend><span class="form-step">02</span> 釣り場の位置</legend>
+      <p>基本情報に入力した所在地から、地図上の位置を取得します。</p>
     </fieldset>
     <fieldset class="panel">
-      <legend>釣り場の写真</legend>
+      <legend><span class="form-step">03</span> 釣り場の写真</legend>
       <label class="form-label" for="spot-photos">写真を追加（任意）</label>
       <input class="form-control <%= fieldErrors.images ? 'is-invalid' : '' %>" id="spot-photos" name="image" type="file" accept="image/jpeg,image/png" multiple aria-describedby="spot-photo-help<%= fieldErrors.images ? ' spot-photo-error' : '' %>" <% if (fieldErrors.images) { %>aria-invalid="true"<% } %> data-photo-input>
       <% if (fieldErrors.images) { %><p id="spot-photo-error" class="invalid-feedback"><%= fieldErrors.images %></p><% } %>

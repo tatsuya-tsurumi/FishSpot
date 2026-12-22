@@ -1,8 +1,12 @@
 <% const ratings = reviews.map(review => review.rating).filter(rating => Number.isInteger(rating) && rating >= 1 && rating <= 5); %>
+<% const average = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : 0; %>
 <p class="review-summary">
+  <%- include('./stars', { rating: average }) %>
   <% if (ratings.length) { %>
-    <span aria-hidden="true">★</span> <strong><%= (ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length).toFixed(1) %></strong>
-    <span class="muted">（<%= ratings.length %>件）</span>
+    <strong><span class="visually-hidden">平均評価 </span><%= average.toFixed(1) %></strong>
+    <span class="muted">（<%= reviews.length %>件）</span>
+  <% } else if (reviews.length) { %>
+    <span class="muted">評価なし（<%= reviews.length %>件）</span>
   <% } else { %>
     <span class="muted">レビューなし</span>
   <% } %>

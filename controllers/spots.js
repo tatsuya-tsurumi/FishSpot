@@ -36,13 +36,16 @@ function cardSpots(filter, withdrawn) {
 
 module.exports.home = async (req, res) => {
   const { filter, withdrawn } = await visibleSpots();
-  const spots = await cardSpots(filter, withdrawn).limit(6);
-  res.render('home', { spots });
+  const [spots, locations] = await Promise.all([
+    cardSpots(filter, withdrawn).limit(6),
+    Spot.find(filter).select('title location geometry').lean()
+  ]);
+  res.render('home', { spots, mapData: mapSpots(locations), mapPage: 'home' });
 };
 
 module.exports.index = async (req, res) => {
-  const { filter } = await visibleSpots();
-  const spots = await Spot.find(filter).sort({ _id: -1 }).select('title location geometry');
+  const { filter, withdrawn } = await visibleSpots();
+  const spots = await cardSpots(filter, withdrawn).select('geometry');
   res.render('spots/index', { spots, mapData: mapSpots(spots), pageTitle: '地図', mapPage: 'list' });
 };
 

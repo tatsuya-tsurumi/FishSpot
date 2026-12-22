@@ -69,12 +69,17 @@
       <% } else if (currentUser) { %>
         <form action="/spots/<%= spot._id %>/reviews" method="post" class="mb-4">
           <%- include('../partials/csrf') %>
-          <div class="field-row">
-            <label class="form-label" for="rating">評価</label>
-            <select class="form-select" id="rating" name="review[rating]" required>
-              <% for (let rating = 1; rating <= 5; rating++) { %><option value="<%= rating %>"><%= rating %> / 5</option><% } %>
-            </select>
-          </div>
+          <fieldset class="field-row">
+            <legend class="rating-label">評価</legend>
+            <div class="rating-input">
+              <% for (let rating = 1; rating <= 5; rating++) { %>
+                <label class="rating-option">
+                  <input class="visually-hidden" type="radio" name="review[rating]" value="<%= rating %>" <% if (rating === 1) { %>checked required<% } %>>
+                  <span class="visually-hidden">5つ星中 <%= rating %>つ</span><span aria-hidden="true">★</span>
+                </label>
+              <% } %>
+            </div>
+          </fieldset>
           <div class="field-row"><label class="form-label" for="review-body">コメント</label><textarea class="form-control" name="review[body]" id="review-body" maxlength="1000" rows="3" required></textarea></div>
           <button type="submit" class="btn btn-primary">レビューを投稿する</button>
         </form>
@@ -83,7 +88,7 @@
       <% for (const review of spot.reviews) { %>
         <article class="review-block">
           <h3><%= review.author?.username ?? '不明' %></h3>
-          <p class="review-summary"><span aria-hidden="true">★</span> 評価 <%= review.rating %> / 5</p>
+          <p class="review-summary"><%- include('../partials/stars', { rating: review.rating }) %> <span>評価 <%= review.rating %> / 5</span></p>
           <p class="description"><%= review.body %></p>
           <% if (currentUser && review.author?._id.equals(currentUser._id)) { %>
             <form action="/spots/<%= spot._id %>/reviews/<%= review._id %>?_method=DELETE" method="post">

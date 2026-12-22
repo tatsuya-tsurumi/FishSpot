@@ -1,6 +1,6 @@
-const mapContainer = document.getElementById('cluster-map');
-const spots = JSON.parse(mapContainer.dataset.mapData);
-mapboxgl.accessToken = mapContainer.dataset.mapToken;
+function initializeClusterMap(mapContainer) {
+    const spots = JSON.parse(mapContainer.dataset.mapData);
+    mapboxgl.accessToken = mapContainer.dataset.mapToken;
     const map = new mapboxgl.Map({
         container: mapContainer,
         style: 'mapbox://styles/mapbox/light-v11',
@@ -10,10 +10,14 @@ mapboxgl.accessToken = mapContainer.dataset.mapToken;
 
     map.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
-    const language = new MapboxLanguage();
-        map.addControl(language);
+    map.addControl(new MapboxLanguage());
 
+    const status = mapContainer.parentElement.querySelector('[data-map-status]');
+    map.on('error', () => {
+        if (status) status.textContent = '地図を表示できません。地図ページを開いて再度お試しください。';
+    });
     map.on('load', () => {
+        status?.remove();
         map.addSource('spots', {
             type: 'geojson',
             data: spots,
@@ -77,6 +81,7 @@ mapboxgl.accessToken = mapContainer.dataset.mapToken;
             const features = map.queryRenderedFeatures(e.point, {
                 layers: ['clusters']
             });
+            if (!features.length) return;
             const clusterId = features[0].properties.cluster_id;
             map.getSource('spots').getClusterExpansionZoom(
                 clusterId,
@@ -127,3 +132,47 @@ mapboxgl.accessToken = mapContainer.dataset.mapToken;
             map.getCanvas().style.cursor = '';
         });
     });
+}
+
+const mapContainer = document.getElementById('cluster-map');
+
+function loadMapScript(path) {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://api.mapbox.com/mapbox-gl-js/' + path;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.append(script);
+    });
+}
+
+async function loadHomeMap(container) {
+    const status = container.parentElement.querySelector('[data-map-status]');
+    status.textContent = '地図を読み込んでいます。';
+    const stylesheet = document.createElement('link');
+    stylesheet.rel = 'stylesheet';
+    stylesheet.href = 'https://api.mapbox.com/mapbox-gl-js/v3.10.0/mapbox-gl.css';
+    document.head.append(stylesheet);
+    try {
+        await loadMapScript('v3.10.0/mapbox-gl.js');
+        await loadMapScript('plugins/mapbox-gl-language/v1.0.0/mapbox-gl-language.js');
+        initializeClusterMap(container);
+    } catch {
+        status.textContent = '地図を表示できません。地図ページを開いて再度お試しください。';
+    }
+}
+
+if (mapContainer?.hasAttribute('data-lazy-map')) {
+    if (typeof IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            observer.disconnect();
+            loadHomeMap(mapContainer);
+        }, { rootMargin: '120px 0px' });
+        observer.observe(mapContainer);
+    } else {
+        loadHomeMap(mapContainer);
+    }
+} else if (mapContainer) {
+    initializeClusterMap(mapContainer);
+}

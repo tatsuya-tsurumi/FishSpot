@@ -1,14 +1,16 @@
 <% const photo = imageUrl(spot.images[0]?.url); %>
 <article class="spot-card">
-  <div class="spot-card-photo">
-    <img src="<%= photo || defaultImageUrl %>" alt="<%= photo ? spot.title + 'の写真' : '' %>" loading="lazy" width="360" height="255">
-    <% if (!photo) { %><span class="photo-label">写真未登録</span><% } %>
-  </div>
-  <div class="spot-card-body">
-    <h3><a href="/spots/<%= spot._id %>"><%= spot.title %></a></h3>
-    <p class="muted"><%= spot.location %></p>
-    <% if (spot.aim) { %><p>対象魚 <span class="muted"><%= spot.aim %></span></p><% } %>
-    <%- include('./review-summary', { reviews: spot.reviews }) %>
-    <a class="card-link" href="/spots/<%= spot._id %>" aria-label="<%= spot.title %>の詳細を見る">詳細を見る <span aria-hidden="true">→</span></a>
-  </div>
+  <a class="spot-card-link" href="/spots/<%= spot._id %>">
+    <div class="spot-card-photo">
+      <img src="<%= photo || defaultImageUrl %>" alt="" loading="lazy" width="360" height="255">
+      <% if (!photo) { %><span class="photo-label">写真未登録</span><% } %>
+    </div>
+    <div class="spot-card-body">
+      <h3><%= spot.title %></h3>
+      <p class="muted"><%= spot.location %></p>
+      <% if (spot.aim) { %><p>対象魚 <span class="muted"><%= spot.aim %></span></p><% } %>
+      <%- include('./review-summary', { reviews: spot.reviews }) %>
+      <span class="card-link" aria-hidden="true">詳細を見る <span>→</span></span>
+    </div>
+  </a>
 </article>

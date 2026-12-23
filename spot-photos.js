@@ -26,6 +26,56 @@ function imageUrl(value) {
   return url?.hostname === 'res.cloudinary.com' ? url.href : null;
 }
 
+const standardEdit = '縦横比維持・長辺1600px以内・WebP変換・EXIFなし';
+
+function creditParts(text) {
+  return text.split(/(https:\/\/[^\s<>"]+)/iu).filter(Boolean).map(part => {
+    const url = safeHttpsUrl(part);
+    return url ? { text: url.hostname, href: url.href } : { text: part };
+  });
+}
+
+function displayCredit(metadata) {
+  const source = safeHttpsUrl(metadata.sourcePageUrl);
+  const license = safeHttpsUrl(metadata.licenseUrl);
+  const parts = (metadata.attribution ?? '').split(' / ').map(part => part.trim()).filter(Boolean);
+  const sourceSuffix = ' ' + metadata.sourcePageUrl;
+  const namedSource = parts.find(part => source && part.endsWith(sourceSuffix))?.slice(0, -sourceSuffix.length);
+  const sourceName = source?.hostname === 'commons.wikimedia.org' ? 'Wikimedia Commons'
+    : namedSource && /^[\p{L}\p{N} ._-]{1,80}$/u.test(namedSource) ? namedSource : source?.hostname;
+  const omitStandardTitle = /^(?:CC BY(?:-SA)? 4\.0|CC0)$/u.test(metadata.license);
+  const standardModification = metadata.modification === standardEdit &&
+    /^(?:CC BY(?:-SA)? [234]\.\d|CC0)$/u.test(metadata.license);
+  const notes = new Set();
+
+  for (const part of parts) {
+    if (part === metadata.author || (source && part === sourceName + sourceSuffix) ||
+        (license && part === metadata.license + ' ' + metadata.licenseUrl) ||
+        (standardModification && part === 'FishSpotで縮小・WebP化')) continue;
+    const titleAndAuthor = /^「([^」]+)」 (.+)$/u.exec(part);
+    if (titleAndAuthor?.[2] === metadata.author) {
+      // Earlier CC attribution licences require the title when it was provided.
+      if (!omitStandardTitle) notes.add('「' + titleAndAuthor[1] + '」');
+    } else {
+      notes.add(part);
+    }
+  }
+  // Preserve nonstandard terms verbatim, including any required description of edits.
+  if (metadata.modification && !standardModification &&
+      ![...notes].some(note => note.includes(metadata.modification))) notes.add(metadata.modification);
+
+  return {
+    author: metadata.author,
+    source: source?.href,
+    sourceName,
+    license: metadata.license,
+    licenseUrl: license?.href,
+    year: /^(\d{4})(?:-|$)/u.exec(metadata.photographedAt ?? '')?.[1],
+    modified: Boolean(metadata.modification),
+    notes: [...notes].map(creditParts)
+  };
+}
+
 function spotPhotos(spot) {
   const photos = (spot.images ?? []).flatMap(image => {
     const url = imageUrl(image.url);
@@ -36,15 +86,7 @@ function spotPhotos(spot) {
     return [{
       url,
       label: photoLabels.get(metadata.subjectType),
-      credit: {
-        author: metadata.author,
-        source: safeHttpsUrl(metadata.sourcePageUrl)?.href,
-        license: metadata.license,
-        licenseUrl: safeHttpsUrl(metadata.licenseUrl)?.href,
-        year: /^(\d{4})(?:-|$)/u.exec(metadata.photographedAt ?? '')?.[1],
-        modification: metadata.modification,
-        attribution: metadata.creditRequired ? metadata.attribution : null
-      }
+      credit: displayCredit(metadata)
     }];
   });
   return photos.length ? photos : [{

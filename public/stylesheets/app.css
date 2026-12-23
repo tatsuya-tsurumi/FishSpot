@@ -142,6 +142,7 @@ fieldset .rating-label { font-size: 1rem; }
 .gallery-photo { aspect-ratio: 16/10; border-radius: var(--radius); }
 #spot-gallery .carousel-control-prev, #spot-gallery .carousel-control-next { bottom: auto; aspect-ratio: 6 / 25; }
 .photo-credit { overflow-wrap: anywhere; }
+.photo-credit a { text-decoration: underline; text-underline-offset: .15em; }
 .carousel-control-next, .carousel-control-prev { width: max(12%,44px); }
 .carousel-control-next-icon, .carousel-control-prev-icon { background-color: #152d26bf; padding: 22px; background-size: 58%; border-radius: 50%; }
 .field-row { margin-bottom: 1rem; }

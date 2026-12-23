@@ -73,4 +73,17 @@ async function uploadImages(files) {
   }
 }
 
-module.exports = { uploadImages, deleteImages };
+async function recoverImagesAfterWriteError(error, spotId, images) {
+  if (!images.length) return;
+  const rejectedWrite = ['ValidationError', 'CastError'].includes(error.name) ||
+    (error.name === 'MongoServerError' && [11000, 121].includes(error.code));
+  if (rejectedWrite) {
+    await deleteImages(images);
+    return;
+  }
+  // A lost acknowledgement can leave the new images referenced in MongoDB.
+  console.error('Check spot and Cloudinary assets after an uncertain DB write:',
+    String(spotId), images.map(({ filename }) => filename));
+}
+
+module.exports = { uploadImages, deleteImages, recoverImagesAfterWriteError };

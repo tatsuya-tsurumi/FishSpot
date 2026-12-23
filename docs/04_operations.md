@@ -237,4 +237,17 @@ node scripts/import-initial-spots.js --apply fish-spot
 
 dry-runのエラーが0件で、接続先と件数を確認した場合に限り、2行目を実行する。`fish-spot` は接続先のDB名に合わせる。同じファイルを再実行しても、公式IDごとに登録・更新される。一般投稿、JSONに含まれないスポット、既存の写真・レビューを保持する。
 
-支給データは東北14件・関東11件。現時点では全25件の `verifiedAt` と8件の `sourceUrl` が不足しているため、既定ファイルの取込は全件停止する。出典と実際の確認日を照合できるまで、データは保留する。概算座標や現行の確認状態は元データのまま保持している。
+支給データは東北14件・関東11件。運営者が出典と確認日を補完済み。取り込む前にdry-runで再確認する。概算座標と確認状態は入力を参照する。
+
+### 公式写真の登録
+
+先に25件の公式スポットを登録し、承認済み素材フォルダの `images/` を用意する。クレジット、写真区分、利用条件確認日、ファイル照合値は [photo_manifest.json](../data/photo_manifest.json) を使用する。実写ファイルと収集作業用資料はリポジトリ外で保管する。
+
+```sh
+node scripts/import-official-photos.js --dry-run /Users/tsurumitatsuya/work/fishspot_final_photos
+node scripts/import-official-photos.js --apply fish-spot /Users/tsurumitatsuya/work/fishspot_final_photos
+```
+
+最初の行はファイルと開発DBの紐付けを読み取りで確認する。DBに接続できない場合は末尾に `--files-only` を付けてファイルだけを確認できる。件数・クレジット・接続先を確認して承認した後に限り、接続先DB名と開発用Cloudinary設定を確認して2行目を実行する。Phase 3-6-5では `fish-spot` に対するdry-runで登録予定21件、スキップ0件、エラー0件。実登録は保留中。
+
+既存の投稿画像と公式画像を保持し、同じ公式画像とクレジットが登録済みならスキップする。公式画像の差し替えやクレジットの相違は個別確認する。応答が不明なDB障害では再試行前にDBとCloudinaryを照合する。実写がない4件は種別別の共通画像を表示する。

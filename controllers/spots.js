@@ -3,7 +3,7 @@ const Review = require('../models/review');
 const AccountDeletion = require('../models/account-deletion');
 const renderError = require('../render-error');
 const { coordinates: coordinateSchema, spotSearch } = require('../validation');
-const { uploadImages, deleteImages } = require('../cloudinary');
+const { uploadImages, deleteImages, recoverImagesAfterWriteError } = require('../cloudinary');
 const { prefectures, spotTypes, userSources, fishSpeciesLimits } = require('../spot-fields');
 const { maxImages } = require('../spot-images');
 function mapFeature(spot) {
@@ -31,7 +31,7 @@ async function visibleSpots() {
 }
 
 function cardSpots(filter, withdrawn) {
-  return Spot.find(filter).sort({ _id: -1 }).select('title location prefecture spotType fishSpecies images.url reviews')
+  return Spot.find(filter).sort({ _id: -1 }).select('title location prefecture spotType fishSpecies images.url images.officialPhoto reviews')
     .populate({ path: 'reviews', select: 'rating', match: { author: { $nin: withdrawn } } });
 }
 
@@ -129,7 +129,7 @@ module.exports.invalidSpot = (req, res, error) => {
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
   const { filter, withdrawn } = await visibleSpots();
-  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url author reviews geometry deletionPending sourceType')
+  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url images.officialPhoto author reviews geometry deletionPending sourceType')
   .populate({
     path: 'reviews',
     match: { author: { $nin: withdrawn } },
@@ -148,19 +148,6 @@ module.exports.showSpot = async (req, res) => {
 
 function ownedVersion(spot, user) {
   return { _id: spot._id, author: user._id, sourceType: { $in: userSources }, __v: spot.__v ?? { $exists: false } };
-}
-
-async function recoverImagesAfterWriteError(error, spotId, images) {
-  if (!images.length) return;
-  const rejectedWrite = ['ValidationError', 'CastError'].includes(error.name) ||
-    (error.name === 'MongoServerError' && [11000, 121].includes(error.code));
-  if (rejectedWrite) {
-    await deleteImages(images);
-    return;
-  }
-  // A lost acknowledgement can leave the new images referenced in MongoDB.
-  console.error('Check spot and Cloudinary assets after an uncertain DB write:',
-    String(spotId), images.map(({ filename }) => filename));
 }
 
 module.exports.createSpot = async (req, res) => {

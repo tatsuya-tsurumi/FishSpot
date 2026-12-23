@@ -22,6 +22,7 @@ const flash = require('connect-flash');
 const helmet = require('helmet');
 const { protectForms } = require('./csrf');
 const renderError = require('./render-error');
+const { imageUrl, spotPhotos } = require('./spot-photos');
 const { home } = require('./controllers/spots');
 
 const User = require('./models/user');
@@ -56,16 +57,8 @@ const sessionConfig = {
   }
 };
 app.locals.defaultImageUrl = '/images/no-image.webp';
-app.locals.imageUrl = (value) => {
-  try {
-    const url = new URL(value);
-    if (url.protocol === 'https:' && url.hostname === 'res.cloudinary.com' &&
-        !url.port && !url.username && !url.password) return url.href;
-  } catch {
-    // Invalid legacy URLs use the default image.
-  }
-  return null;
-};
+app.locals.imageUrl = imageUrl;
+app.locals.spotPhotos = spotPhotos;
 app.locals.clearSessionCookie = (res) => {
   const { httpOnly, sameSite, secure, path = '/' } = sessionConfig.cookie;
   res.clearCookie(sessionConfig.name, { httpOnly, sameSite, secure, path });

@@ -1,9 +1,9 @@
-<% const photo = imageUrl(spot.images[0]?.url); %>
+<% const photo = spotPhotos(spot)[0]; %>
 <article class="spot-card">
   <a class="spot-card-link" href="/spots/<%= spot._id %>">
     <div class="spot-card-photo">
-      <img src="<%= photo || defaultImageUrl %>" alt="" loading="lazy" width="360" height="255">
-      <% if (!photo) { %><span class="photo-label">写真未登録</span><% } %>
+      <img src="<%= photo.url %>" alt="" loading="lazy" width="360" height="255">
+      <span class="photo-label"><%= photo.label %></span>
     </div>
     <div class="spot-card-body">
       <h3><%= spot.title %></h3>

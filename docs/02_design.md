@@ -134,6 +134,8 @@ PassportのセッションにはユーザーIDと認証情報の世代 `authVers
 
 実装は [import-initial-spots.js](../scripts/import-initial-spots.js)、入力は [初期データJSON](../data/fishspot_initial_spots_coordinates.json)。取込時に種類の表示名を内部コードへ対応付け、入力に空配列で含まれる写真・レビューは更新対象から外す。公式ID・出典URL・確認日の不足、登録元の衝突、既存公式レコードの更新後の検証エラーがあれば書き込み前に全体を停止する。実行途中のDB障害では処理済みの行を保持し、dry-runで再確認してから再実行する。
 
+公式写真は既存の `images` 内に任意のクレジット情報を持たせる。一覧カードと詳細で写真区分を統一し、詳細では表示中の写真の出典・著作者・ライセンス・撮影年・加工内容を表示する。撮影日が不明の写真には撮影年を表示しない。CC BY-SAの写真は元のライセンスを表示し、承認済みWebPを追加加工せず配信する。写真がなければ種別別の共通画像を表示する。 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
 ## 後続の確認
 
 - Phase 2。Cloudinaryの開発キーが対象外フォルダの操作を拒否することを、別の専用検証フォルダで確認する。Gmail APIは送信元・審査・既存運用への影響を確認できてから採用判断する。

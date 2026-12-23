@@ -39,6 +39,20 @@ const pointSchema = new Schema({
   }
 }, { _id: false });
 
+const officialPhotoSchema = new Schema({
+  sha256: { type: String, required: true, match: /^[a-f0-9]{64}$/ },
+  author: { type: String, required: true },
+  sourcePageUrl: { type: String, required: true },
+  license: { type: String, required: true },
+  licenseUrl: { type: String, required: true },
+  photographedAt: String,
+  subjectType: { type: String, enum: ['actual', 'surrounding'], required: true },
+  modification: { type: String, required: true },
+  licenseCheckedAt: { type: String, required: true },
+  creditRequired: { type: Boolean, required: true },
+  attribution: { type: String, required() { return this.creditRequired; } }
+}, { _id: false });
+
 const spotSchema = new Schema({
   title: String,
   location: String,
@@ -67,7 +81,7 @@ const spotSchema = new Schema({
   verificationStatus: { type: String, enum: verificationStatuses, default: 'unverified', required: true },
   externalId: { type: String, trim: true, maxlength: 200, required: isOfficial },
   deletionPending: Boolean,
-  images: [{ url: String, filename: String }],
+  images: [{ url: String, filename: String, officialPhoto: officialPhotoSchema }],
   author: { type: Schema.Types.ObjectId, ref: 'User' },
   reviews: [{ type: Schema.Types.ObjectId, ref: 'Review' }],
   geometry: { type: pointSchema, required: true }

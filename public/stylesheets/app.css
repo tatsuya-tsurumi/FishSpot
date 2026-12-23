@@ -140,6 +140,8 @@ fieldset .rating-label { font-size: 1rem; }
 .detail-layout { display: grid; gap: 20px; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); align-items: start; }
 .detail-layout > div, .stacked { display: grid; min-width: 0; gap: 18px; }
 .gallery-photo { aspect-ratio: 16/10; border-radius: var(--radius); }
+#spot-gallery .carousel-control-prev, #spot-gallery .carousel-control-next { bottom: auto; aspect-ratio: 6 / 25; }
+.photo-credit { overflow-wrap: anywhere; }
 .carousel-control-next, .carousel-control-prev { width: max(12%,44px); }
 .carousel-control-next-icon, .carousel-control-prev-icon { background-color: #152d26bf; padding: 22px; background-size: 58%; border-radius: 50%; }
 .field-row { margin-bottom: 1rem; }

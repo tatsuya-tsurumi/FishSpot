@@ -1,0 +1,66 @@
+const { randomUUID } = require('node:crypto');
+const mongoose = require('mongoose');
+const Spot = require('../../models/spot');
+
+const dbName = `fishspot_e2e_${randomUUID().replaceAll('-', '')}`;
+// .env や親プロセスの接続先を使わず、この実行専用のローカルDBに固定する。
+Object.assign(process.env, {
+  NODE_ENV: 'test',
+  DB_URL: `mongodb://127.0.0.1:27017/${dbName}?serverSelectionTimeoutMS=5000`,
+  PORT: '31441',
+  SECRET: randomUUID(),
+  CLOUDINARY_URL: '',
+  CLOUDINARY_CLOUD_NAME: '',
+  CLOUDINARY_KEY: '',
+  CLOUDINARY_SECRET: '',
+});
+
+let stopping = false;
+async function stop(exitCode) {
+  if (stopping) return;
+  stopping = true;
+  try {
+    if (mongoose.connection.readyState === 1 && mongoose.connection.name === dbName) {
+      await mongoose.connection.dropDatabase();
+    }
+    await mongoose.disconnect();
+  } catch {
+    console.error('Playwright専用DBの後処理に失敗しました。');
+    exitCode = 1;
+  }
+  process.exit(exitCode);
+}
+
+process.on('SIGTERM', () => void stop(0));
+process.on('SIGINT', () => void stop(0));
+
+async function start() {
+  await mongoose.connect(process.env.DB_URL);
+  await Spot.create([
+    {
+      title: 'E2E 東京の釣り場',
+      location: '東京都',
+      description: '閲覧・検索・レビュー・報告用のデータです。',
+      prefecture: '東京都',
+      spotType: 'port',
+      fishSpecies: ['アジ'],
+      geometry: { type: 'Point', coordinates: [139.80, 35.62] },
+    },
+    {
+      title: 'E2E 千葉の釣り場',
+      location: '千葉県',
+      description: '検索結果を比較するためのデータです。',
+      prefecture: '千葉県',
+      spotType: 'surf',
+      fishSpecies: ['シロギス'],
+      geometry: { type: 'Point', coordinates: [140.07, 35.52] },
+    },
+  ]);
+  // 開発時と同じアプリの起動処理を使う。
+  require('../../app');
+}
+
+start().catch(() => {
+  console.error('Playwright専用DBの準備に失敗しました。ローカルMongoDBを確認してください。');
+  void stop(1);
+});

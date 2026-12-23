@@ -55,6 +55,15 @@ Phase 2-7では共通UI、PC・スマートフォン向けレイアウト、画�
 
 [Node.jsのリリース一覧](https://nodejs.org/en/about/previous-releases) · [npmロックファイル仕様](https://docs.npmjs.com/files/package-lock.json/) · [MongoDBのDocker手順](https://www.mongodb.com/docs/v7.0/tutorial/install-mongodb-community-with-docker/)
 
+## ブラウザーによる総合テスト
+
+ローカルMongoDB（`127.0.0.1:27017`）とインストール済みのPlaywright Chromiumを使います。開発サーバーの起動は不要です。テストはポート `31441` でアプリを起動し、実行ごとに専用のDBを作成して終了時に片付けます。地理院タイルはテスト用に置き換えますが、BootstrapとLeafletは通常どおりCDNから読み込みます。
+
+```sh
+npx playwright test
+npx playwright show-report
+```
+
 ## 開発の背景
 
 Web Developer Bootcamp 2023で学習した内容を基に、機能追加と画面改善を行ったポートフォリオ用アプリから開発を始めました。

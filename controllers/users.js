@@ -83,7 +83,7 @@ module.exports.login = async (req, res) => {
   if (login.validate(req.body).error) return rejectLogin();
 
   const returnTo = req.session.returnTo;
-  const target = returnTo === '/account' || /^\/spots\/(new|[\da-f]{24}\/edit)$/i.test(returnTo) ? returnTo : '/spots';
+  const target = returnTo === '/account' || /^\/spots\/(new|[\da-f]{24}\/edit)$/i.test(returnTo) ? returnTo : '/';
   const user = await new Promise((resolve, reject) => {
     passport.authenticate('local', (error, account) => error ? reject(error) : resolve(account))(req, res, reject);
   });

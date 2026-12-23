@@ -141,6 +141,10 @@ module.exports.showSpot = async (req, res) => {
   if(!spot) {
     return renderError(res, 404, '釣り場が見つかりませんでした。');
   }
+  if (req.session?.reportReceipt === String(spot._id)) {
+    delete req.session.reportReceipt;
+    res.locals.success.push('報告を受け付けました。ご協力ありがとうございます。運営者が内容を確認します。');
+  }
   const mapData = mapFeature(spot);
   res.render('spots/show', { spot, mapData, spotTypes, pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
 };

@@ -27,6 +27,8 @@ const { home } = require('./controllers/spots');
 
 const User = require('./models/user');
 const Spot = require('./models/spot');
+const Report = require('./models/report');
+const reportRoutes = require('./routes/reports');
 const spotRoutes = require('./routes/spots');
 const userRoutes = require('./routes/users');
 const reviewRoutes = require('./routes/reviews');
@@ -144,6 +146,7 @@ app.use((req, res, next) => {
 app.get('/', home);
 
 app.use('/spots', spotRoutes);
+app.use('/spots/:id', reportRoutes);
 app.use('/', userRoutes);
 app.use('/spots/:id/reviews', reviewRoutes);
 
@@ -161,7 +164,7 @@ app.use((error, req, res, _next) => {
 const port = process.env.PORT || 3000;
 async function start() {
   await mongoose.connect(dbUrl);
-  await Promise.all([User.init(), Spot.init(), AccountDeletion.init()]);
+  await Promise.all([User.init(), Spot.init(), AccountDeletion.init(), Report.init()]);
   app.listen(port, () => console.log(`ポート${port}でリクエスト待受中`));
 }
 start().catch(() => {

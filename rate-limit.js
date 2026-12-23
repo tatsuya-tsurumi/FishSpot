@@ -1,6 +1,34 @@
 const windowMs = 15 * 60 * 1000;
+const maxKeys = 10000;
 
-function limitRequests(limit, keyFor = req => req.ip) {
+function reject(res, remainingMs) {
+  res.set('Retry-After', String(Math.ceil(remainingMs / 1000)));
+  return res.status(429).send('試行回数が上限に達しました。時間をおいて再度お試しください。');
+}
+
+function rollingRequests(limit, keyFor) {
+  const attempts = new Map();
+  let cleanupAt = 0;
+  return (req, res, next) => {
+    const now = Date.now();
+    if (now >= cleanupAt) {
+      for (const [key, times] of attempts) {
+        if (times.at(-1) <= now - windowMs) attempts.delete(key);
+      }
+      cleanupAt = now + windowMs;
+    }
+    const key = keyFor(req);
+    const times = (attempts.get(key) ?? []).filter(time => time > now - windowMs);
+    if (times.length >= limit) return reject(res, times[0] + windowMs - now);
+    if (!attempts.has(key) && attempts.size >= maxKeys) return reject(res, cleanupAt - now);
+    times.push(now);
+    attempts.set(key, times);
+    next();
+  };
+}
+
+function limitRequests(limit, keyFor = req => req.ip, { rolling = false } = {}) {
+  if (rolling) return rollingRequests(limit, keyFor);
   const counts = new Map();
   let resetAt = 0;
   return (req, res, next) => {
@@ -12,10 +40,7 @@ function limitRequests(limit, keyFor = req => req.ip) {
 
     const key = keyFor(req);
     const count = counts.get(key) || 0;
-    if (count >= limit || (!count && counts.size >= 10000)) {
-      res.set('Retry-After', String(Math.ceil((resetAt - now) / 1000)));
-      return res.status(429).send('試行回数が上限に達しました。時間をおいて再度お試しください。');
-    }
+    if (count >= limit || (!count && counts.size >= maxKeys)) return reject(res, resetAt - now);
     counts.set(key, count + 1);
     next();
   };

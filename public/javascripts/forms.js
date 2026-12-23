@@ -146,3 +146,16 @@ for (const editor of document.querySelectorAll('[data-fish-editor]')) {
     input.focus();
   });
 }
+
+
+for (const form of document.querySelectorAll('[data-report-form]')) {
+  const submit = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', event => {
+    if (submit.disabled) {
+      event.preventDefault();
+      return;
+    }
+    submit.disabled = true;
+  });
+  window.addEventListener('pageshow', () => { submit.disabled = false; });
+}

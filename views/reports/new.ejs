@@ -1,0 +1,32 @@
+<% layout('layouts/boilerplate') %>
+<div class="form-shell">
+  <h1>不適切な情報を報告する</h1>
+  <section class="panel">
+    <p><strong>報告対象</strong> <%= target.title %><%= target.type === 'review' ? 'のレビュー' : '' %></p>
+    <% if (excerpt) { %><p class="muted"><%= excerpt %></p><% } %>
+    <form action="<%= target.formPath %>" method="post" class="d-grid gap-3" data-report-form>
+      <%- include('../partials/csrf') %>
+      <% if (errors.form) { %><p class="text-danger mb-0" role="alert"><%= errors.form %></p><% } %>
+      <fieldset <% if (errors.reason) { %>aria-describedby="report-reason-error"<% } %>>
+        <legend class="rating-label">報告理由（必須）</legend>
+        <% for (const [reason, label] of Object.entries(reasons)) { %>
+          <label class="d-flex align-items-start gap-2 py-1">
+            <input class="form-check-input flex-shrink-0" type="radio" name="reason" value="<%= reason %>" required <% if (fields.reason === reason) { %>checked<% } %>>
+            <span><%= label %></span>
+          </label>
+        <% } %>
+        <% if (errors.reason) { %><p class="invalid-feedback d-block" id="report-reason-error"><%= errors.reason %></p><% } %>
+      </fieldset>
+      <div class="field-row">
+        <label class="form-label" for="report-description">補足説明（「その他」の場合は必須）</label>
+        <textarea id="report-description" name="description" rows="5" maxlength="1000" class="form-control<%= errors.description ? ' is-invalid' : '' %>" aria-describedby="report-privacy<%= errors.description ? ' report-description-error' : '' %>" <% if (errors.description) { %>aria-invalid="true"<% } %>><%= fields.description ?? '' %></textarea>
+        <% if (errors.description) { %><p class="invalid-feedback" id="report-description-error"><%= errors.description %></p><% } %>
+        <p class="form-text" id="report-privacy">氏名、電話番号、メールアドレスなどの個人情報は入力しないでください。</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="submit">報告する</button>
+        <a class="btn btn-outline-primary" href="<%= target.spotPath %>">キャンセル</a>
+      </div>
+    </form>
+  </section>
+</div>

@@ -49,6 +49,8 @@ Phase 2-7では共通UI、PC・スマートフォン向けレイアウト、画�
    npm start
    ```
 
+コード更新後に新しいページだけが404になる場合、`lsof -nP -iTCP:3000 -sTCP:LISTEN` で実際に応答しているプロセスを確認します。前のNodeプロセスが動いたままだと、新しいフッターが表示されても古いルート定義で応答することがあります。対象の開発サーバーを停止し、更新済みのリポジトリ直下で `npm start` を実行して「リクエスト待受中」を確認してください。
+
 空の開発DBから起動できます。**`node seeds/index.js` は接続先DBのスポットを全削除するため、起動確認には使用しません。**
 
 [Node.jsのリリース一覧](https://nodejs.org/en/about/previous-releases) · [npmロックファイル仕様](https://docs.npmjs.com/files/package-lock.json/) · [MongoDBのDocker手順](https://www.mongodb.com/docs/v7.0/tutorial/install-mongodb-community-with-docker/)

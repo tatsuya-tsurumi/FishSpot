@@ -173,8 +173,8 @@
   {
     "externalId": "official-yamagata-yuratsuri-001",
     "file": "images/official-yamagata-yuratsuri-001.webp",
-    "approved": true,
-    "reviewStatus": "approved",
+    "approved": false,
+    "reviewStatus": "excluded",
     "subjectType": "surrounding",
     "author": "ブルーノ・プラス",
     "sourcePageUrl": "https://commons.wikimedia.org/wiki/File:Hakusanjima_tsuruoka.jpg",

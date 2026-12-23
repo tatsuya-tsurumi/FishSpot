@@ -248,6 +248,59 @@ node scripts/import-official-photos.js --dry-run /Users/tsurumitatsuya/work/fish
 node scripts/import-official-photos.js --apply fish-spot /Users/tsurumitatsuya/work/fishspot_final_photos
 ```
 
-最初の行はファイルと開発DBの紐付けを読み取りで確認する。DBに接続できない場合は末尾に `--files-only` を付けてファイルだけを確認できる。件数・クレジット・接続先を確認して承認した後に限り、接続先DB名と開発用Cloudinary設定を確認して2行目を実行する。Phase 3-6-5では `fish-spot` に対するdry-runで登録予定21件、スキップ0件、エラー0件。実登録は保留中。
+最初の行はファイルと開発DBの紐付けを読み取りで確認する。DBに接続できない場合は末尾に `--files-only` を付けてファイルだけを確認できる。件数・クレジット・接続先を確認して承認した後に限り、接続先DB名と開発用Cloudinary設定を確認して2行目を実行する。Phase 3-6-5の採用対象は20件。由良海洋釣り堀は登録対象外で、再取込時もスキップする。
 
-既存の投稿画像と公式画像を保持し、同じ公式画像とクレジットが登録済みならスキップする。公式画像の差し替えやクレジットの相違は個別確認する。応答が不明なDB障害では再試行前にDBとCloudinaryを照合する。実写がない4件は種別別の共通画像を表示する。
+既存の投稿画像と公式画像を保持し、同じ公式画像とクレジットが登録済みならスキップする。公式画像の差し替えやクレジットの相違は個別確認する。応答が不明なDB障害では再試行前にDBとCloudinaryを照合する。実写がない5件は種別別の共通画像を表示する。
+
+
+#### 開発DBで由良海洋釣り堀の公式写真を解除する
+
+1. FishSpotと取込などの書き込み処理を停止する。開発用Cloudinary設定と接続先を確認し、`mongosh "mongodb://127.0.0.1:27017/fish-spot"` を開く。以下はローカル開発専用の手順。
+
+   ```javascript
+   const target = { externalId: "official-yamagata-yuratsuri-001", sourceType: "official", spotType: "managed_fishery" };
+   const sha = "7523db033e39e31360fb935dbc63734d8998056e8721a67a6f058ccf2513597d";
+   const rows = db.spots.find(target).limit(2).toArray();
+   if (rows.length !== 1 || rows[0].deletionPending) throw new Error("対象の公式スポットを確認してください。");
+   const spot = rows[0];
+   const photos = (spot.images ?? []).filter(image => image.officialPhoto?.sha256 === sha);
+   if (photos.length !== 1 || !photos[0]._id ||
+       !/^fishspot-dev\/[A-Za-z0-9_-]+$/.test(photos[0].filename) || !photos[0].url) {
+     throw new Error("対象の公式写真と開発用public_idを確認してください。");
+   }
+   const photo = photos[0];
+   const assetRefs = { $or: [{ "images.filename": photo.filename }, { "images.url": photo.url }] };
+   printjson({ target: spot.title, public_id: photo.filename,
+     otherSpots: db.spots.find({ ...assetRefs, _id: { $ne: spot._id } }, { title: 1, externalId: 1 }).toArray() });
+   ```
+
+2. 対象が由良海洋釣り堀の公式写真1件であることを確認し、同じシェルで次を実行する。接続・更新の成否が不明な場合や一致件数が0件の場合は処理を止め、DBとCloudinaryを照合する。
+
+   ```javascript
+   const photoMatch = { _id: photo._id, filename: photo.filename, "officialPhoto.sha256": sha };
+   const result = db.spots.updateOne({
+     ...target, _id: spot._id, deletionPending: { $ne: true },
+     __v: spot.__v ?? { $exists: false }, images: { $elemMatch: photoMatch }
+   }, {
+     $pull: { images: photoMatch }, $set: { updatedAt: new Date() }, $inc: { __v: 1 }
+   });
+   if (!result.acknowledged || result.modifiedCount !== 1 || db.spots.findOne({ ...target, images: { $elemMatch: photoMatch } })) {
+     throw new Error("解除を確認できません。Cloudinaryの画像は保持してください。");
+   }
+   printjson({ public_id: photo.filename, remainingReferences: db.spots.countDocuments(assetRefs) });
+   ```
+
+3. `remainingReferences` が **0件** の場合だけ、書き込みを停止したまま、出力された `public_id` を指定して既存の削除処理を使う。参照が残っている場合は画像を保持する。削除失敗時はログのpublic_idで開発用Cloudinaryを確認し、参照なしを再確認してから削除だけを再試行する。
+
+   ```sh
+   FISHSPOT_PHOTO_ID='fishspot-dev/手順2で確認したID' node -r dotenv/config - <<'JS'
+   const publicId = process.env.FISHSPOT_PHOTO_ID;
+   if (process.env.NODE_ENV === 'production' || !/^fishspot-dev\/[A-Za-z0-9_-]+$/.test(publicId)) {
+     throw new Error('開発用public_idを確認してください。');
+   }
+   require('./cloudinary').deleteImages([{ filename: publicId }])
+     .then(ok => { if (!ok) process.exitCode = 1; });
+   JS
+   ```
+
+解除後に写真が残っていなければ、由良海洋釣り堀では `managed-fishing.webp` と「イメージ画像」が表示され、実写のクレジットも消える。ユーザー投稿画像が残る場合は、既存の画像選択規則でその投稿画像を表示する。由良海岸は変更しない。

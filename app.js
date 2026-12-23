@@ -102,13 +102,25 @@ app.use(helmet({
       upgradeInsecureRequests: isProduction ? [] : null
     }
   },
+  crossOriginEmbedderPolicy: false,
+  crossOriginOpenerPolicy: { policy: 'same-origin' },
+  crossOriginResourcePolicy: { policy: 'same-origin' },
   frameguard: { action: 'deny' },
   referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   hsts: isProduction ? { maxAge: 31536000, includeSubDomains: false } : false
 }));
+app.use((req, res, next) => {
+  res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/favicon.ico', (req, res) => res.redirect(301, '/images/favicon.ico'));
+app.use((req, res, next) => {
+  // Even public pages can contain account navigation, flash messages or CSRF tokens.
+  res.set('Cache-Control', 'private, no-store');
+  next();
+});
 app.use(express.urlencoded({ extended: true, limit: '32kb', parameterLimit: 32, depth: 2, inflate: false }));
 app.use(methodOverride(req => {
   const method = req.query._method;

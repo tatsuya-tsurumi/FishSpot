@@ -187,7 +187,9 @@ URLエンコードフォームの上限は32 KiB、32項目、ネスト深さ2�
 
 HelmetでCSP、nosniff、フレーム埋め込み拒否、`strict-origin-when-cross-origin` を適用する。本番のみHSTSを1年有効化し、CSPのHTTPSへのアップグレードも本番のみとする。JSとCSSは同一オリジンと、既存のBootstrapおよび固定バージョンのLeaflet・MarkerClusterの配信パスを許可する。地図画像は標準地図タイルのパスとLeafletマーカー画像のパスを許可する。ブラウザからのMapbox通信とワーカーの許可は撤去し、画像プレビューの `blob:` は維持する。インラインJS・CSSと `unsafe-eval` は許可しない。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) · [Helmet](https://helmetjs.github.io/)
 
-ブラウザで地図、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP違反記録を確認し、必要な配信先だけを見直す。閲覧地図のCSP変更後の実ブラウザ操作はユーザー受入に含める。Phase 4の公開HTTPS上でHSTSとCSPを確認する。
+Phase 4-2でBootstrap、Leaflet、MarkerClusterの外部JS・CSS全7ファイルのSRIを配信内容と照合した。CDNのバージョンを変更するときはURL、CSPおよびSRIを合わせて見直す。COOPとCORPは `same-origin`。地理院タイルや画像配信との互換性を維持するため、COEPは設定しない。Permissions-Policyで未使用のカメラ・マイク・端末位置情報を無効にする。ログイン表示やフォームを含む動的な応答は `Cache-Control: private, no-store` とし、公開静的ファイルのキャッシュ設定は維持する。 [SRIとCORS](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)
+
+公開HTTPSでHSTS、CSP、COOP・CORP、Permissions-Policy、動的応答のキャッシュ制御を確認する。ブラウザで地理院タイル、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP・SRI違反記録を確認する。ZAPの再診断は利用者が実施する。
 
 ## Git運用
 

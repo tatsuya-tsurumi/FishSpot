@@ -22,6 +22,7 @@ const flash = require('connect-flash');
 const helmet = require('helmet');
 const { protectForms } = require('./csrf');
 const renderError = require('./render-error');
+const legalPages = require('./legal-pages');
 const { imageUrl, spotPhotos } = require('./spot-photos');
 const { home } = require('./controllers/spots');
 
@@ -144,6 +145,10 @@ app.use((req, res, next) => {
 });
 
 app.get('/', home);
+
+for (const [slug, page] of Object.entries(legalPages)) {
+  app.get('/' + slug, (req, res) => res.render('legal/page', { slug, page, pageTitle: page.title }));
+}
 
 app.use('/spots', spotRoutes);
 app.use('/spots/:id', reportRoutes);

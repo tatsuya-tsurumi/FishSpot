@@ -48,9 +48,17 @@
         <dt>釣り場の種類</dt><dd><%= Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '情報なし' %></dd>
         <dt>対象魚</dt><dd><%= spot.fishSpecies?.join('、') || '情報なし' %></dd>
         <dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd>
+        <dt>情報の確認状況</dt><dd><%= spot.verificationStatus === 'verified' ? '確認済み' : '未確認' %></dd>
+        <% if (sourceLink) { %><dt>情報の出典</dt><dd><a href="<%= sourceLink %>">出典を確認する</a></dd><% } %>
+        <% if (sourceCheckedOn) { %><dt>情報源の確認日</dt><dd><%= sourceCheckedOn %></dd><% } %>
       </dl>
       <h3>説明</h3>
       <p class="description"><%= spot.description %></p>
+      <aside class="border-top pt-3 mt-3">
+        <h3>釣り場のご利用について</h3>
+        <p class="small mb-1">掲載情報は、釣りや立入りの許可を保証するものではありません。釣行前に最新の利用規則や現地の状況をご確認ください。</p>
+        <a class="small" href="/terms">利用規約</a>
+      </aside>
       <% if (owner) { %>
         <% if (spot.deletionPending) { %><p role="status">削除が完了していません。削除を再試行してください。</p><% } %>
         <div class="actions">

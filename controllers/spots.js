@@ -129,7 +129,7 @@ module.exports.invalidSpot = (req, res, error) => {
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
   const { filter, withdrawn } = await visibleSpots();
-  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url images.officialPhoto author reviews geometry deletionPending sourceType')
+  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url images.officialPhoto author reviews geometry deletionPending sourceType sourceUrl verificationStatus verifiedAt')
   .populate({
     path: 'reviews',
     match: { author: { $nin: withdrawn } },
@@ -146,7 +146,12 @@ module.exports.showSpot = async (req, res) => {
     res.locals.success.push('報告を受け付けました。ご協力ありがとうございます。運営者が内容を確認します。');
   }
   const mapData = mapFeature(spot);
-  res.render('spots/show', { spot, mapData, spotTypes, pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
+  const source = URL.parse(spot.sourceUrl ?? '');
+  const sourceLink = source && ['http:', 'https:'].includes(source.protocol) && !source.username && !source.password
+    ? source.href : null;
+  const sourceCheckedOn = spot.verifiedAt?.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
+  res.render('spots/show', { spot, mapData, spotTypes, sourceLink, sourceCheckedOn,
+    pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
 };
 
 

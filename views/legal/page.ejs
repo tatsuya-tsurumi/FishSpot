@@ -1,0 +1,17 @@
+<% layout('layouts/boilerplate') %>
+<article class="form-shell panel">
+  <h1><%= page.heading %></h1>
+  <% if (page.version) { %><p class="small muted">バージョン <%= page.version %>（制定日などは開発用の仮表示です）</p><% } %>
+  <%- include(slug) %>
+  <% if (slug === 'credits') { %>
+    <nav aria-label="配信ライブラリのライセンス文書">
+      <h2>ライセンス文書</h2>
+      <ul>
+        <li><a href="/licenses/Bootstrap-5.0.2.txt">Bootstrap 5.0.2</a>（MIT）</li>
+        <li><a href="/licenses/Popper-2.9.2.txt">Popper 2.9.2</a>（MIT）</li>
+        <li><a href="/licenses/Leaflet-1.9.4.txt">Leaflet 1.9.4</a>（BSD 2-Clause）</li>
+        <li><a href="/licenses/Leaflet.markercluster-1.5.3.txt">Leaflet.markercluster 1.5.3</a>（MIT）</li>
+      </ul>
+    </nav>
+  <% } %>
+</article>

@@ -2,6 +2,7 @@ const Joi = require('joi');
 const passport = require('passport');
 const User = require('../models/user');
 const AccountDeletion = require('../models/account-deletion');
+const { terms, privacy } = require('../legal-pages');
 const { username, email, newPassword } = require('../validation');
 
 function establishSession(req, user) {
@@ -14,7 +15,8 @@ const registration = Joi.object({
   username,
   email,
   password: newPassword,
-  passwordConfirmation: Joi.string().valid(Joi.ref('password')).required()
+  passwordConfirmation: Joi.string().valid(Joi.ref('password')).required(),
+  consent: Joi.string().strict().valid('yes').required()
 });
 const login = Joi.object({
   username: Joi.string().max(1024).required(),
@@ -23,12 +25,13 @@ const login = Joi.object({
 const duplicateMessage = '登録できませんでした。入力を確認してください。';
 const loginMessage = 'ユーザー名またはパスワードが正しくありません。';
 
-function renderRegistration(req, res, status = 200, message) {
+function renderRegistration(req, res, status = 200, message, consentError) {
   const fields = {};
   for (const [key, limit] of [['username', 30], ['email', 254]]) {
     fields[key] = typeof req.body?.[key] === 'string' ? req.body[key].slice(0, limit) : '';
   }
-  return res.status(status).render('users/register', { fields, pageTitle: '無料登録', error: message ? [message] : res.locals.error });
+  fields.consent = req.body?.consent === 'yes';
+  return res.status(status).render('users/register', { fields, consentError, pageTitle: '無料登録', error: message ? [message] : res.locals.error });
 }
 
 module.exports.renderRegister = (req, res) => renderRegistration(req, res);
@@ -37,8 +40,10 @@ module.exports.register = async (req, res) => {
   const { error, value } = registration.validate(req.body || {});
   if (error) {
     const mismatched = error.details.some(detail => detail.path[0] === 'passwordConfirmation');
+    const consentError = error.details.some(detail => detail.path[0] === 'consent');
+    if (consentError) return renderRegistration(req, res, 400, undefined, '利用規約とプライバシーポリシーへの同意が必要です。');
     return renderRegistration(req, res, 400, mismatched ? 'パスワード確認が一致しません。' :
-      'ユーザー名、メールアドレス、パスワードの形式を確認してください。');
+      '登録内容を確認してください。');
   }
 
   const { username, email, password } = value;
@@ -46,7 +51,9 @@ module.exports.register = async (req, res) => {
   let user;
   try {
     if (await User.emailOwner(email)) return rejectRegistration();
-    user = await User.register(new User({ username, email }), password);
+    user = await User.register(new User({
+      username, email, termsVersion: terms.version, privacyVersion: privacy.version, consentedAt: new Date()
+    }), password);
   } catch (err) {
     if (err.code === 11000 || err.name === 'UserExistsError') return rejectRegistration();
     if (err.name === 'ValidationError') {

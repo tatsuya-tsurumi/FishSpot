@@ -7,6 +7,9 @@ const { default: passportLocalMongoose } = require('passport-local-mongoose');
 const derivePasswordHash = promisify(pbkdf2);
 
 const userSchema = new Schema({
+  termsVersion: { type: String, immutable: true },
+  privacyVersion: { type: String, immutable: true },
+  consentedAt: { type: Date, immutable: true },
   authVersion: { type: Number, default: 0 },
   //ユーザー名・パスワード・salt(ソルト)はpassportLocalMongooseによって自動生成される
   email: {

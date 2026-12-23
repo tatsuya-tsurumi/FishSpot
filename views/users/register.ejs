@@ -17,6 +17,14 @@
       </div>
       <%- include('../partials/password-field', { id:'password', label:'パスワード（15〜128文字）', autocomplete:'new-password', min:15, max:128 }) %>
       <%- include('../partials/password-field', { id:'passwordConfirmation', label:'パスワード確認', autocomplete:'new-password', min:15, max:128 }) %>
+      <div class="form-check mb-2">
+        <input class="form-check-input<%= consentError ? ' is-invalid' : '' %>" type="checkbox" id="registration-consent" name="consent" value="yes"
+          aria-describedby="consent-help<%= consentError ? ' consent-error' : '' %>" <% if (consentError) { %>aria-invalid="true"<% } %>
+          <% if (fields.consent) { %>checked<% } %> required>
+        <label class="form-check-label" for="registration-consent"><a href="/terms" target="_blank" rel="noopener">利用規約</a>および<a href="/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する</label>
+        <p class="form-text mb-0" id="consent-help">規約とプライバシーポリシーは別のタブで開きます。</p>
+        <% if (consentError) { %><p class="invalid-feedback d-block" id="consent-error"><%= consentError %></p><% } %>
+      </div>
       <button class="btn btn-primary w-100" type="submit">無料登録</button>
     </form>
     <p class="mt-3 mb-0">すでにアカウントをお持ちの方は <a href="/login">ログイン</a></p>

@@ -1,0 +1,5 @@
+<a class="dropdown-item" href="/account" <% if (tab === 'account') { %>aria-current="page"<% } %>>アカウント設定</a>
+<form action="/logout" method="post">
+  <%- include('./csrf') %>
+  <button class="dropdown-item" type="submit">ログアウト</button>
+</form>

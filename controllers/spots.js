@@ -5,6 +5,7 @@ const renderError = require('../render-error');
 const { coordinates: coordinateSchema, spotSearch } = require('../validation');
 const { uploadImages, deleteImages, recoverImagesAfterWriteError } = require('../cloudinary');
 const { prefectures, spotTypes, userSources, fishSpeciesLimits } = require('../spot-fields');
+const { getWeather } = require('../spot-weather');
 const { maxImages } = require('../spot-images');
 function mapFeature(spot) {
   const coordinates = spot.geometry?.coordinates;
@@ -30,23 +31,24 @@ async function visibleSpots() {
   return { filter, withdrawn };
 }
 
-function cardSpots(filter, withdrawn) {
-  return Spot.find(filter).sort({ _id: -1 }).select('title location prefecture spotType fishSpecies images.url images.officialPhoto reviews')
+function cardSpots(filter, withdrawn, order = { _id: -1 }) {
+  return Spot.find(filter).sort(order).select('title location prefecture spotType fishSpecies images.url images.officialPhoto reviews')
     .populate({ path: 'reviews', select: 'rating', match: { author: { $nin: withdrawn } } });
 }
 
 module.exports.home = async (req, res) => {
   const { filter, withdrawn } = await visibleSpots();
-  const [spots, locations] = await Promise.all([
-    cardSpots(filter, withdrawn).limit(6),
-    Spot.find(filter).select('title location spotType fishSpecies geometry').lean()
-  ]);
-  res.render('home', { spots, prefectures, spotTypes, fishSpeciesLimits, search: {}, mapData: mapSpots(locations), mapPage: 'home' });
+  const spots = await cardSpots(filter, withdrawn).limit(3);
+  res.render('home', { spots, prefectures, spotTypes, fishSpeciesLimits, search: {} });
 };
 
 function showResults(onMap) {
   return async (req, res) => {
-    const { value: search, error } = spotSearch.validate(req.query);
+    const { page: requestedPage, ...filters } = req.query;
+    // Express's simple query parser can expose bracket notation as literal keys.
+    const nestedPageKeys = Object.keys(filters).filter(key => key.startsWith('page['));
+    for (const key of nestedPageKeys) delete filters[key];
+    const { value: search, error } = spotSearch.validate(filters);
     if (error) return renderError(res, 400, '検索条件を確認してください。都道府県と対象魚をそれぞれ1つ指定できます。');
 
     const { filter, withdrawn } = await visibleSpots();
@@ -59,11 +61,24 @@ function showResults(onMap) {
       filter.fishSpecies = search.fish;
       query.set('fish', search.fish);
     }
-    const results = cardSpots(filter, withdrawn);
+    let pagination;
+    const results = cardSpots(filter, withdrawn, onMap ? undefined : { createdAt: -1, _id: -1 });
+    if (!onMap) {
+      const pageSize = 12;
+      const total = await Spot.countDocuments(filter);
+      const last = Math.max(1, Math.ceil(total / pageSize));
+      const validPage = !nestedPageKeys.length && typeof requestedPage === 'string' && !/\D/.test(requestedPage);
+      const parsed = validPage ? Number(requestedPage) : 1;
+      const page = Math.min(last, Math.max(1, parsed));
+      const offset = (page - 1) * pageSize;
+      results.skip(offset).limit(pageSize);
+      pagination = { page, last, offset, total, query };
+    }
     const spots = await (onMap ? results.select('geometry') : results);
     const mapData = onMap ? mapSpots(spots) : null;
     res.render(onMap ? 'spots/index' : 'spots/list', {
-      spots, mapData, search, prefectures, spotTypes, fishSpeciesLimits,
+      spots, mapData, search, prefectures, spotTypes, fishSpeciesLimits, pagination,
+      browsePage: onMap ? 'map' : 'list',
       querySuffix: query.size ? '?' + query : '',
       mapPage: onMap ? 'list' : null,
       pageTitle: onMap ? '地図' : '釣り場を探す'
@@ -97,7 +112,7 @@ function renderSpotForm(req, res, options = {}) {
   }
   const selectedImages = Array.isArray(req.body?.deleteImages) ? req.body.deleteImages.filter(value => typeof value === 'string') : [];
   return res.status(status).render(spot ? 'spots/edit' : 'spots/new', {
-    spot, fields, selectedImages, fieldErrors, prefectures, spotTypes, fishSpeciesLimits, mapPage: 'picker', pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
+    spot, fields, selectedImages, fieldErrors, prefectures, spotTypes, fishSpeciesLimits, spotPage: 'form', mapPage: 'picker', pageTitle: spot ? '釣り場を編集する' : '釣り場を投稿する',
     error: message ? [message] : res.locals.error
   });
 }
@@ -151,9 +166,22 @@ module.exports.showSpot = async (req, res) => {
     ? source.href : null;
   const sourceCheckedOn = spot.verifiedAt?.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
   res.render('spots/show', { spot, mapData, spotTypes, sourceLink, sourceCheckedOn,
-    pageTitle: spot.title, mapPage: mapData ? 'detail' : null });
+    pageTitle: spot.title, spotPage: 'detail', mapPage: mapData ? 'detail' : null });
 };
 
+
+module.exports.weather = async (req, res) => {
+  if (Object.keys(req.query).length) return res.status(400).json({});
+  if (req.method === 'HEAD') return res.status(204).end();
+  const { filter } = await visibleSpots();
+  const spot = await Spot.findOne({ _id: req.params.id, ...filter, deletionPending: { $ne: true } })
+    .select('geometry').lean();
+  const point = spot?.geometry?.coordinates;
+  if (coordinateSchema.validate(point).error) return res.status(404).json({});
+  const { status, data } = await getWeather(point);
+  if (status === 429) res.set('Retry-After', '60');
+  return res.status(status).json(data ?? {});
+};
 
 function ownedVersion(spot, user) {
   return { _id: spot._id, author: user._id, sourceType: { $in: userSources }, __v: spot.__v ?? { $exists: false } };

@@ -1,14 +1,24 @@
 <% layout('layouts/boilerplate') %>
-<div class="section-heading page-heading">
-  <div><h1>釣り場を探す</h1><p>場所や対象魚を見ながら、次に訪れたい釣り場を探せます。</p></div>
-  <a class="btn btn-outline-primary" href="/spots/map<%= querySuffix %>">地図で見る</a>
+<%- include('../partials/spot-browser-hero', { heading: '釣り場を探す', lead: '場所や対象魚を見ながら、次に訪れたい釣り場を探せます。' }) %>
+<div class="site-container browse-list-layout">
+  <%- include('../partials/spot-browser-filter', { action: '/spots/list' }) %>
+  <section class="browse-results" aria-labelledby="browse-results-title">
+    <div class="browse-results-header">
+      <div>
+        <h2 id="browse-results-title">検索結果 <strong><%= pagination.total %></strong> 件</h2>
+        <% if (spots.length) { %><p><%= pagination.total %>件中 <%= pagination.offset + 1 %>〜<%= pagination.offset + spots.length %>件を表示</p><% } %>
+      </div>
+      <a class="btn btn-outline-primary" href="/spots/map<%= querySuffix %>"><%- include('../partials/nav-icon', { icon: 'map' }) %> 地図で見る</a>
+    </div>
+    <% if (spots.length) { %>
+      <div class="spot-grid browse-cards">
+        <% for (const spot of spots) { %><%- include('../partials/spot-card', { spot }) %><% } %>
+      </div>
+      <%- include('../partials/spot-pagination') %>
+    <% } else if (querySuffix) { %>
+      <p class="empty-state">条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。</p>
+    <% } else { %>
+      <%- include('../partials/empty-spots') %>
+    <% } %>
+  </section>
 </div>
-<section class="panel spot-search-panel" aria-label="検索条件">
-  <%- include('../partials/spot-search', { action: '/spots/list' }) %>
-</section>
-<p class="muted">検索結果 <strong><%= spots.length %></strong> 件</p>
-<% if (spots.length) { %>
-  <div class="spot-grid"><% for (const spot of spots) { %><%- include('../partials/spot-card', { spot }) %><% } %></div>
-<% } else { %>
-  <% if (querySuffix) { %><p>条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。</p><% } else { %><%- include('../partials/empty-spots') %><% } %>
-<% } %>

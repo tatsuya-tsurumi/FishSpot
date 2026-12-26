@@ -1,25 +1,30 @@
-<% layout('layouts/boilerplate') %>
-<div class="account-shell">
-  <h1>アカウント設定</h1>
-  <section class="panel account-panel">
-    <h2>基本情報</h2>
-    <div class="account-profile">
-      <span class="account-avatar"><%- include('../partials/nav-icon', { icon: 'account' }) %></span>
-      <div><strong><%= profile.username %></strong><small class="muted">登録ユーザー</small></div>
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<div class="account-shell account-page">
+  <header class="account-banner">
+    <div class="account-banner-inner">
+      <p class="service-eyebrow" aria-hidden="true">MY PAGE</p>
+      <h1>マイページ</h1>
+      <p>登録情報の確認や、アカウントの設定ができます。</p>
     </div>
-    <dl>
-      <dt>ユーザー名</dt><dd><%= profile.username %></dd>
-      <dt>メールアドレス</dt><dd><%= profile.email %></dd>
-    </dl>
-    <p class="form-text">メールアドレスは他の利用者には公開されません。</p>
-  </section>
-  <section class="panel account-panel">
-    <h2>アカウント管理</h2>
-    <% if (deletionPending) { %>
-      <p role="status">退会手続き中です。新規ログイン・投稿・編集は停止しています。</p>
-    <% } else { %>
-      <%- include('../partials/account-row', { row: { href: '/account/details', icon: 'accountEdit', title: 'アカウント情報の変更', description: 'ユーザー名・メールアドレス・パスワード' } }) %>
-    <% } %>
-    <%- include('../partials/account-row', { row: { href: '/account/delete', icon: 'trash', title: 'アカウントの削除', description: deletionPending ? '退会手続きを再開する' : '退会手続きへ進む', danger: true } }) %>
-  </section>
+  </header>
+  <div class="account-layout">
+    <%- include('../partials/account-navigation', { active: 'overview' }) %>
+    <div class="account-body">
+      <div class="account-profile">
+        <span class="account-avatar"><%- include('../partials/nav-icon', { icon: 'account' }) %></span>
+        <div><strong><%= profile.username %></strong><small class="muted">登録ユーザー</small></div>
+      </div>
+      <section class="panel account-panel">
+        <h2>基本情報</h2>
+        <dl>
+          <dt>ユーザー名</dt><dd><%= profile.username %></dd>
+          <dt>メールアドレス</dt><dd><%= profile.email %></dd>
+        </dl>
+        <p class="form-text">メールアドレスは他の利用者には公開されません。</p>
+      </section>
+      <% if (deletionPending) { %>
+        <p class="alert alert-info" role="status">退会手続き中です。新規ログイン・投稿・編集は停止しています。</p>
+      <% } %>
+    </div>
+  </div>
 </div>

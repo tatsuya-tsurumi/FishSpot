@@ -1,44 +1,57 @@
 <% layout('layouts/boilerplate') %>
-<section class="site-container hero" aria-labelledby="home-title">
-  <div class="hero-copy">
-    <p class="section-kicker" lang="en">FIND YOUR NEXT FISHING SPOT.</p>
-    <h1 id="home-title">釣りに行く前に、<br>FishSpot。</h1>
-    <p class="hero-lead">まだ知らない釣り場へ。<br>次の釣りの楽しみを、ここから。</p>
-    <p class="hero-note">登録不要で釣り場を検索できます。</p>
-  </div>
-  <figure class="hero-media shaded-photo">
+<% const postPath = currentUser ? '/spots/new' : '/login?next=post'; %>
+<section class="organic-hero" aria-labelledby="home-title">
+  <div class="organic-hero-photo" aria-hidden="true">
     <img src="/images/hero.webp" alt="" width="709" height="589" fetchpriority="high">
-  </figure>
+  </div>
+  <div class="site-container organic-hero-inner">
+    <div class="organic-hero-copy">
+      <p class="home-kicker" lang="en">FIND YOUR NEXT FISHING SPOT.</p>
+      <h1 class="organic-heading" id="home-title">釣りに行く前に、<br><span>FishSpot。</span></h1>
+      <svg class="hero-stroke" viewBox="0 0 250 20" preserveAspectRatio="none" aria-hidden="true">
+        <defs><clipPath id="home-header-edge" clipPathUnits="objectBoundingBox"><path d="M0 0H1V.28C.84 1 .74 .02 .55 .47S.18 .4 0 .8Z"/></clipPath></defs>
+        <path d="M0 19C48 1 127 -8 250 8 128 1 56 10 0 19Z"/>
+      </svg>
+      <p class="organic-lead">まだ知らない釣り場へ。<br>次の釣りの楽しみを、ここから。</p>
+      <p class="organic-note">登録不要で釣り場を検索できます。</p>
+    </div>
+    <section class="organic-search" id="next-spot" aria-labelledby="home-search-title">
+      <h2 class="visually-hidden" id="home-search-title">次の釣り場を探す</h2>
+      <%- include('partials/spot-search', { action: '/spots/list', homeSearch: true }) %>
+    </section>
+  </div>
+  <div class="organic-hero-wave" aria-hidden="true"></div>
 </section>
-<div class="site-container home-sections">
-  <section class="panel home-search" aria-labelledby="next-spot">
-    <h2 id="next-spot">次の釣り場を探す</h2>
-    <%- include('partials/spot-search', { action: '/spots/list' }) %>
-  </section>
-  <section class="page-section" aria-labelledby="recent-spots">
-    <div class="section-heading"><h2 id="recent-spots">最近登録された釣り場</h2><% if (spots.length) { %><a class="text-link" href="/spots/list">一覧を見る <span aria-hidden="true">→</span></a><% } %></div>
+
+<section class="home-recent" aria-labelledby="recent-spots">
+  <div class="site-container">
+    <div class="section-heading">
+      <div><p class="home-kicker home-kicker-lined" lang="en">NEW SPOTS</p><h2 class="organic-heading" id="recent-spots">最近登録された釣り場</h2></div>
+      <% if (spots.length) { %><a class="text-link" href="/spots/list">一覧を見る <span aria-hidden="true">→</span></a><% } %>
+    </div>
     <% if (spots.length) { %>
-      <div class="spot-grid"><% for (const spot of spots) { %><%- include('partials/spot-card', { spot }) %><% } %></div>
+      <div class="home-cards">
+        <% for (const spot of spots) { %><%- include('partials/spot-card', { spot, homeCard: true }) %><% } %>
+      </div>
     <% } else { %>
       <%- include('partials/empty-spots') %>
     <% } %>
-  </section>
-  <section class="home-discover" aria-labelledby="discover-map">
-    <div class="discover-copy">
-      <p class="section-kicker" lang="en">DISCOVER</p>
-      <h2 id="discover-map">地図から探す。</h2>
-      <p>気になるエリアから、次の釣り場を見つけよう。</p>
-      <a class="btn btn-primary" href="/spots/map">地図を開く <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="map-frame">
-      <div id="cluster-map" class="spot-map discover-map" role="region" aria-label="釣り場の地図" data-lazy-map data-spot-map data-map-data="<%= JSON.stringify(mapData) %>"></div>
-      <p class="map-status" data-map-status role="status">表示範囲に入ると地図を読み込みます。</p>
-    </div>
-  </section>
-  <section class="home-share" aria-labelledby="share-spot">
-    <p class="section-kicker" lang="en">SHARE YOUR EXPERIENCE</p>
-    <h2 id="share-spot">あなたの釣り場を、みんなに。</h2>
-    <p>釣り場の情報やレビューを共有して、釣りの楽しみを広げよう。</p>
-    <a class="btn btn-outline-primary" href="<%= currentUser ? '/spots/new' : '/login?next=post' %>">釣り場を投稿する <span aria-hidden="true">→</span></a>
-  </section>
-</div>
+  </div>
+</section>
+
+<nav class="home-paths" aria-label="釣り場の探し方と投稿">
+  <div class="site-container home-paths-inner">
+    <a class="home-path" href="/spots/map">
+      <%- include('partials/nav-icon', { icon: 'map' }) %>
+      <span><strong>地図で探す</strong><small>エリアから釣り場を見つける</small></span>
+    </a>
+    <a class="home-path" href="/spots/list">
+      <%- include('partials/nav-icon', { icon: 'list' }) %>
+      <span><strong>一覧で探す</strong><small>条件に合う釣り場を見つける</small></span>
+    </a>
+    <a class="home-path" href="<%= postPath %>">
+      <%- include('partials/nav-icon', { icon: 'pencil' }) %>
+      <span><strong>釣り場を投稿</strong><small>お気に入りの釣り場を共有</small></span>
+    </a>
+  </div>
+</nav>

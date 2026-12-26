@@ -1,0 +1,26 @@
+<% if (pagination.last > 1) {
+  const { page, last, query } = pagination;
+  const firstMiddle = Math.min(Math.max(page - 1, 2), Math.max(2, last - 3));
+  const lastMiddle = Math.min(last - 1, Math.max(page + 1, 4));
+  const middle = Array.from({ length: Math.max(0, lastMiddle - firstMiddle + 1) }, (_, i) => firstMiddle + i);
+  const numbers = [1, ...(firstMiddle > 2 ? [null] : []), ...middle, ...(lastMiddle < last - 1 ? [null] : []), last];
+  const href = number => {
+    const params = new URLSearchParams(query);
+    params.set('page', number);
+    return '/spots/list?' + params;
+  };
+%>
+  <nav class="browse-pagination" aria-label="ページ切り替え">
+    <ul>
+      <li><% if (page > 1) { %><a href="<%= href(page - 1) %>" rel="prev">前へ</a><% } else { %><span aria-disabled="true">前へ</span><% } %></li>
+      <% for (const number of numbers) { %>
+        <li>
+          <% if (number === null) { %><span class="page-gap" aria-hidden="true">…</span>
+          <% } else if (number === page) { %><span aria-current="page" aria-label="<%= number %>ページ目"><%= number %></span>
+          <% } else { %><a href="<%= href(number) %>" aria-label="<%= number %>ページ目"><%= number %></a><% } %>
+        </li>
+      <% } %>
+      <li><% if (page < last) { %><a href="<%= href(page + 1) %>" rel="next">次へ</a><% } else { %><span aria-disabled="true">次へ</span><% } %></li>
+    </ul>
+  </nav>
+<% } %>

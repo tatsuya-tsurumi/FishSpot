@@ -1,8 +1,17 @@
-<% layout('layouts/boilerplate') %>
-<div class="auth-shell">
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<div class="auth-shell auth-register">
   <div class="auth-media shaded-photo"><img class="auth-photo" src="/images/register-bg.webp" width="640" height="866" alt=""></div>
-  <section class="auth-content">
-    <h1>無料登録</h1>
+  <svg class="auth-clip" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="auth-photo-edge" clipPathUnits="objectBoundingBox">
+      <path d="M0 0H1C.85 .13 .85 .28 .89 .46S.96 .73 .71 1H0Z"/>
+    </clipPath>
+  </svg>
+  <header class="auth-intro">
+    <p class="service-eyebrow" aria-hidden="true">REGISTER</p>
+    <h1 id="auth-title">新規登録</h1>
+    <p class="auth-description">アカウントを作成して、釣り場の投稿やレビューをはじめましょう。</p>
+  </header>
+  <section class="auth-content" aria-labelledby="auth-title">
     <form action="/register" method="post">
       <%- include('../partials/csrf') %>
       <div class="field-row">
@@ -17,7 +26,7 @@
       </div>
       <%- include('../partials/password-field', { id:'password', label:'パスワード（15〜128文字）', autocomplete:'new-password', min:15, max:128 }) %>
       <%- include('../partials/password-field', { id:'passwordConfirmation', label:'パスワード確認', autocomplete:'new-password', min:15, max:128 }) %>
-      <div class="form-check mb-2">
+      <div class="form-check mb-2 auth-consent">
         <input class="form-check-input<%= consentError ? ' is-invalid' : '' %>" type="checkbox" id="registration-consent" name="consent" value="yes"
           aria-describedby="consent-help<%= consentError ? ' consent-error' : '' %>" <% if (consentError) { %>aria-invalid="true"<% } %>
           <% if (fields.consent) { %>checked<% } %> required>
@@ -27,6 +36,6 @@
       </div>
       <button class="btn btn-primary w-100" type="submit">無料登録</button>
     </form>
-    <p class="mt-3 mb-0">すでにアカウントをお持ちの方は <a href="/login">ログイン</a></p>
+    <p class="auth-alternate">すでにアカウントをお持ちの方は <a href="/login">ログイン</a></p>
   </section>
 </div>

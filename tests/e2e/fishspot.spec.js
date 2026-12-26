@@ -3,15 +3,17 @@ const { test, expect } = require('@playwright/test');
 const tokyoSpot = 'E2E 東京の釣り場';
 const chibaSpot = 'E2E 千葉の釣り場';
 const password = 'FishSpot-e2e-test-only-2026';
-const blankTile = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==',
-  'base64'
-);
-
 test.beforeEach(async ({ page }) => {
-  // 背景タイルへの外部アクセスを避け、Leaflet本体と地図操作は実際に動かす。
-  await page.route('https://cyberjapandata.gsi.go.jp/xyz/std/**', route =>
-    route.fulfill({ contentType: 'image/png', body: blankTile })
+  await page.addInitScript(() => {
+    window.fishspotCspErrors = [];
+    document.addEventListener('securitypolicyviolation', event => {
+      window.fishspotCspErrors.push(event.effectiveDirective + ': ' + event.blockedURI);
+    });
+  });
+  // 実際のMapLibreを使い、外部タイルと天気へのリクエストを抑える。
+  await page.route('**/spots/*/weather', route => route.fulfill({ status: 503, json: {} }));
+  await page.route('https://cyberjapandata.gsi.go.jp/xyz/experimental_bvmap/**', route =>
+    route.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) })
   );
 });
 
@@ -31,7 +33,7 @@ async function register(page, username) {
   await page.locator('#passwordConfirmation').fill(password);
   await page.locator('#registration-consent').check();
   await page.getByRole('button', { name: '無料登録', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'アカウント', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^アカウント / })).toBeVisible();
 }
 
 async function submitLogin(page, username) {
@@ -41,25 +43,67 @@ async function submitLogin(page, username) {
 }
 
 async function logout(page) {
-  await page.getByRole('button', { name: 'アカウント', exact: true }).click();
+  await page.getByRole('button', { name: /^アカウント / }).click();
   await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('status').filter({ hasText: 'ログアウトしました' })).toBeVisible();
   await expect(page.locator('.header-account').getByRole('link', { name: 'ログイン' })).toBeVisible();
 }
 
 test('トップ・一覧・地図・詳細を閲覧できる', async ({ page }) => {
-  await page.goto('/');
+  const home = await page.goto('/');
+  expect(home.headers()['content-security-policy']).toContain("worker-src 'none'");
+  const worker = await page.request.get('/vendor/maplibre/maplibre-gl-csp-worker.js');
+  expect(worker.status()).toBe(200);
+  const workerCsp = worker.headers()['content-security-policy'];
+  expect(workerCsp).toContain("worker-src 'self'");
+  expect(workerCsp).toContain('/xyz/experimental_bvmap/');
+  expect(workerCsp).not.toMatch(/leaflet|markercluster|\/xyz\/std\/|unsafe-inline|unsafe-eval/i);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('FishSpot。');
+  await expect(page.locator('[data-spot-map], [data-vector-spot-map]')).toHaveCount(0);
   await page.getByRole('link', { name: '一覧を見る' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('釣り場を探す');
   await expect(spotCard(page, tokyoSpot)).toBeVisible();
   await page.getByRole('link', { name: '地図で見る' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('地図で釣り場を探す');
   const map = page.getByRole('region', { name: '釣り場の地図' });
-  await expect(map.getByRole('link', { name: '地理院タイル（標準地図）' })).toBeVisible();
-  await expect(map.locator('.leaflet-marker-icon').first()).toBeVisible();
+  await expect(map.getByRole('link', { name: /地理院地図Vector/ })).toBeVisible({ timeout: 20000 });
+  await expect(map.locator('.maplibregl-canvas')).toBeVisible();
+  expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
   await spotCard(page, tokyoSpot).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(tokyoSpot);
-  await expect(page.getByRole('region', { name: '釣り場の位置' }).locator('.leaflet-marker-icon')).toBeVisible();
+  await expect(page.getByRole('region', { name: '釣り場の位置' }).locator('.maplibregl-marker')).toBeVisible({ timeout: 20000 });
+  expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
+});
+
+test('詳細で今日・明日の天気を表示し、取得失敗時も閲覧できる', async ({ page }) => {
+  let requests = 0;
+  const slots = Array.from({ length: 8 }, (_, index) => ({
+    hour: index * 3, code: 0, temperature: index ? 11 : null, rain: 0, windSpeed: 2.4, windDirection: 225
+  }));
+  await page.route('**/spots/*/weather', route => {
+    requests++;
+    return requests === 1 ? route.fulfill({ json: {
+      fetchedAt: '2026-12-24T23:10:00Z',
+      days: [{ date: '2026-12-25', slots }, { date: '2026-12-26', slots }]
+    } }) : route.fulfill({ status: 503, json: {} });
+  });
+  await openSpot(page);
+  const weather = page.getByRole('region', { name: '釣り場の天気予報' });
+  for (const day of ['今日', '明日']) {
+    await weather.getByRole('tab', { name: day }).click();
+    const panel = weather.getByRole('tabpanel', { name: day });
+    await expect(panel.locator('thead th')).toHaveText(['時間', '00:00', '03:00', '06:00', '09:00', '12:00', '15:00', '18:00', '21:00']);
+    await expect(panel.getByText('―', { exact: true })).toBeVisible();
+    await expect(panel.getByRole('img', { name: '晴れ' })).toHaveCount(8);
+  }
+  expect(requests).toBe(1);
+  await expect(weather.getByRole('link', { name: 'Open-Meteo' })).toBeVisible();
+  await expect(weather.locator('time')).toHaveAttribute('datetime', '2026-12-24T23:10:00Z');
+  await expect(weather.getByText(/予報は目安です/)).toBeVisible();
+  expect((await page.reload()).status()).toBe(200);
+  await expect(weather.getByText(/天気予報を取得できません/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: tokyoSpot })).toBeVisible();
 });
 
 test('都道府県・魚種で検索し、地図に条件を引き継げる', async ({ page }) => {
@@ -96,12 +140,13 @@ test('都道府県・魚種で検索し、地図に条件を引き継げる', as
 test('登録・ログアウト・ログインとログイン後の遷移', async ({ page }) => {
   const username = 'phase4-login';
   await register(page, username);
+  await expect(page).toHaveURL('/spots');
   await logout(page);
 
   await page.goto('/login');
   await submitLogin(page, username);
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('button', { name: 'アカウント', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^アカウント / })).toBeVisible();
   await logout(page);
 
   // 認証が必要な画面を開いた場合は、その画面へ戻る。
@@ -109,30 +154,119 @@ test('登録・ログアウト・ログインとログイン後の遷移', async
   await expect(page).toHaveURL('/login');
   await submitLogin(page, username);
   await expect(page).toHaveURL('/spots/new');
+
+  await page.goto('/account');
+  await logout(page);
+  await page.goto('/account/details');
+  await expect(page).toHaveURL('/login');
 });
 
-test('釣り場を登録・編集・削除できる', async ({ page }) => {
-  const title = 'E2E 地図で指定した釣り場';
-  const editedTitle = 'E2E 編集後の釣り場';
-  await register(page, 'phase4-spot');
+async function openNewSpotForm(page, username, title) {
+  // 投稿のテストでは登録後の地図を開かず、フォーム操作に絞る。
+  const registerForm = await page.request.get('/register');
+  expect(registerForm.ok()).toBeTruthy();
+  const token = /name="_csrf" value="([a-f0-9]{64})"/.exec(await registerForm.text())?.[1];
+  expect(token).toBeTruthy();
+  const registration = await page.request.post('/register', {
+    maxRedirects: 0,
+    form: { username, email: `${username}@example.com`, password, passwordConfirmation: password, consent: 'yes', _csrf: token },
+  });
+  expect(registration.status()).toBe(302);
   await page.goto('/spots/new');
   await page.locator('#spot-title').fill(title);
   await page.getByLabel('都道府県').selectOption('東京都');
   await page.locator('#spot-location').fill('東京都内の検証用地点');
   await page.getByLabel('釣り場の種類').selectOption('port');
   await page.locator('#spot-description').fill('Playwrightで登録する検証専用の釣り場です。');
+}
+
+test('地図・住所検索で位置を指定し、入力エラー後も座標を保持する', async ({ page }) => {
+  await openNewSpotForm(page, 'phase4-position', 'E2E 位置指定');
   const picker = page.getByRole('region', { name: '釣り場の位置指定' });
-  await expect(picker).toHaveClass(/leaflet-container/);
-  await picker.click({ position: { x: 150, y: 120 } });
+  const lookup = page.getByRole('button', { name: '住所を検索' });
+  const longitude = page.locator('[data-spot-longitude]');
+  const latitude = page.locator('[data-spot-latitude]');
+  await expect(lookup).toBeEnabled({ timeout: 20000 });
+  await picker.locator('canvas').click({ position: { x: 150, y: 120 } });
   await expect(page.locator('[data-position-status]')).toContainText('位置を指定済み');
+  const marker = picker.locator('.maplibregl-marker');
+  const selected = await longitude.inputValue();
+  expect(selected).not.toBe('');
+  // 長いフォームでは、マウス操作の前にピンを画面内へ移動する。
+  await marker.scrollIntoViewIfNeeded();
+  const box = await marker.boundingBox();
+  const markerX = box.x + box.width / 2;
+  const markerY = box.y + box.height / 2;
+  await page.mouse.move(markerX, markerY);
+  await page.mouse.down();
+  await page.mouse.move(markerX + 42, markerY + 16, { steps: 8 });
+  await page.mouse.up();
+  await expect(longitude).not.toHaveValue(selected);
+
+  const dragged = await longitude.inputValue();
+  const draggedLatitude = await latitude.inputValue();
+  const canvas = picker.locator('canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const canvasBox = await canvas.boundingBox();
+  await page.mouse.move(canvasBox.x + 60, canvasBox.y + 70);
+  await page.mouse.down();
+  await page.mouse.move(canvasBox.x + 110, canvasBox.y + 90, { steps: 8 });
+  await page.mouse.up();
+  await picker.getByRole('button', { name: '拡大' }).click();
+  await expect(longitude).toHaveValue(dragged);
+  await expect(latitude).toHaveValue(draggedLatitude);
+  await page.route('**/spots/address-lookup', route => {
+    const form = new URLSearchParams(route.request().postData());
+    expect(form.get('address')).toBe('東京都内の検証用地点');
+    expect(form.get('_csrf')).toBeTruthy();
+    return route.fulfill({ json: { coordinates: [139.8, 35.6], approximate: true } });
+  });
+  await lookup.click();
+  await expect(longitude).toHaveValue('139.8');
+  await expect(latitude).toHaveValue('35.6');
+  await expect(page.locator('[data-address-status]')).toContainText('概略位置');
+
+  // サーバー側の検証エラーで再表示されても選択位置を保持する。
+  await page.locator('#spot-title').clear();
+  await page.locator('[data-spot-form]').evaluate(form => { form.noValidate = true; });
+  await page.getByRole('button', { name: '釣り場を投稿する', exact: true }).click();
+  await expect(page.getByText('釣り場の名前を1〜100文字で入力してください。')).toBeVisible();
+  await expect(longitude).toHaveValue('139.8');
+  await expect(latitude).toHaveValue('35.6');
+});
+
+test('釣り場を登録・編集・削除できる', async ({ page }) => {
+  const title = 'E2E 地図で指定した釣り場';
+  const editedTitle = 'E2E 編集後の釣り場';
+  await openNewSpotForm(page, 'phase4-spot', title);
+  const picker = page.getByRole('region', { name: '釣り場の位置指定' });
+  const longitude = page.locator('[data-spot-longitude]');
+  const latitude = page.locator('[data-spot-latitude]');
+  await expect(page.getByRole('button', { name: '住所を検索' })).toBeEnabled({ timeout: 20000 });
+  await picker.locator('canvas').click({ position: { x: 150, y: 120 } });
+  await expect(page.locator('[data-position-status]')).toContainText('位置を指定済み');
+  const savedLongitude = await longitude.inputValue();
+  const savedLatitude = await latitude.inputValue();
   await page.getByRole('button', { name: '釣り場を投稿する', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   const spotUrl = page.url();
 
   await page.getByRole('link', { name: '編集する' }).click();
+  await expect(picker.locator('.maplibregl-marker')).toBeVisible({ timeout: 20000 });
+  await expect(longitude).toHaveValue(savedLongitude);
+  await expect(latitude).toHaveValue(savedLatitude);
+  expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
   await page.locator('#spot-title').fill(editedTitle);
+  await picker.locator('canvas').click({ position: { x: 140, y: 115 } });
+  const editedLongitude = await longitude.inputValue();
+  const editedLatitude = await latitude.inputValue();
+  expect([editedLongitude, editedLatitude]).not.toEqual([savedLongitude, savedLatitude]);
   await page.getByRole('button', { name: '変更を保存する' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(editedTitle);
+  await page.getByRole('link', { name: '編集する' }).click();
+  await expect(longitude).toHaveValue(editedLongitude);
+  await expect(latitude).toHaveValue(editedLatitude);
+  await page.goto(spotUrl);
 
   await page.getByRole('button', { name: '削除する', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: '削除する', exact: true }).click();
@@ -166,7 +300,7 @@ test('未ログインでも釣り場の不適切な情報を報告できる', as
 test('アカウントを削除すると同じ認証情報ではログインできない', async ({ page }) => {
   const username = 'phase4-delete';
   await register(page, username);
-  await page.getByRole('button', { name: 'アカウント', exact: true }).click();
+  await page.getByRole('button', { name: /^アカウント / }).click();
   await page.getByRole('link', { name: 'アカウント設定' }).click();
   await page.getByRole('link', { name: 'アカウントの削除', exact: false }).click();
   await page.getByLabel('現在のパスワード', { exact: true }).fill(password);

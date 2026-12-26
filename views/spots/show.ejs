@@ -1,5 +1,6 @@
 <% layout('layouts/boilerplate') %>
 <% const owner = spot.sourceType !== 'official' && currentUser && spot.author?._id.equals(currentUser._id); %>
+<div class="site-container spot-detail-content">
 <nav aria-label="パンくずリスト">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/">ホーム</a></li>
@@ -7,10 +8,7 @@
     <li class="breadcrumb-item active" aria-current="page"><%= spot.title %></li>
   </ol>
 </nav>
-<h1><%= spot.title %></h1>
-<div class="detail-meta"><span><%= spot.location %></span><%- include('../partials/review-summary', { reviews: spot.reviews }) %></div>
-<div class="detail-layout">
-  <div>
+<div class="spot-detail-hero">
     <% const photos = spotPhotos(spot).slice(0, 3); %>
     <div id="spot-gallery" class="carousel slide" aria-label="釣り場の写真">
       <div class="carousel-inner">
@@ -23,12 +21,23 @@
             <% if (photo.credit) { %>
               <% const credit = photo.credit; %>
               <figcaption class="photo-credit small muted mt-2">
-                写真：<%= credit.author %>
-                <% if (credit.source) { %> / <a href="<%= credit.source %>"><%= credit.sourceName %></a><% } %>
-                <% if (credit.licenseUrl) { %> / <a href="<%= credit.licenseUrl %>"><%= credit.license %></a><% } else if (credit.license) { %> / <%= credit.license %><% } %>
-                <% if (credit.year) { %> / <%= credit.year %>年撮影<% } %><% if (credit.modified) { %>（画像加工あり）<% } %>
+                <strong class="photo-credit-mobile photo-credit-heading">写真の出典</strong>
+                <% if (credit.author) { %>
+                  <span class="photo-credit-row"><span class="photo-credit-desktop">写真：</span><span class="photo-credit-mobile">撮影者：</span><%= credit.author %></span>
+                <% } %>
+                <% if (credit.source || credit.licenseUrl || credit.license) { %>
+                  <span class="photo-credit-row">
+                    <% if (credit.source) { %><span class="photo-credit-desktop"> / </span><a href="<%= credit.source %>"><%= credit.sourceName %></a><% } %>
+                    <% if (credit.licenseUrl || credit.license) { %>
+                      <span class="photo-credit-desktop"> / </span><% if (credit.source) { %><span class="photo-credit-mobile"> ／ </span><% } %><span class="photo-credit-license"><% if (credit.licenseUrl) { %><a href="<%= credit.licenseUrl %>"><%= credit.license %></a><% } else { %><%= credit.license %><% } %></span>
+                    <% } %>
+                  </span>
+                <% } %>
+                <% if (credit.year || credit.modified) { %>
+                  <span class="photo-credit-row"><% if (credit.year) { %><span class="photo-credit-desktop"> / </span><%= credit.year %>年撮影<% } %><% if (credit.modified) { %><span class="photo-credit-desktop">（</span><% if (credit.year) { %><span class="photo-credit-mobile">・</span><% } %>画像加工あり<span class="photo-credit-desktop">）</span><% } %></span>
+                <% } %>
                 <% for (const note of credit.notes) { %>
-                  / <% for (const part of note) { %><% if (part.href) { %><a href="<%= part.href %>"><%= part.text %></a><% } else { %><%= part.text %><% } %><% } %>
+                  <span class="photo-credit-row"><span class="photo-credit-desktop"> / </span><% for (const part of note) { %><% if (part.href) { %><a href="<%= part.href %>"><%= part.text %></a><% } else { %><%= part.text %><% } %><% } %></span>
                 <% } %>
               </figcaption>
             <% } %>
@@ -40,25 +49,49 @@
         <button class="carousel-control-next" type="button" data-bs-target="#spot-gallery" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">次の写真</span></button>
       <% } %>
     </div>
+  <div class="spot-detail-caption">
+    <h1><%= spot.title %></h1>
+    <div class="detail-meta">
+      <span><%- include('../partials/nav-icon', { icon: 'pin' }) %> <%= spot.location %></span>
+      <%- include('../partials/review-summary', { reviews: spot.reviews }) %>
+    </div>
+  </div>
+</div>
+<div class="spot-detail-overview">
     <section class="panel">
       <h2>基本情報</h2>
-      <dl>
-        <dt>都道府県</dt><dd><%= spot.prefecture || '情報なし' %></dd>
-        <dt>所在地</dt><dd><%= spot.location %></dd>
-        <dt>釣り場の種類</dt><dd><%= Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '情報なし' %></dd>
-        <dt>対象魚</dt><dd><%= spot.fishSpecies?.join('、') || '情報なし' %></dd>
-        <dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd>
+      <dl class="spot-detail-facts">
+        <div><dt>都道府県</dt><dd><%= spot.prefecture || '情報なし' %></dd></div>
+        <div><dt>所在地</dt><dd><%= spot.location %></dd></div>
+        <div><dt>釣り場の種類</dt><dd><%= Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '情報なし' %></dd></div>
+        <div><dt>対象魚</dt><dd><%= spot.fishSpecies?.join('、') || '情報なし' %></dd></div>
+        <div><dt>投稿者</dt><dd><%= spot.author?.username ?? '不明' %></dd></div>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="detail-map-heading">
+      <h2 id="detail-map-heading">地図</h2>
+      <% if (mapData) { %>
+        <div class="map-frame">
+          <div id="map" class="spot-map detail-map" role="region" aria-label="釣り場の位置" data-vector-spot-map data-map-detail data-map-data="<%= JSON.stringify(mapData) %>"></div>
+          <p class="map-status" data-map-status role="status">地図を読み込んでいます。</p>
+        </div>
+      <% } else { %><p class="empty-state">地図に表示できる位置情報がありません。</p><% } %>
+    </section>
+</div>
+<%- include('../partials/spot-weather', { spotId: spot._id, available: Boolean(mapData) && !spot.deletionPending }) %>
+<section class="panel spot-detail-section" aria-labelledby="spot-summary">
+  <h2 id="spot-summary">釣り場の説明・掲載情報</h2>
+  <p class="description"><%= spot.description %></p>
+  <dl>
         <dt>情報の確認状況</dt><dd><%= spot.verificationStatus === 'verified' ? '確認済み' : '未確認' %></dd>
         <% if (sourceLink) { %><dt>情報の出典</dt><dd><a href="<%= sourceLink %>">出典を確認する</a></dd><% } %>
         <% if (sourceCheckedOn) { %><dt>情報源の確認日</dt><dd><%= sourceCheckedOn %></dd><% } %>
-      </dl>
-      <h3>説明</h3>
-      <p class="description"><%= spot.description %></p>
-      <aside class="border-top pt-3 mt-3">
-        <h3>釣り場のご利用について</h3>
-        <p class="small mb-1">掲載情報は、釣りや立入りの許可を保証するものではありません。釣行前に最新の利用規則や現地の状況をご確認ください。</p>
-        <a class="small" href="/terms">利用規約</a>
-      </aside>
+  </dl>
+  <aside class="border-top pt-3 mt-3">
+    <h3>釣り場のご利用について</h3>
+    <p class="small mb-1">掲載情報は、釣りや立入りの許可を保証するものではありません。釣行前に最新の利用規則や現地の状況をご確認ください。</p>
+    <a class="small" href="/terms">利用規約</a>
+  </aside>
       <% if (owner) { %>
         <% if (spot.deletionPending) { %><p role="status">削除が完了していません。削除を再試行してください。</p><% } %>
         <div class="actions">
@@ -78,19 +111,8 @@
           </div></div>
         </div>
       <% } %>
-    </section>
-  </div>
-  <div>
-    <section aria-labelledby="detail-map-heading">
-      <h2 id="detail-map-heading">地図</h2>
-      <% if (mapData) { %>
-        <div class="map-frame">
-          <div id="map" class="spot-map detail-map" role="region" aria-label="釣り場の位置" data-spot-map data-map-detail data-map-data="<%= JSON.stringify(mapData) %>"></div>
-          <p class="map-status" data-map-status role="status">地図を読み込んでいます。</p>
-        </div>
-      <% } else { %><p class="empty-state">地図に表示できる位置情報がありません。</p><% } %>
-    </section>
-    <section class="panel" aria-labelledby="spot-reviews">
+</section>
+    <section class="panel spot-detail-section" aria-labelledby="spot-reviews">
       <h2 id="spot-reviews">レビュー</h2>
       <% if (spot.deletionPending) { %>
         <p>削除処理中のためレビューを投稿できません。</p>
@@ -129,9 +151,8 @@
         </article>
       <% } %>
     </section>
-  </div>
-</div>
 <div class="actions mt-3 gap-3">
   <a class="text-link" href="/spots/list">釣り場一覧に戻る</a>
   <% if (!spot.deletionPending) { %><a class="small muted ms-auto mw-100 py-2 text-end" href="/spots/<%= spot._id %>/reports">この釣り場の情報を報告する</a><% } %>
+</div>
 </div>

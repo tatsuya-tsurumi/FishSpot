@@ -1,27 +1,40 @@
-<% layout('layouts/boilerplate') %>
-<div class="form-shell">
-  <h1>不適切な情報を報告する</h1>
-  <section class="panel">
-    <p><strong>報告対象</strong> <%= target.title %><%= target.type === 'review' ? 'のレビュー' : '' %></p>
-    <% if (excerpt) { %><p class="muted"><%= excerpt %></p><% } %>
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<div class="service-page report-page">
+  <%- include('../partials/service-banner', {
+    eyebrow: 'REPORT',
+    heading: '不適切な情報を報告する',
+    description: '不適切な内容や誤った情報を見つけた場合は、こちらからご報告ください。'
+  }) %>
+  <section class="panel service-content report-content" aria-labelledby="service-page-title">
+    <div class="report-target">
+      <h2>報告対象</h2>
+      <div>
+        <p><%= target.title %><%= target.type === 'review' ? 'のレビュー' : '' %></p>
+        <% if (excerpt) { %><p class="muted"><%= excerpt %></p><% } %>
+      </div>
+    </div>
     <form action="<%= target.formPath %>" method="post" class="d-grid gap-3" data-report-form>
       <%- include('../partials/csrf') %>
       <% if (errors.form) { %><p class="text-danger mb-0" role="alert"><%= errors.form %></p><% } %>
       <fieldset <% if (errors.reason) { %>aria-describedby="report-reason-error"<% } %>>
         <legend class="rating-label">報告理由（必須）</legend>
-        <% for (const [reason, label] of Object.entries(reasons)) { %>
-          <label class="d-flex align-items-start gap-2 py-1">
-            <input class="form-check-input flex-shrink-0" type="radio" name="reason" value="<%= reason %>" required <% if (fields.reason === reason) { %>checked<% } %>>
-            <span><%= label %></span>
-          </label>
-        <% } %>
-        <% if (errors.reason) { %><p class="invalid-feedback d-block" id="report-reason-error"><%= errors.reason %></p><% } %>
+        <div class="report-options">
+          <% for (const [reason, label] of Object.entries(reasons)) { %>
+            <label class="report-reason d-flex align-items-start gap-2">
+              <input class="form-check-input flex-shrink-0" type="radio" name="reason" value="<%= reason %>" required <% if (fields.reason === reason) { %>checked<% } %>>
+              <span><%= label %></span>
+            </label>
+          <% } %>
+          <% if (errors.reason) { %><p class="invalid-feedback d-block" id="report-reason-error"><%= errors.reason %></p><% } %>
+        </div>
       </fieldset>
-      <div class="field-row">
+      <div class="field-row report-description">
         <label class="form-label" for="report-description">補足説明（「その他」の場合は必須）</label>
-        <textarea id="report-description" name="description" rows="5" maxlength="1000" class="form-control<%= errors.description ? ' is-invalid' : '' %>" aria-describedby="report-privacy<%= errors.description ? ' report-description-error' : '' %>" <% if (errors.description) { %>aria-invalid="true"<% } %>><%= fields.description ?? '' %></textarea>
-        <% if (errors.description) { %><p class="invalid-feedback" id="report-description-error"><%= errors.description %></p><% } %>
-        <p class="form-text" id="report-privacy">氏名、電話番号、メールアドレスなどの個人情報は入力しないでください。</p>
+        <div>
+          <textarea id="report-description" name="description" rows="5" maxlength="1000" class="form-control<%= errors.description ? ' is-invalid' : '' %>" aria-describedby="report-privacy<%= errors.description ? ' report-description-error' : '' %>" <% if (errors.description) { %>aria-invalid="true"<% } %>><%= fields.description ?? '' %></textarea>
+          <% if (errors.description) { %><p class="invalid-feedback" id="report-description-error"><%= errors.description %></p><% } %>
+          <p class="form-text" id="report-privacy">氏名、電話番号、メールアドレスなどの個人情報は入力しないでください。</p>
+        </div>
       </div>
       <div class="actions">
         <button class="btn btn-primary" type="submit">報告する</button>

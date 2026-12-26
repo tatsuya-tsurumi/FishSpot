@@ -1,0 +1,166 @@
+.spot-browser {
+  --browse-serif: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Serif", Georgia, serif;
+  --browse-gap: 18px;
+  --browse-map-height: clamp(32rem, 72vh, 37.5rem);
+  background: var(--paper) url("/images/design/paper.webp") repeat;
+}
+
+.spot-browser .site-container { width: min(100% - 64px, 1280px); }
+.spot-browser .site-header { background: var(--paper); }
+.spot-browser-main {
+  padding: 0 0 72px;
+  background: url("/images/design/mountains.svg") center bottom / 100% 62px no-repeat;
+}
+.spot-browser-main h1, .spot-browser-main h2 { font-family: var(--browse-serif); }
+.spot-browser-main .btn { border-radius: 999px; }
+
+.browse-hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(180px, 15vw, 220px);
+  padding: 20px 0 34px;
+  color: var(--white);
+  background:
+    url("/images/design/contours.svg") -190px -120px / 470px auto no-repeat,
+    linear-gradient(90deg, #173b35f5, #173b35aa 41%, #173b3526 76%),
+    url("/images/spots/rocky-shore.webp") center 47% / cover no-repeat,
+    var(--forest);
+}
+.browse-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 23px;
+  background: var(--paper) url("/images/design/paper.webp") repeat;
+  mask: url("/images/design/wave-edge.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.browse-hero h1 {
+  margin: 0 0 .3rem;
+  color: inherit;
+  font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+  letter-spacing: .035em;
+}
+.browse-hero p { margin: 0; }
+.browse-hero .browse-kicker { margin-bottom: .32rem; font-size: .75rem; letter-spacing: .2em; }
+
+.browse-list-layout, .browse-map-layout {
+  display: grid;
+  gap: var(--browse-gap);
+  margin-top: 20px;
+}
+.browse-list-layout { grid-template-columns: 250px minmax(0, 1fr); align-items: start; }
+.browse-map-layout {
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: var(--browse-map-height);
+}
+.browse-filter, .browse-map-results {
+  min-width: 0;
+  padding: clamp(14px, 1.6vw, 22px);
+  border: 1px solid #dce0d5;
+  border-radius: 15px;
+  background: #fcfaf3;
+}
+.browse-filter h2 {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 14px;
+  font-size: 1.14rem;
+}
+.browse-filter .spot-search-form { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+.browse-filter .form-label { margin-bottom: .3rem; font-size: .875rem; font-weight: 600; }
+.browse-filter .form-select, .browse-filter .form-control { background-color: var(--white); }
+.browse-filter .actions { display: grid; justify-items: center; gap: .15rem; }
+.browse-filter .actions .btn { width: 100%; }
+
+.browse-results, .browse-map-results { min-width: 0; }
+.browse-map-results { min-height: 0; overflow-y: auto; }
+.browse-results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem 1rem;
+  margin-bottom: 12px;
+}
+.browse-results-header h2 { margin: 0; font-size: 1.125rem; line-height: 1.3; }
+.browse-results-header strong { font-family: system-ui, sans-serif; font-size: 1.4em; }
+.browse-results-header p { margin: .2rem 0 0; color: var(--muted); font-size: .875rem; }
+
+.spot-browser .spot-grid { gap: var(--browse-gap); }
+.browse-cards .spot-card {
+  min-width: 0;
+  border-color: #e0e1d7;
+  border-radius: 13px;
+  background: #fcfaf3;
+  box-shadow: none;
+}
+.browse-cards .spot-card:hover { border-color: var(--sage); }
+.browse-cards .spot-card-photo { aspect-ratio: 1.8; }
+.browse-cards .photo-label { font-size: .7rem; border-radius: 999px; }
+.browse-cards .spot-card-body { padding: 10px 12px 12px; font-size: .86rem; line-height: 1.45; }
+.browse-cards .spot-card-body h3 { margin-bottom: .25rem; font-size: 1.04rem; }
+.browse-cards .spot-card-body p { margin-bottom: .18rem; }
+.browse-cards .spot-card-body .review-summary { margin-top: auto; font-size: .79rem; }
+
+.browse-map-frame { grid-area: 1 / 2 / span 2; }
+.browse-map-frame .spot-map { height: 100%; border-radius: 15px; background: #d5e9eb; }
+
+.browse-map-results .browse-cards { display: grid; gap: 8px; }
+.browse-map-results .spot-card-link { display: grid; grid-template-columns: min(108px, 35%) minmax(0, 1fr); }
+.browse-map-results .spot-card-photo { min-height: 104px; aspect-ratio: auto; }
+.browse-map-results .spot-card-photo img { position: absolute; inset: 0; }
+.browse-map-results .photo-label { left: 4px; bottom: 4px; padding-inline: 4px; }
+
+.browse-pagination { margin-top: 20px; }
+.browse-pagination ul {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.browse-pagination :is(a, span) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 999px;
+}
+.browse-pagination a { background: #fdfbf6; text-decoration: none; }
+.browse-pagination a:hover { background: var(--sand); }
+.browse-pagination [aria-current="page"] { background: var(--forest); color: var(--white); font-weight: 650; }
+.browse-pagination [aria-disabled="true"] { color: var(--muted); }
+.browse-pagination .page-gap { min-width: 20px; padding: 0; }
+
+@media (max-width: 991.98px) {
+  .spot-browser .site-container { width: calc(100% - 32px); }
+  .browse-hero { min-height: clamp(120px, 35vw, 160px); padding: 14px 0 25px; }
+  .browse-hero p { font-size: .875rem; }
+  .browse-hero::after { height: 16px; }
+  .browse-list-layout, .browse-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .browse-filter .spot-search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .browse-filter .actions { grid-column: 1 / -1; }
+  .browse-map-layout { block-size: auto; }
+  .browse-map-frame { grid-area: auto; }
+  .browse-map-frame .spot-map { height: clamp(360px, 55vh, 440px); }
+  .browse-map-results { overflow: visible; }
+  .spot-browser .spot-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .browse-cards .spot-card-link { display: grid; grid-template-columns: min(130px, 36%) minmax(0, 1fr); }
+  .browse-cards .spot-card-photo { min-height: 108px; aspect-ratio: auto; }
+  .browse-cards .spot-card-photo img { position: absolute; inset: 0; }
+  .browse-cards .photo-label { left: 4px; bottom: 4px; padding-inline: 5px; }
+  .browse-cards .spot-card-body { padding: 7px 9px; font-size: .8rem; }
+  .browse-cards .spot-card-body h3 { font-size: .98rem; }
+}

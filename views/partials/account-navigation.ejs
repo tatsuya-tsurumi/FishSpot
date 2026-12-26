@@ -1,0 +1,22 @@
+<%
+  const links = [{ key: 'overview', href: '/account', icon: 'account', title: 'マイページ' }];
+  if (!deletionPending) {
+    links.push(
+      { key: 'details', href: '/account/details', icon: 'accountEdit', title: 'アカウント情報の変更' },
+      { key: 'password', href: '/account/password', icon: 'lock', title: 'パスワード変更' }
+    );
+  }
+  links.push({
+    key: 'delete', href: '/account/delete', icon: 'trash',
+    title: deletionPending ? '退会手続きを再開する' : 'アカウントの削除'
+  });
+%>
+<nav class="account-navigation" aria-label="アカウント管理">
+  <% for (const item of links) { %>
+    <a href="<%= item.href %>"<% if (active === item.key) { %> aria-current="page"<% } %>>
+      <%- include('./nav-icon', { icon: item.icon }) %>
+      <span><%= item.title %></span>
+      <%- include('./nav-icon', { icon: 'chevron' }) %>
+    </a>
+  <% } %>
+</nav>

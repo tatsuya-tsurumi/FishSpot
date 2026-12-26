@@ -4,8 +4,8 @@
     pagePath.startsWith('/account') ? 'account' : pagePath.startsWith('/spots') ? 'search' : '';
   const links = [
     { key: 'search', href: '/spots/list', label: '釣り場を探す' },
-    { key: 'map', href: '/spots/map', label: '地図' },
-    { key: 'add', href: currentUser ? '/spots/new' : '/login?next=post', label: '投稿する' }
+    { key: 'map', href: '/spots/map', label: '地図', mobileLabel: '地図で探す' },
+    { key: 'add', href: currentUser ? '/spots/new' : '/login?next=post', label: '投稿する', mobileLabel: '釣り場を投稿する' }
   ];
 %>
 <header class="site-header">
@@ -13,52 +13,64 @@
     <a class="site-brand" href="/" aria-label="FishSpot ホーム"><img src="/images/logo.png" width="1856" height="518" alt="FishSpot"></a>
     <nav class="desktop-nav" aria-label="メインナビゲーション">
       <% for (const item of links) { %>
-        <a class="<%= tab === item.key ? 'active' : '' %>" href="<%= item.href %>" <% if (tab === item.key) { %>aria-current="page"<% } %>><%= item.label %></a>
+        <a class="<%= tab === item.key || (tab === 'home' && item.key === 'search') ? 'active' : '' %>" href="<%= item.href %>" <% if (tab === item.key) { %>aria-current="page"<% } %>><%= item.label %></a>
       <% } %>
     </nav>
-    <div class="header-account">
-      <% if (deletionPending) { %>
-        <a class="btn btn-outline-primary" href="/account">退会手続き</a>
-      <% } else if (currentUser) { %>
-        <div class="dropdown">
-          <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">アカウント</button>
-          <div class="dropdown-menu dropdown-menu-end">
-            <p class="dropdown-header account-name"><%= currentUser.username %></p>
-            <a class="dropdown-item" href="/account">アカウント設定</a>
-            <form action="/logout" method="post">
-              <%- include('./csrf') %>
-              <button class="dropdown-item" type="submit">ログアウト</button>
-            </form>
-          </div>
-        </div>
-      <% } else { %>
-        <a class="btn btn-outline-primary" href="/login">ログイン</a>
-        <a class="btn btn-primary desktop-register" href="/register">無料登録</a>
-      <% } %>
-    </div>
-    <nav class="mobile-menu dropdown" aria-label="モバイルナビゲーション">
-      <button class="btn btn-outline-primary" type="button" id="mobile-menu-toggle" data-bs-toggle="dropdown"
-        aria-expanded="false" aria-controls="mobile-menu-links" aria-label="メニュー">
-        <%- include('./nav-icon', { icon: 'menu' }) %>
-      </button>
-      <div class="dropdown-menu dropdown-menu-end" id="mobile-menu-links" aria-labelledby="mobile-menu-toggle">
-        <% for (const item of links) { %>
-          <a class="dropdown-item" href="<%= item.href %>" <% if (tab === item.key) { %>aria-current="page"<% } %>><%= item.label %></a>
-        <% } %>
-        <hr class="dropdown-divider">
+    <div class="header-tools">
+      <a class="header-icon" href="<%= tab === 'home' ? '#search-prefecture' : '/spots/list#search-prefecture' %>" aria-label="釣り場検索へ"><%- include('./nav-icon', { icon: 'search' }) %></a>
+      <div class="header-account">
         <% if (deletionPending) { %>
-          <a class="dropdown-item" href="/account">退会手続き</a>
+          <a class="btn btn-outline-primary" href="/account">退会手続き</a>
         <% } else if (currentUser) { %>
-          <a class="dropdown-item" href="/account" <% if (tab === 'account') { %>aria-current="page"<% } %>>アカウント設定</a>
-          <form action="/logout" method="post">
-            <%- include('./csrf') %>
-            <button class="dropdown-item" type="submit">ログアウト</button>
-          </form>
+          <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle header-user" type="button" id="account-menu-toggle"
+              data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-controls="account-menu-links" aria-label="アカウント <%= currentUser.username %>">
+              <%- include('./nav-icon', { icon: 'account' }) %><span><%= currentUser.username %></span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end" id="account-menu-links" aria-labelledby="account-menu-toggle">
+              <%- include('./header-account-links', { tab }) %>
+            </div>
+          </div>
         <% } else { %>
-          <a class="dropdown-item" href="/login">ログイン</a>
-          <a class="dropdown-item" href="/register">新規登録</a>
+          <a class="btn btn-outline-primary" href="/login">ログイン</a>
+          <a class="btn btn-primary" href="/register">無料登録</a>
         <% } %>
       </div>
-    </nav>
+      <nav class="desktop-menu dropdown" aria-label="共通ナビゲーション">
+        <button class="header-icon" type="button" id="site-menu-toggle" data-bs-toggle="dropdown" data-bs-display="static"
+          aria-expanded="false" aria-controls="site-menu-links" aria-label="共通メニュー">
+          <%- include('./nav-icon', { icon: 'menu' }) %>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end" id="site-menu-links" aria-labelledby="site-menu-toggle">
+          <%- include('./header-about') %>
+        </div>
+      </nav>
+      <nav class="mobile-menu dropdown" aria-label="モバイルナビゲーション">
+        <button class="header-icon" type="button" id="mobile-menu-toggle" data-bs-toggle="dropdown" data-bs-display="static"
+          aria-expanded="false" aria-controls="mobile-menu-links" aria-label="メニュー">
+          <%- include('./nav-icon', { icon: 'menu' }) %>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end" id="mobile-menu-links" aria-labelledby="mobile-menu-toggle">
+          <% if (currentUser) { %>
+            <p class="header-menu-user"><%- include('./nav-icon', { icon: 'account' }) %><span><%= currentUser.username %></span></p>
+          <% } %>
+          <% for (const item of links) { %>
+            <a class="dropdown-item" href="<%= item.href %>" <% if (tab === item.key) { %>aria-current="page"<% } %>><%= item.mobileLabel || item.label %></a>
+          <% } %>
+          <hr class="dropdown-divider">
+          <% if (deletionPending) { %>
+            <a class="dropdown-item" href="/account">退会手続き</a>
+          <% } else if (currentUser) { %>
+            <%- include('./header-account-links', { tab }) %>
+          <% } else { %>
+            <a class="dropdown-item" href="/register">無料登録</a>
+            <a class="dropdown-item" href="/login">ログイン</a>
+          <% } %>
+          <hr class="dropdown-divider">
+          <p class="dropdown-header">FishSpotについて</p>
+          <%- include('./header-about') %>
+        </div>
+      </nav>
+    </div>
   </div>
 </header>

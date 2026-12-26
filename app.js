@@ -78,30 +78,34 @@ app.use((req, res, next) => {
   });
   next();
 });
+const mapLibreDist = path.dirname(require.resolve('maplibre-gl'));
+const mapLibreWorker = '/vendor/maplibre/maplibre-gl-csp-worker.js';
+const cspDirectives = {
+  defaultSrc: ["'self'"],
+  baseUri: ["'none'"],
+  objectSrc: ["'none'"],
+  formAction: ["'self'"],
+  frameAncestors: ["'none'"],
+  scriptSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/'],
+  scriptSrcAttr: ["'none'"],
+  styleSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/'],
+  fontSrc: ["'self'"],
+  imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://images.unsplash.com'],
+  connectSrc: ["'self'"],
+  workerSrc: ["'none'"],
+  upgradeInsecureRequests: isProduction ? [] : null
+};
+const standardCsp = helmet.contentSecurityPolicy({ directives: cspDirectives });
+const vectorCsp = helmet.contentSecurityPolicy({
+  directives: {
+    ...cspDirectives,
+    connectSrc: ["'self'", 'https://cyberjapandata.gsi.go.jp/xyz/experimental_bvmap/',
+      'https://cyberjapandata.gsi.go.jp/xyz/noto-jp/', 'https://cyberjapandata.gsi.go.jp/vector/sprite/'],
+    workerSrc: ["'self'"]
+  }
+});
 app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      baseUri: ["'none'"],
-      objectSrc: ["'none'"],
-      formAction: ["'self'"],
-      frameAncestors: ["'none'"],
-      scriptSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/',
-        'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
-        'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'],
-      scriptSrcAttr: ["'none'"],
-      styleSrc: ["'self'", 'https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/',
-        'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
-        'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
-        'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css'],
-      fontSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com', 'https://images.unsplash.com',
-        'https://cyberjapandata.gsi.go.jp/xyz/std/', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/images/'],
-      connectSrc: ["'self'"],
-      workerSrc: ["'none'"],
-      upgradeInsecureRequests: isProduction ? [] : null
-    }
-  },
+  contentSecurityPolicy: false,
   crossOriginEmbedderPolicy: false,
   crossOriginOpenerPolicy: { policy: 'same-origin' },
   crossOriginResourcePolicy: { policy: 'same-origin' },
@@ -110,11 +114,28 @@ app.use(helmet({
   hsts: isProduction ? { maxAge: 31536000, includeSubDomains: false } : false
 }));
 app.use((req, res, next) => {
+  // The worker fetches tiles under the CSP of its own response.
+  const spotId = /^\/spots\/[a-f0-9]{24}\/?$/i.test(req.path);
+  const viewingMap = (req.method === 'GET' || req.method === 'HEAD') &&
+    (spotId || /^\/spots(?:\/(?:map|new|[a-f0-9]{24}\/edit))?\/?$/i.test(req.path) || req.path === mapLibreWorker);
+  // Validation errors on form submissions render the position picker too.
+  const renderingForm = (req.method === 'POST' && /^\/spots\/?$/i.test(req.path)) ||
+    (spotId && (req.method === 'PUT' || (req.method === 'POST' && req.query._method === 'PUT')));
+  const vectorMap = viewingMap || renderingForm;
+  return (vectorMap ? vectorCsp : standardCsp)(req, res, next);
+});
+app.use((req, res, next) => {
   res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
+app.get(['/vendor/maplibre/maplibre-gl.css', '/vendor/maplibre/maplibre-gl-csp.js', mapLibreWorker], (req, res) => {
+  res.sendFile(path.basename(req.path), { root: mapLibreDist });
+});
+app.get('/licenses/MapLibre-GL-JS.txt', (req, res) => {
+  res.sendFile('LICENSE.txt', { root: path.dirname(mapLibreDist) });
+});
 app.get('/favicon.ico', (req, res) => res.redirect(301, '/images/favicon.ico'));
 app.use((req, res, next) => {
   // Even public pages can contain account navigation, flash messages or CSRF tokens.

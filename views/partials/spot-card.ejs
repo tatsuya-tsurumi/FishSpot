@@ -1,4 +1,8 @@
-<% const photo = spotPhotos(spot)[0]; %>
+<%
+  const photo = spotPhotos(spot)[0];
+  const organicCard = typeof homeCard !== 'undefined' && homeCard;
+  const typeLabel = Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '';
+%>
 <article class="spot-card">
   <a class="spot-card-link" href="/spots/<%= spot._id %>">
     <div class="spot-card-photo">
@@ -7,10 +11,10 @@
     </div>
     <div class="spot-card-body">
       <h3><%= spot.title %></h3>
-      <p class="muted"><%= spot.location %></p>
-      <% if (Object.hasOwn(spotTypes, spot.spotType)) { %><p class="muted"><%= spotTypes[spot.spotType] %></p><% } %>
+      <p class="muted<%= organicCard ? ' home-card-location' : '' %>"><% if (organicCard) { %><%- include('./nav-icon', { icon: 'pin' }) %><% } %><%= spot.location %></p>
+      <% if (!organicCard && typeLabel) { %><p class="muted"><%= typeLabel %></p><% } %>
       <% const fish = spot.fishSpecies?.join('、'); %>
-      <% if (fish) { %><p>対象魚 <span class="muted"><%= fish %></span></p><% } %>
+      <% if (!organicCard && fish) { %><p>対象魚 <span class="muted"><%= fish %></span></p><% } %>
       <%- include('./review-summary', { reviews: spot.reviews }) %>
     </div>
   </a>

@@ -1,5 +1,5 @@
-<% layout('layouts/boilerplate') %>
-<section class="panel error-panel">
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<section class="panel error-panel service-completion">
   <h1>アカウントを削除しました</h1>
   <p>投稿データと画像の削除が完了し、すべてのログインセッションは無効になりました。</p>
   <a class="btn btn-primary" href="/">ホームへ</a>

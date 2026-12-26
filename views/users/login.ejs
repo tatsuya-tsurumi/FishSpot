@@ -1,15 +1,24 @@
-<% layout('layouts/boilerplate') %>
-<div class="auth-shell">
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<div class="auth-shell auth-login">
   <div class="auth-media shaded-photo"><img class="auth-photo" src="/images/login-bg.webp" width="708" height="589" alt=""></div>
-  <section class="auth-content">
-    <h1>ログイン</h1>
+  <svg class="auth-clip" width="0" height="0" aria-hidden="true" focusable="false">
+    <clipPath id="auth-photo-edge" clipPathUnits="objectBoundingBox">
+      <path d="M0 0H1C.85 .13 .85 .28 .89 .46S.96 .73 .71 1H0Z"/>
+    </clipPath>
+  </svg>
+  <header class="auth-intro">
+    <p class="service-eyebrow" aria-hidden="true">LOGIN</p>
+    <h1 id="auth-title">ログイン</h1>
+    <p class="auth-description">投稿やレビューなど、すべての機能をご利用いただけます。</p>
+  </header>
+  <section class="auth-content" aria-labelledby="auth-title">
     <form action="/login" method="post">
       <%- include('../partials/csrf') %>
       <div class="field-row"><label class="form-label" for="username">ユーザー名</label><input class="form-control" id="username" name="username" maxlength="1024" autocomplete="username" value="<%= typeof username !== 'undefined' ? username : '' %>" required></div>
       <%- include('../partials/password-field', { id:'password', label:'パスワード', autocomplete:'current-password', min:null, max:1024 }) %>
       <button class="btn btn-primary w-100" type="submit">ログイン</button>
     </form>
-    <p class="mt-3 mb-0">アカウントをお持ちでない方は <a href="/register">無料登録</a></p>
+    <p class="auth-alternate">アカウントをお持ちでない方は <a href="/register">無料登録</a></p>
     <a class="text-link" href="/">ホームへ戻る</a>
   </section>
 </div>

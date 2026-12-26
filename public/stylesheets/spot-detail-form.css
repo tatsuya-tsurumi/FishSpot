@@ -1,0 +1,169 @@
+.spot-detail-form {
+  --spot-serif: "Hiragino Mincho ProN", "Yu Mincho", "Hiragino Serif", Georgia, serif;
+  background: var(--paper) url("/images/design/paper.webp") repeat;
+}
+.spot-detail-form .site-container { width: min(100% - 64px, 1280px); }
+.spot-detail-form-main { padding-block: 0 64px; }
+.spot-detail-form-main h1, .spot-detail-form-main h2, .spot-detail-form-main legend { font-family: var(--spot-serif); }
+.spot-detail-form-main .btn { border-radius: 999px; }
+.spot-detail-form-main .panel {
+  border-color: #dce0d5;
+  border-radius: 15px;
+  background: #fcfaf3;
+  box-shadow: none;
+}
+.spot-detail-content { padding-top: 24px; }
+.spot-detail-hero {
+  --spot-photo-height: clamp(300px, 28vw, 360px);
+  --spot-wave-height: 34px;
+  display: grid;
+  grid-template-areas: "photo";
+  min-width: 0;
+}
+.spot-detail-hero #spot-gallery, .spot-detail-caption { grid-area: photo; min-width: 0; }
+.spot-detail-hero .gallery-photo {
+  height: var(--spot-photo-height);
+  aspect-ratio: auto;
+  border-radius: var(--radius) var(--radius) 0 0;
+  /* Subtract the wave from the photo so the page background is continuous. */
+  mask: linear-gradient(#000, #000),
+    url("/images/design/wave-edge.svg") center bottom / 100% var(--spot-wave-height) no-repeat;
+  mask-composite: subtract;
+}
+.spot-detail-hero .gallery-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 18%, #102a2266 50%, #102a22ef);
+  pointer-events: none;
+}
+.spot-detail-hero .photo-credit-mobile { display: none; }
+.spot-detail-hero .photo-label { top: 12px; left: 12px; bottom: auto; z-index: 1; }
+.spot-detail-hero #spot-gallery :is(.carousel-control-prev, .carousel-control-next) {
+  height: var(--spot-photo-height);
+  aspect-ratio: auto;
+}
+.spot-detail-caption {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-height: var(--spot-photo-height);
+  padding: clamp(14px, 3.2vw, 38px);
+  padding-block-end: max(clamp(14px, 3.2vw, 38px), calc(var(--spot-wave-height) + 10px));
+  color: white;
+  z-index: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 4px #102a22;
+}
+.spot-detail-caption h1 { margin: 0 0 .4rem; color: white; font-size: clamp(1.8rem, 4vw, 3rem); }
+.spot-detail-caption .detail-meta { align-items: center; margin: 0; }
+.spot-detail-caption .review-summary, .spot-detail-caption .muted { color: inherit; }
+.spot-detail-caption .rating-stars { color: #ddd; }
+.spot-detail-caption .rating-star-fill { color: #ffcc65; }
+.spot-detail-caption svg { width: 17px; height: 17px; }
+
+.spot-detail-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+.spot-detail-overview .spot-map { height: clamp(260px, 30vw, 350px); min-height: 0; }
+.spot-detail-facts { margin-bottom: 0; }
+.spot-detail-facts > div {
+  display: grid;
+  grid-template-columns: min(38%, 9rem) minmax(0, 1fr);
+  align-items: baseline;
+  gap: .9rem;
+  padding-block: 14px;
+}
+.spot-detail-facts > div + div { border-top: 1px solid var(--line); }
+.spot-detail-facts :is(dt, dd) { overflow-wrap: anywhere; }
+@media (min-width: 992px) {
+  .spot-detail-overview > .panel:has(> .spot-detail-facts) {
+    display: flex;
+    flex-direction: column;
+  }
+  .spot-detail-facts {
+    flex: 1;
+    display: grid;
+    grid-auto-rows: minmax(max-content, 1fr);
+  }
+  .spot-detail-facts > div { align-items: center; }
+}
+.spot-detail-section dl {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-content: start;
+  gap: .4rem .9rem;
+  margin-bottom: 0;
+}
+.spot-detail-overview dd, .spot-detail-section dd { margin: 0; }
+.spot-detail-section { margin-top: 18px; }
+.spot-detail-section aside + .actions { margin-top: 12px; }
+
+.weather-tabs { gap: .5rem; margin-bottom: .65rem; }
+.weather-tabs .nav-link { color: var(--forest); border: 1px solid var(--line); border-radius: 999px; }
+.weather-tabs .nav-link.active { background: var(--forest); color: white; }
+.weather-table-wrap { max-width: 100%; overflow-x: auto; }
+.weather-table-wrap table { width: 100%; min-width: 36rem; text-align: center; font-size: .875rem; }
+.weather-table-wrap caption { caption-side: top; color: var(--muted); }
+.weather-table-wrap :is(th, td) { padding: .45rem .55rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.weather-table-wrap thead { background: #e9eee5; color: var(--forest); }
+.weather-table-wrap tbody th { position: sticky; left: 0; text-align: left; background: #fcfaf3; }
+.weather-wind-arrow { display: inline-block; color: var(--forest); }
+
+.spot-form-banner {
+  position: relative;
+  padding: 35px 0 43px;
+  color: white;
+  background:
+    url("/images/design/contours.svg") -170px -135px / 450px auto no-repeat,
+    linear-gradient(90deg, #173b35f5, #173b3588 56%, #173b351a),
+    url("/images/spots/rocky-shore.webp") center 48% / cover no-repeat,
+    var(--forest);
+}
+.spot-form-banner::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 20px;
+  background: var(--paper) url("/images/design/paper.webp") repeat;
+  mask: url("/images/design/wave-edge.svg") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.spot-form-banner h1 { margin: 0; color: inherit; font-size: clamp(1.6rem, 3.4vw, 2.65rem); }
+.spot-form-banner p { margin: 0 0 .3rem; font-size: .75rem; letter-spacing: .2em; }
+.spot-detail-form .spot-editor { max-width: 960px; margin-top: 22px; }
+.spot-editor .stacked { gap: 20px; }
+.spot-editor legend { font-size: 1.3rem; }
+.spot-editor .form-step { font-family: system-ui, sans-serif; font-size: .75rem; letter-spacing: .06em; }
+.spot-editor .spot-map { height: clamp(270px, 40vh, 370px); min-height: 0; }
+.spot-editor .actions { justify-content: flex-end; }
+
+@media (max-width: 991.98px) {
+  .spot-detail-form .site-container { width: calc(100% - 32px); }
+  .spot-detail-hero { --spot-photo-height: clamp(215px, 54vw, 280px); --spot-wave-height: 23px; }
+  .spot-detail-hero .gallery-photo {
+    /* WebKit can leave a hairline when subtracting the lower wave mask. */
+    mask:
+      linear-gradient(#000, #000) center top / 100% calc(100% - var(--spot-wave-height) + 1px) no-repeat,
+      url("/images/design/spot-photo-wave.svg") center bottom / 100% var(--spot-wave-height) no-repeat;
+  }
+  .spot-detail-hero .photo-credit { font-size: .8125rem; line-height: 1.55; }
+  .spot-detail-hero .photo-credit-row { display: block; }
+  .spot-detail-hero .photo-credit-heading { margin-bottom: .2rem; color: var(--forest); }
+  .spot-detail-hero .photo-credit-row + .photo-credit-row { margin-top: .1rem; }
+  .spot-detail-hero .photo-credit-desktop { display: none; }
+  .spot-detail-hero span.photo-credit-mobile { display: inline; }
+  .spot-detail-hero strong.photo-credit-mobile { display: block; }
+  .spot-detail-hero .photo-credit-license { display: inline-block; max-width: 100%; }
+  .spot-detail-overview { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .spot-detail-facts > div { padding-block: 8px; gap: .6rem; }
+  .spot-detail-overview .spot-map { height: 245px; }
+  .spot-detail-caption svg { width: 14px; height: 14px; }
+  .spot-detail-section, .spot-editor .stacked { gap: 12px; }
+  .spot-form-banner { padding: 24px 0 32px; }
+  .spot-editor .actions { justify-content: flex-start; }
+}

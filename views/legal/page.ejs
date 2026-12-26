@@ -1,17 +1,27 @@
-<% layout('layouts/boilerplate') %>
-<article class="form-shell panel">
-  <h1><%= page.heading %></h1>
-  <% if (page.version) { %><p class="small muted">バージョン <%= page.version %>（制定日などは開発用の仮表示です）</p><% } %>
-  <%- include(slug) %>
-  <% if (slug === 'credits') { %>
-    <nav aria-label="配信ライブラリのライセンス文書">
-      <h2>ライセンス文書</h2>
-      <ul>
-        <li><a href="/licenses/Bootstrap-5.0.2.txt">Bootstrap 5.0.2</a>（MIT）</li>
-        <li><a href="/licenses/Popper-2.9.2.txt">Popper 2.9.2</a>（MIT）</li>
-        <li><a href="/licenses/Leaflet-1.9.4.txt">Leaflet 1.9.4</a>（BSD 2-Clause）</li>
-        <li><a href="/licenses/Leaflet.markercluster-1.5.3.txt">Leaflet.markercluster 1.5.3</a>（MIT）</li>
-      </ul>
-    </nav>
-  <% } %>
-</article>
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<%
+  const banner = {
+    terms: { eyebrow: 'TERMS OF SERVICE', description: 'FishSpotのご利用にあたっての規約です。' },
+    privacy: { eyebrow: 'PRIVACY POLICY', description: '個人情報の取り扱いについてご説明します。' },
+    credits: { eyebrow: 'CREDITS', description: '外部サービス、公開データおよび画像素材の出典です。' }
+  }[slug];
+%>
+<div class="service-page legal-page">
+  <%- include('../partials/service-banner', { heading: page.heading, ...banner }) %>
+  <article class="panel service-content legal-copy" aria-labelledby="service-page-title">
+    <div class="legal-body">
+      <% if (page.version) { %><p class="small muted">バージョン <%= page.version %>（制定日などは開発用の仮表示です）</p><% } %>
+      <%- include(slug) %>
+      <% if (slug === 'credits') { %>
+        <nav aria-label="配信ライブラリのライセンス文書">
+          <h2>ライセンス文書</h2>
+          <ul>
+            <li><a href="/licenses/Bootstrap-5.0.2.txt">Bootstrap 5.0.2</a>（MIT）</li>
+            <li><a href="/licenses/Popper-2.9.2.txt">Popper 2.9.2</a>（MIT）</li>
+            <li><a href="/licenses/MapLibre-GL-JS.txt">MapLibre GL JS 5.24.2</a>（BSD 3-Clause）</li>
+          </ul>
+        </nav>
+      <% } %>
+    </div>
+  </article>
+</div>

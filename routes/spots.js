@@ -95,6 +95,8 @@ router.route('/:id')
     prepareImages, guardWrite(spots.updateSpot))
   .delete(isLoggedIn, validSpotId, isAuthor, noFormFields, guardWrite(spots.deleteSpot));
 
+router.get('/:id/weather', validSpotId, limitRequests(60, undefined, { rolling: true }), spots.weather);
+
 router.get('/:id/edit', isLoggedIn, validSpotId, isAuthor, spots.renderEditForm);
 
 module.exports = router;

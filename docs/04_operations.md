@@ -7,7 +7,7 @@
 - **確認済み（ユーザー報告）**。Mapboxの既存アカウントにログインし、サブスクリプションなし・カード登録済み・地図利用量0回を確認。開発用トークン `fishspot-dev` を作成し、ローカルで地図を表示できた。
 - **Cloudinary設定済み（ユーザー報告）**。Product Environment `dhlpu00lv`、Free、0.31 / 25 credits、308.21 MB、既存画像・動画146件、Dynamic folders。フォルダと開発キーはいずれも `fishspot-dev`。ConsoleでグローバルロールMedia Library Userを確認し、既存のMaster Adminキーを設定作業だけに使用して対象フォルダのManagerを付与。Macのzshでセッション保存エラーが出たためBashで再実行し、Admin APIの付与・照合がともに `true`。既存フォルダ・画像・キーは維持する。
 - **Cloudinary Phase 2-1確認済み**。開発キーと `fishspot-dev` の使い捨て画像で署名付きアップロード、公開URLからの取得、編集時の差し替え、削除を確認。対象外フォルダの拒否は専用検証先がなく未実施。本番用フォルダ・キー作成と支払手段の確認は公開準備へ。
-- **Open-Meteo回答待ち**。API取得は前回の簡易検証で成功し、無料β利用についてユーザーが問い合わせ済み。回答まで公開環境でAPIを有効にしない。他の開発は継続する。
+- **Open-Meteo利用許可確認済み（ユーザー報告）**。提供元から、商用機能を導入するまでは無料APIを利用できる旨の回答を受領した。
 - **未確認**。Render・Atlasの本番アカウント、Gmail APIの送信元・審査・本番配信。Sololioの既存メール方式は未確認。
 
 ## 無料枠・超過時・確認手順
@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | **Render** | Hobby + Free Web ServiceでNode.js・HTTPSを利用可。カードなしで利用できる構成を選ぶ。無料枠の資料・規約に一律の非商用限定は確認できないが、公式は趣味・検証用途向けとし、本番用途を推奨していない。 | ワークスペース共有で750稼働時間/月、Hobbyの転送5 GB/月、ビルド500分/月。カードなしでは転送枠超過でサービス停止、ビルド枠超過で新規ビルド停止。支払手段ありでは超過課金の可能性あり。ビルド支出上限は設定可、転送も含む一括停止上限は確認できず。Dashboard → Billing → Monthly Included Usageを確認。15分アイドルで停止し、再開に約1分。永続DB・画像は外部に保持。 [無料枠](https://render.com/docs/free) · [転送量](https://render.com/docs/outbound-bandwidth) · [ビルド上限](https://render.com/docs/build-pipeline) · [利用規約](https://render.com/terms) |
 | **MongoDB Atlas** | Free（M0）はカード不要で512 MB・最大100操作/秒。小規模のMongoDB接続・アプリDB・セッションに利用可能。本番候補のFreeはMongoDB 8.0で、ローカルの7.0とは接続互換性を確認する。公式無料枠資料に一律の非商用限定は確認できない。運用構成はFreeの制限に従う。 | 1プロジェクト1 Free。転送は7日間で上下各10 GB、超過時はスロットリング。ストレージ容量は固定。Freeの制限内で運用し、Flex/Dedicatedへの変更や有料バックアップを有効にしない。Atlasの対象クラスターのMetricsおよびBillingを確認。Freeのマネージドバックアップは有料プレビューの案内があり前提にしない。 [無料クラスター](https://www.mongodb.com/docs/atlas/tutorial/deploy-free-tier-cluster/) · [カード不要の案内](https://www.mongodb.com/resources/products/platform/mongodb-atlas-tutorial) · [制限](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [追加課金](https://www.mongodb.com/docs/atlas/billing/additional-services/) · [利用規約](https://www.mongodb.com/legal/terms-and-conditions/cloud) |
-| **Leaflet＋地理院タイル** | 公開地図として確定。標準地図のリアルタイム表示は出典を明示して利用する。 | 配信の継続性や沿岸の表示はユーザー受入で確認する。投稿・編集の位置指定にも使用する。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) |
+| **MapLibre GL JS＋地理院地図Vector** | 地図検索・詳細・投稿・編集で共通の `public/maps/fishspot-style.json` を使用する。地図に出典と「配色：FishSpot」を表示する。 | 地理院地図Vectorは提供実験中で、配信URLやデータ構成が変わる可能性がある。公開環境で表示と出典を確認する。 [提供実験](https://maps.gsi.go.jp/development/vt_expt.html) |
 | **Cloudinary** | Freeはカード不要、25 credits。保存・変換・配信で共有し、変換と配信は直近30日で計算。自サービスの本番画像にも利用でき、Upload API、CDN、変換を提供。対象アカウントはFree確認済み。支払手段は未確認。 | Freeの基本枠はソフト上限。超過時は通知され、継続すると停止され得る。基本枠を任意値で止める設定は確認できず。Freeに留め、有料アドオンを使わず、運用側で投稿停止できるようにする。Console Dashboard・Billingでプラン、保存・変換・配信使用量を確認。 [Freeの仕様](https://cloudinary.com/documentation/developer_onboarding_faq_free_plan) · [料金と超過](https://cloudinary.com/documentation/billing_and_plans) · [利用規約](https://cloudinary.com/tou) |
 | **Open-Meteo** | 無料は非商用、カード・キー不要。天気・気温・降水確率・風向・風速、当日・翌日の予報に対応。データのCC BY 4.0表示と、ホストされたAPIの非商用条件を両方守る。 | 上限600回/分、5,000回/時、10,000回/日、300,000回/月。上限超過や規約違反で制限され得る。無料エンドポイントから有料への自動切替はなく、商用は別途契約・キーが必要。アカウント別の無料利用量画面は確認できず、サーバー側で上流リクエスト数・制限応答・キャッシュ率を集計する。 [利用規約](https://open-meteo.com/en/terms) · [料金と上限](https://open-meteo.com/en/pricing) · [API仕様](https://open-meteo.com/en/docs) |
 
@@ -25,7 +25,13 @@
 1. **Render・Atlas**。FishSpot専用のHobbyワークスペースとFreeのサービス種別を確認し、支払手段を追加せず運用できることを確認する。Atlasも専用プロジェクトのFreeを選び、対象DBに限定したユーザーを作り、Renderのサービス画面でConnect → Outboundの範囲をAtlasのIP Access Listに登録する。 [Renderの送信元IP](https://render.com/docs/outbound-ip-addresses) Freeで接続、容量、サーバー停止時の動作、バックアップ・復元を公開前に確認する。稼働時間や容量を確保できなければ、試験公開の範囲を絞るか公開を延期する。
 2. **地図**。Phase 3-4からアプリの実行にMapboxトークンは不要。既存の `.env` とアカウント設定は利用者側で管理する。 [トークン管理](https://docs.mapbox.com/accounts/guides/tokens/)
 3. **Cloudinary**。Phase 2の画像改修で開発用権限の実動作を確認する。公開準備で支払手段と専用本番設定を確認する。
-4. **Open-Meteo**。回答が無料利用可なら採用し、不可なら[気象庁の天気予報](https://www.jma.go.jp/bosai/forecast/)に切り替える。回答がない間も他の作業を継続し、公開時のAPI連携は無効とする。
+4. **Open-Meteo**。広告や有料機能を導入する前に利用条件を再確認し、必要な契約と設定へ切り替える。
+
+## 天気APIの運用
+
+- 1地点の2日間・5項目を1回で取得する。FishSpotの上流制限は固定時間枠で120回/分、1,200回/時、4,000回/日、120,000回/月。日・月の区切りはJST。公開エンドポイントはIP単位で15分60回、上流への同時取得は最大4件とする。 [APIの計数方法](https://open-meteo.com/en/pricing)
+- 座標単位で最大500件を1時間メモリキャッシュし、JST日付変更で無効化する。同じ座標への同時取得をまとめる。再起動するとキャッシュと利用量カウンターが消えるため、複数プロセスや頻繁な再起動を含む全体の利用量には別途注意する。
+- 上流取得は5秒でタイムアウトし、自動再試行は行わない。失敗時は同じ座標への取得を60秒抑止し、上流429時は新規の上流取得全体を60秒抑止する。詳細画面は表示を続け、天気欄に取得できない旨を表示する。
 
 ## Gmail APIによるメール送信
 
@@ -48,7 +54,7 @@
 
 ## Open-Meteoへの問い合わせ
 
-送信先 **info@open-meteo.com**。ユーザー送信済み、回答待ち。 [公式利用規約・連絡先](https://open-meteo.com/en/terms)
+送信先 **info@open-meteo.com**。ユーザー送信済み。商用機能導入前までの無料API利用を認める回答を受領済み。 [公式利用規約・連絡先](https://open-meteo.com/en/terms)
 
 **Subject: Free API eligibility for FishSpot, a free fishing-spot beta in Japan**
 
@@ -160,7 +166,7 @@
 
 ## 認証・セッションの公開前確認
 
-本番は `SECRET` と `DB_URL` を設定する。Renderは `NODE_ENV=production` と `RENDER=true` を提供する。アプリは本番Renderで直前の1ホップを信頼するため、Phase 4で、公開HTTPSからSecure・HttpOnly・SameSite=LaxのCookieが発行されること、プロキシ経由の実クライアントIPで試行制限できること、ログアウトでセッションとCookieが消えることを確認する。アプリまでの経路が複数ある設定では信頼範囲を再確認する。試行回数はプロセス内のため単一インスタンスで運用する。 [Renderの環境変数](https://render.com/docs/environment-variables) · [Expressのプロキシ設定](https://expressjs.com/guide/behind-proxies/)
+本番は `SECRET` と `DB_URL` を設定する。Renderは `NODE_ENV=production` と `RENDER=true` を提供する。アプリは本番Renderで直前の1ホップを信頼するため、Phase 4で、公開HTTPSからSecure・HttpOnly・SameSite=LaxのCookieが発行されること、プロキシ経由の実クライアントIPで試行制限できること、ログアウト後に古い認証済みセッションのCookieを使っても認証されず、トップページで完了案内が一度だけ表示されることを確認する。アプリまでの経路が複数ある設定では信頼範囲を再確認する。試行回数はプロセス内のため単一インスタンスで運用する。 [Renderの環境変数](https://render.com/docs/environment-variables) · [Expressのプロキシ設定](https://expressjs.com/guide/behind-proxies/)
 
 起動時にユーザーの一意索引を準備する。既存DBを使う場合は、公開前に索引が作成できることを確認する。重複等で準備に失敗した場合は起動を停止するため、データを確認してから再開する。
 
@@ -185,11 +191,19 @@
 
 URLエンコードフォームの上限は32 KiB、32項目、ネスト深さ2。圧縮されたURLエンコードフォームとJSONは受け付けない。画像フォームは最大3ファイル・各5 MiB、テキスト最大8項目・1項目8 KiB。入力エラーは400、CSRF拒否は403、容量超過は413、未対応の送信形式は415。内部エラーは汎用の500を返す。パスワード、Cookie、CSRFトークン、接続先の値をリクエストエラーのログに出さない。
 
-HelmetでCSP、nosniff、フレーム埋め込み拒否、`strict-origin-when-cross-origin` を適用する。本番のみHSTSを1年有効化し、CSPのHTTPSへのアップグレードも本番のみとする。JSとCSSは同一オリジンと、既存のBootstrapおよび固定バージョンのLeaflet・MarkerClusterの配信パスを許可する。地図画像は標準地図タイルのパスとLeafletマーカー画像のパスを許可する。ブラウザからのMapbox通信とワーカーの許可は撤去し、画像プレビューの `blob:` は維持する。インラインJS・CSSと `unsafe-eval` は許可しない。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) · [Helmet](https://helmetjs.github.io/)
+HelmetでCSP、nosniff、フレーム埋め込み拒否、`strict-origin-when-cross-origin` を適用する。本番のみHSTSを1年有効化し、CSPのHTTPSへのアップグレードも本番のみとする。JSとCSSは同一オリジンと既存のBootstrap配信パスを許可する。MapLibreワーカーは同一オリジンで配信し、ワーカーと対象画面のCSPでベクトルタイル・字形・スプライトの接続先を許可する。画像プレビューの `blob:` は維持する。インラインJS・CSSと `unsafe-eval` は許可しない。 [地理院タイル](https://maps.gsi.go.jp/development/ichiran.html) · [Helmet](https://helmetjs.github.io/)
 
-Phase 4-2でBootstrap、Leaflet、MarkerClusterの外部JS・CSS全7ファイルのSRIを配信内容と照合した。CDNのバージョンを変更するときはURL、CSPおよびSRIを合わせて見直す。COOPとCORPは `same-origin`。地理院タイルや画像配信との互換性を維持するため、COEPは設定しない。Permissions-Policyで未使用のカメラ・マイク・端末位置情報を無効にする。ログイン表示やフォームを含む動的な応答は `Cache-Control: private, no-store` とし、公開静的ファイルのキャッシュ設定は維持する。 [SRIとCORS](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)
+Phase 4-2でBootstrap、Leaflet、MarkerClusterの外部JS・CSS全7ファイルのSRIを配信内容と照合した。現行の外部JS・CSSはBootstrap（Popper同梱）の2ファイルで、SRIを維持する。MapLibreは固定バージョンを同一オリジンから配信し、LeafletとMarkerClusterは配信しない。CDNのバージョンを変更するときはURL、CSPおよびSRIを合わせて見直す。COOPとCORPは `same-origin`。地理院タイルや画像配信との互換性を維持するため、COEPは設定しない。Permissions-Policyで未使用のカメラ・マイク・端末位置情報を無効にする。ログイン表示やフォームを含む動的な応答は `Cache-Control: private, no-store` とし、公開静的ファイルのキャッシュ設定は維持する。 [SRIとCORS](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)
 
-公開HTTPSでHSTS、CSP、COOP・CORP、Permissions-Policy、動的応答のキャッシュ制御を確認する。ブラウザで地理院タイル、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP・SRI違反記録を確認する。ZAPの再診断は利用者が実施する。
+公開HTTPSでHSTS、CSP、COOP・CORP、Permissions-Policy、動的応答のキャッシュ制御を確認する。ブラウザで地理院タイル、クラスタ・ポップアップ、Bootstrapのモーダル・カルーセル、Cloudinary画像の表示を確認する。地図が動作しない場合はブラウザのCSP・SRI違反記録を確認する。ローカルでZAPを再実行するときは隔離DBを起動し、対象URLを専用ポートに限定する。スパイダーで閲覧URLを収集し、パッシブスキャンで応答を確認する。診断成果物はリポジトリに置かない。
+
+### Phase 4-3-10のパッシブスキャン
+
+ZAP 2.17.1で専用ローカルURLをスパイダーで巡回し、パッシブスキャンのみ実行した。失敗0、警告5種類（低1、情報4）。低リスクの「Timestamp Disclosure」の値は同一オリジンで配信するMapLibreの計算定数だった。「Potential XSS」の `next` は固定のフォームメソッド `post` との文字列一致、`prefecture` は許可値から生成する選択肢の値。残る3件はモダンWebアプリ、ログイン、セッション応答の検出だった。この結果はローカルで観察した応答に限る。公開環境でHTTPS・Cookie・プロキシと外部配信を確認する。
+
+### connect-flashの運用方針
+
+`connect-flash` 0.1.1を継続使用する。Node.js 22では `DEP0044`（`util.isArray()` の非推奨警告）が出るが、メッセージの保存・表示は正常に動作することを確認済み。無料β版公開前の修正は不要と判断した。Node.jsのメジャーバージョン更新時に互換性を再確認し、必要に応じて代替を検討する。
 
 ## Git運用
 

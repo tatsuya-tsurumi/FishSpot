@@ -1,0 +1,19 @@
+<section class="panel spot-detail-section spot-weather" aria-labelledby="spot-weather-title" <% if (available) { %>data-weather-url="/spots/<%= spotId %>/weather"<% } %>>
+  <h2 id="spot-weather-title">釣り場の天気予報</h2>
+  <p data-weather-status role="status"><%= available ? '天気予報を読み込んでいます。' : 'この釣り場の天気予報は取得できません。' %></p>
+  <noscript><p>天気予報を表示するにはJavaScriptを有効にしてください。</p></noscript>
+  <div data-weather-content hidden>
+    <div class="nav nav-pills weather-tabs" role="tablist" aria-label="予報日">
+      <button class="nav-link active" type="button" id="weather-today-tab" role="tab" aria-selected="true" aria-controls="weather-today" data-bs-toggle="tab" data-bs-target="#weather-today">今日</button>
+      <button class="nav-link" type="button" id="weather-tomorrow-tab" role="tab" aria-selected="false" aria-controls="weather-tomorrow" data-bs-toggle="tab" data-bs-target="#weather-tomorrow">明日</button>
+    </div>
+    <div class="tab-content">
+      <div class="tab-pane show active weather-table-wrap" id="weather-today" role="tabpanel" aria-labelledby="weather-today-tab" tabindex="0"></div>
+      <div class="tab-pane weather-table-wrap" id="weather-tomorrow" role="tabpanel" aria-labelledby="weather-tomorrow-tab" tabindex="0"></div>
+    </div>
+    <p class="small muted mt-2 mb-1">風向の方位名は風が吹いてくる方向、矢印は風が吹いていく方向です。</p>
+    <p class="small muted mb-1">取得時刻 <time data-weather-time></time></p>
+  </div>
+  <p class="small mb-1">予報は目安です。釣行前に最新の気象情報や現地の状況をご確認ください。</p>
+  <p class="small muted mb-0">出典 <a href="https://open-meteo.com/">Open-Meteo</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>、3時間ごとに抽出）</p>
+</section>

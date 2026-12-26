@@ -97,10 +97,8 @@ module.exports.login = async (req, res) => {
 module.exports.logout = (req, res, next) => {
   req.logout(err => {
     if (err) return next(err);
-    req.session.destroy(err => {
-      if (err) return next(err);
-      req.app.locals.clearSessionCookie(res);
-      res.redirect('/spots');
-    });
+    // Passport invalidates the authenticated session and creates a new anonymous session.
+    req.flash('success', 'ログアウトしました');
+    res.redirect('/');
   });
 };

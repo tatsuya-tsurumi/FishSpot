@@ -9,36 +9,35 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
     integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
   <% if (typeof mapPage !== 'undefined' && mapPage) { %>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-    <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
-    <% if (mapPage === 'home' || mapPage === 'list') { %>
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
-        integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
-        integrity="sha384-wgw+aLYNQ7dlhK47ZPK7FRACiq7ROZwgFNg0m04avm4CaXS+Z9Y7nMu8yNjBKYC+" crossorigin="anonymous">
-      <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
-        integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-    <% } %>
-    <script defer src="/javascripts/spotMap.js"></script>
+    <link rel="stylesheet" href="/vendor/maplibre/maplibre-gl.css">
+    <script defer src="/vendor/maplibre/maplibre-gl-csp.js"></script>
+    <% if (mapPage === 'picker') { %><script defer src="/javascripts/vectorPositionPicker.js"></script><% } %>
+    <script defer src="/javascripts/vectorSpotMap.js"></script>
   <% } %>
   <link rel="stylesheet" href="/stylesheets/app.css">
+  <%- block('head').toString() %>
+  <% if (pagePath === '/') { %>
+    <link rel="stylesheet" href="/stylesheets/home.css">
+  <% } %>
+  <% const isSpotBrowser = typeof browsePage !== 'undefined'; %>
+  <% const isSpotPage = typeof spotPage !== 'undefined'; %>
+  <% if (isSpotPage) { %><link rel="stylesheet" href="/stylesheets/spot-detail-form.css"><% } %>
+  <% if (typeof spotPage !== 'undefined' && spotPage === 'detail') { %><script defer src="/javascripts/spot-weather.js"></script><% } %>
+  <% if (isSpotBrowser) { %><link rel="stylesheet" href="/stylesheets/spot-browser.css"><% } %>
   <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
     integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
   <script defer src="/javascripts/forms.js"></script>
 </head>
-<body class="<%= pagePath === '/' ? 'home-page' : '' %>">
+<body class="<%= pagePath === '/' ? 'home-page' : isSpotBrowser ? 'spot-browser' : isSpotPage ? 'spot-detail-form' : '' %>">
   <a class="skip-link" href="#main">本文へ移動</a>
   <%- include('../partials/navbar') %>
-  <main id="main" class="site-main <%= pagePath === '/' ? 'site-main-home' : 'site-container' %>">
-    <% if (pagePath === '/') { %>
+  <main id="main" class="site-main <%= pagePath === '/' ? 'site-main-home' : isSpotBrowser ? 'spot-browser-main' : isSpotPage ? 'spot-detail-form-main' : 'site-container' %>">
+    <% if (pagePath === '/' || isSpotBrowser || isSpotPage) { %>
       <div class="site-container"><%- include('../partials/flash') %></div>
     <% } else { %>
       <%- include('../partials/flash') %>
     <% } %>
     <%- body %>
   </main>
-  <%- include('../partials/footer') %>
 </body>
 </html>

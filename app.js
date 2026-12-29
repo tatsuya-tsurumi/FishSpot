@@ -21,6 +21,8 @@ const session = require('express-session');
 const flash = require('connect-flash');
 const helmet = require('helmet');
 const { protectForms } = require('./csrf');
+const { createPreviewAuth } = require('./preview-auth');
+const { createHealthCheck } = require('./health-check');
 const renderError = require('./render-error');
 const legalPages = require('./legal-pages');
 const { imageUrl, spotPhotos } = require('./spot-photos');
@@ -40,6 +42,8 @@ const secret = process.env.SECRET;
 const sessionSeconds = 7 * 24 * 60 * 60;
 
 if (isProduction && process.env.RENDER === 'true') app.set('trust proxy', 1);
+const previewAuth = createPreviewAuth(process.env);
+if (!previewAuth.configured) console.error('本番のプレビュー認証設定が不足または無効です');
 
 const store = createSessionStore(dbUrl, secret, sessionSeconds);
 app.locals.sessionStore = store;
@@ -128,6 +132,9 @@ app.use((req, res, next) => {
   res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
+
+app.get('/healthz', createHealthCheck(mongoose.connection, previewAuth.configured));
+if (previewAuth.middleware) app.use(previewAuth.middleware);
 
 app.use(express.static(path.join(__dirname, 'public')));
 app.get(['/vendor/maplibre/maplibre-gl.css', '/vendor/maplibre/maplibre-gl-csp.js', mapLibreWorker], (req, res) => {

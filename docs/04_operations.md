@@ -2,13 +2,30 @@
 
 ## 外部サービスの確認状況
 
-初期費用・月額運用費は原則0円。Renderの提供URLを使い、生成AI APIは使用しない。開発用と本番用の設定を分離する。有料契約はユーザー承認が必要。以下は公式仕様とユーザー報告に基づく。アカウント設定の変更や本番接続確認は未実施。
+初期費用・月額運用費は原則0円。Renderの提供URLを使い、生成AI APIは使用しない。開発用と本番用の設定を分離する。有料契約はユーザー承認が必要。以下は公式仕様とユーザー報告に基づく。初回デプロイの実績は下記のPhase 4-5-2記録を参照。
 
 - **確認済み（ユーザー報告）**。Mapboxの既存アカウントにログインし、サブスクリプションなし・カード登録済み・地図利用量0回を確認。開発用トークン `fishspot-dev` を作成し、ローカルで地図を表示できた。
 - **Cloudinary設定済み（ユーザー報告）**。Product Environment `dhlpu00lv`、Free、0.31 / 25 credits、308.21 MB、既存画像・動画146件、Dynamic folders。フォルダと開発キーはいずれも `fishspot-dev`。ConsoleでグローバルロールMedia Library Userを確認し、既存のMaster Adminキーを設定作業だけに使用して対象フォルダのManagerを付与。Macのzshでセッション保存エラーが出たためBashで再実行し、Admin APIの付与・照合がともに `true`。既存フォルダ・画像・キーは維持する。
 - **Cloudinary Phase 2-1確認済み**。開発キーと `fishspot-dev` の使い捨て画像で署名付きアップロード、公開URLからの取得、編集時の差し替え、削除を確認。対象外フォルダの拒否は専用検証先がなく未実施。本番用フォルダ・キー作成と支払手段の確認は公開準備へ。
 - **Open-Meteo利用許可確認済み（ユーザー報告）**。提供元から、商用機能を導入するまでは無料APIを利用できる旨の回答を受領した。
-- **未確認**。Render・Atlasの本番アカウント、Gmail APIの送信元・審査・本番配信。Sololioの既存メール方式は未確認。
+- **未確認**。Gmail APIの送信元・審査・本番配信。Sololioの既存メール方式は未確認。
+
+## Phase 4-5-2 初回デプロイ実績
+
+- ユーザー報告。Render Free（Singapore、Node.js 22.13.1）で、コミット `f10506dcf0f589868e28600ec141e4903025901b` を手動デプロイした。Auto-DeployはOff。 [本番URL](https://fishspot-production.onrender.com/)
+- AtlasはFree・AWS Tokyo、対象DBは `fishspot-production`。初回はMongoDB接続エラー。Render送信元の `74.220.52.0/24` と `74.220.60.0/24` をAtlas IP Access Listへ登録後、再デプロイに成功した。このリストはAtlasへの到達制御であり、Webサイト訪問者の制限には使えない。今後の送信元はサービス画面で再確認する。 [Render送信元IP](https://render.com/docs/outbound-ip-addresses)
+- CloudinaryはFreeの既存Product Environmentを共用し、本番用フォルダは `fishspot-production`。キーの相互拒否は先行検証済み。本番アプリ経由の画像操作は未検証。
+- ユーザーのブラウザ確認はトップ、地図、ヘッダー・メニュー、一覧、ログイン画面、登録画面、画面遷移の7項目すべてPASS。登録・投稿等の書き込み、退会、データ整合性は次の承認後に実施する。 [機能検証計画](04_production_readiness.md#11-本番環境の機能検証計画)
+
+## Phase 4-5-2 プレビュー認証とRender切り替え
+
+次の承認済みコミットをデプロイする段階で、運営者がRenderで以下を行う。現在の設定・デプロイには変更を加えていない。
+
+1. Auto-DeployをOffのままにする。Environmentで `NODE_VERSION=22.24.0` を指定（切り替え直前に公式の最新22系を再確認）、`PREVIEW_AUTH_ENABLED=true` と検証専用の `PREVIEW_AUTH_USERNAME`・`PREVIEW_AUTH_PASSWORD` を登録し、**Save only** を選ぶ。Renderの `NODE_VERSION` はリポジトリの `.node-version` より優先する。秘密値はRender Environmentに直接入力する。 [Nodeの指定](https://render.com/docs/node-version)・[環境変数](https://render.com/docs/configure-environment-variables)
+2. Settingsの **Health Check Path** を `/` から `/healthz` に変更して、新コードの手動デプロイに合わせる。旧デプロイでは `/healthz` が404、新コードではBasic認証付きの `/` が未認証401になる。設定を個別に先行適用した場合は監視が一時失敗し得るため、移行中は検証を開始せず、設定・デプロイ結果をそろえて確認する。 [Renderのヘルスチェック](https://render.com/docs/health-checks)
+3. ビルドログでNodeのバージョンとクリーンインストール、起動ログとヘルスチェックを確認する。アプリの `/healthz` は認証もセッションも不要で、DBのping成功時に本文なし200。pingは1.5秒で中断し、未接続、失敗、プレビュー設定不正時は本文なし503。ヘルスチェックはDB可用性の目安で、画像配信やユーザーログインの実機確認も行う。
+4. 元の `onrender.com` URLで、未認証の画面・API・静的ファイルが401、正しいBasic認証後に既存のFishSpotログインが利用できることを確認してから書き込み検証を開始する。アプリはHTTPSと判断したリクエストだけをBasic認証で受け入れる。公開設定は明示的な `false` のみ。FishSpotのログアウトはアカウントのセッションを終了する。Basic認証の未認証状態を確認する場合は、資格情報のない別プロファイルを使う。
+5. 一般公開承認後は `PREVIEW_AUTH_ENABLED=false` を明示し、不要になったユーザー名・パスワードを削除する。新設定が有効になった後も `/healthz` とFishSpotのログイン・認可は確認する。切り戻す場合、Basic認証が存在しない旧コミットを同じ公開URLに戻すとゲートが消えるため、公開を止めてから対応する。
 
 ## 無料枠・超過時・確認手順
 

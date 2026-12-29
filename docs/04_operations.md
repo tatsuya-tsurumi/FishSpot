@@ -72,7 +72,7 @@
 
 ### 提案と確認結果
 
-開発 `fishspot-dev`、本番 `fishspot-prod` を別のフォルダとして作成し、それぞれ専用のProduct Environment API Keyを使う。キーのグローバルロールは **Media Library User**。名前で分けるだけなら分類に留まるが、次のフォルダロールを付与すると、対象の管理・更新操作をCloudinary側でも制限できる。公開配信URLの閲覧制限とは別であり、通常の公開画像はURLを知る人が閲覧できる。既存フォルダ・キー・画像は維持する。 [APIキー権限](https://cloudinary.com/documentation/developer_onboarding_faq_find_credentials) · [フォルダロール](https://cloudinary.com/documentation/dam_admin_system_roles_permissions) · [公開配信](https://cloudinary.com/documentation/upload_parameters)
+開発 `fishspot-dev`、本番 `fishspot-production` を別のフォルダとして作成し、それぞれ専用のProduct Environment API Keyを使う。キーのグローバルロールは **Media Library User**。名前で分けるだけなら分類に留まるが、次のフォルダロールを付与すると、対象の管理・更新操作をCloudinary側でも制限できる。公開配信URLの閲覧制限とは別であり、通常の公開画像はURLを知る人が閲覧できる。既存フォルダ・キー・画像は維持する。 [APIキー権限](https://cloudinary.com/documentation/developer_onboarding_faq_find_credentials) · [フォルダロール](https://cloudinary.com/documentation/dam_admin_system_roles_permissions) · [公開配信](https://cloudinary.com/documentation/upload_parameters)
 
 | 操作 | 公式仕様で必要な権限・設計 |
 | --- | --- |
@@ -156,7 +156,31 @@
 | Admin APIでの認証付き情報取得 | 403 | `Request forbidden due to missing permissions (actions=["read"])` |
 | Upload APIでの署名付き削除 | 403 | `Request forbidden due to missing permissions (actions=["delete"])` |
 
-開発用キーでのフォルダ権限分離は確認済み。残存検証では公開配信用URLからの取得は行っていない。本番専用のキー・フォルダでも、同様の確認を画像機能の公開前に実施する。 [Dynamic folders](https://cloudinary.com/documentation/folder_modes_in_integrations) · [フォルダの権限](https://cloudinary.com/documentation/dam_admin_system_roles_permissions)
+開発用キーでのフォルダ権限分離は確認済み。残存検証では公開配信用URLからの取得は行っていない。本番との相互検証結果は下記を参照。 [Dynamic folders](https://cloudinary.com/documentation/folder_modes_in_integrations) · [フォルダの権限](https://cloudinary.com/documentation/dam_admin_system_roles_permissions)
+
+### Phase 4-5-2 開発・本番キーの相互検証
+
+2026-12-29、Freeの共用Product Environmentで、Admin APIから本番キーに `fishspot-production` のManagerを設定し、付与後のロールを取得した。開発キーの `fishspot-dev` のManager割当は更新前後で一致し、各キーに相手フォルダの割当がないことを確認した。
+
+| 操作 | 開発キー | 本番キー |
+| --- | --- | --- |
+| 自フォルダへの署名付きアップロード | PASS | PASS |
+| 自フォルダの検証画像の認証付き情報取得 | PASS | PASS |
+| 自フォルダの検証画像の署名付き削除 | PASS | PASS |
+| 相手フォルダへの署名付きアップロード | PASS（403） | PASS（403） |
+| 相手フォルダの検証画像の認証付き情報取得 | PASS（403） | PASS（403） |
+| 相手フォルダの検証画像の署名付き削除 | PASS（403） | PASS（403） |
+
+検証で生成したIDは、削除済み2件とアップロード拒否2件の計4件すべてが管理APIでHTTP 404。検証用の認証情報ファイルを削除済み。既存の画像、DBレコード、開発キーと管理キーの権限は維持した。公開CDNの閲覧権限とは区別する。
+
+### Phase 4-5-2 アプリ側の画像操作
+
+- 開発では `fishspot-dev` 固定。本番では `CLOUDINARY_ASSET_FOLDER=fishspot-production` の完全一致が必要。未設定・別名・サブフォルダでは、画像アップロードと削除はCloudinaryを呼ばずに失敗する。画像操作を伴わないリクエストは、既存の分岐を維持する。
+- Dynamic foldersの保管先は `asset_folder`、配信と削除の識別子は `public_id`。アップロード時に同じ環境名を使い、`overwrite: false` を維持する。応答に返るpublic IDと保管先が一致した資産だけを失敗時の自動削除対象にする。応答が不一致の資産は運営者が照合する。
+- 通常削除・差し替え・退会・アップロード失敗・DB書き込み拒否・公式写真CLIの後片付けは共通の削除関数を通る。現在の環境直下の `public_id`（英数字・ハイフン・アンダースコアの名前）だけをCloudinaryに渡す。フォルダロールによる実際のアクセス制限も維持する。
+- Phase 4-4-7の更新後スナップショットでは、初期公式画像20件すべてが現行の開発用命名規則に一致した。旧シードには `fishSpot/…` 形式が残る。旧形式や環境外の画像は表示URLを変更せず、アプリ経由のCloudinary削除を拒否する。画像差し替え・スポット削除ではDB処理が先に確定し、画像だけ残り得る。退会は削除待ちに留まり得る。旧画像への対応が必要なときは、対象の `public_id`・実際のフォルダ・全参照・環境を個別照合し、承認された対象のみ運用で処理する。旧接頭辞を一括で許可したり、移動・削除したりしない。退会CLIを本番で使う場合も、本番の `NODE_ENV` とフォルダ・DB・キーを一緒に指定する。
+- 本番公式写真の登録計画は[本番環境準備資料の第7節](04_production_readiness.md#7-初期データ登録手順案)に記載。開発用CLIの本番接続ガードは維持する。
+- 投稿・編集・削除のPlaywrightは、従来のタイル代替に加え、地理院地図の字形・スプライトをテスト用応答に固定した。タイムアウトと画面操作・検証は維持。初回のタイムアウト時は編集ピンの待機が最大約6.6秒で、最後の削除後確認付近で全体の30秒に達した。確定コミット `88afc57` では23.0秒・22.6秒で成功、修正後は24.0秒で成功した。修正後の閲覧と退会も成功。画像付きの投稿・差し替え・削除は別の隔離DBで、画面・DB・Cloudinaryモックの状態を照合した。Cloudinaryの実サービスには接続していない。
 
 ### スポットとレビューを削除するとき
 

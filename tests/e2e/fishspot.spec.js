@@ -3,6 +3,9 @@ const { test, expect } = require('@playwright/test');
 const tokyoSpot = 'E2E 東京の釣り場';
 const chibaSpot = 'E2E 千葉の釣り場';
 const password = 'FishSpot-e2e-test-only-2026';
+// MapLibre loads sprite JSON and PNG together. Use a transparent 1px sprite for the empty map.
+const emptyMapSprite = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADUlEQVQImWNgYGBgAAAABQABh6FO1AAAAABJRU5ErkJggg==', 'base64');
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     window.fishspotCspErrors = [];
@@ -10,10 +13,14 @@ test.beforeEach(async ({ page }) => {
       window.fishspotCspErrors.push(event.effectiveDirective + ': ' + event.blockedURI);
     });
   });
-  // 実際のMapLibreを使い、外部タイルと天気へのリクエストを抑える。
+  // MapLibre本体と操作は実物を使い、地理院地図の配信と天気だけを置き換える。
   await page.route('**/spots/*/weather', route => route.fulfill({ status: 503, json: {} }));
-  await page.route('https://cyberjapandata.gsi.go.jp/xyz/experimental_bvmap/**', route =>
+  await page.route('https://cyberjapandata.gsi.go.jp/xyz/{experimental_bvmap,noto-jp}/**', route =>
     route.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) })
+  );
+  await page.route('https://cyberjapandata.gsi.go.jp/vector/sprite/*.json', route => route.fulfill({ json: {} }));
+  await page.route('https://cyberjapandata.gsi.go.jp/vector/sprite/*.png', route =>
+    route.fulfill({ contentType: 'image/png', body: emptyMapSprite })
   );
 });
 

@@ -44,9 +44,10 @@ const spotCreate = Joi.object({ spot }).required();
 const spotUpdate = spotCreate.keys({
   deleteImages: Joi.array().items(Joi.string().min(1).max(512)).max(3).unique()
 });
+const spotTitleSearchMaxLength = 100;
 const spotSearch = Joi.object({
   prefecture: Joi.string().valid('', ...prefectures).default(''),
-  fish: Joi.string().trim().max(fishSpeciesLimits.length).allow('').default('')
+  title: Joi.string().trim().max(spotTitleSearchMaxLength).pattern(/^[^\0]*$/u).allow('').default('')
 }).required();
 
 function validateForm(schema, message, onError) {
@@ -63,4 +64,4 @@ function noFormFields(req, res, next) {
   next();
 }
 
-module.exports = { username, email, newPassword, spotCreate, spotUpdate, spotSearch, addressLookup, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };
+module.exports = { username, email, newPassword, spotCreate, spotUpdate, spotSearch, spotTitleSearchMaxLength, addressLookup, reviewCreate, coordinates, fishSpecies, validateForm, noFormFields };

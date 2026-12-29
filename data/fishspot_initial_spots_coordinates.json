@@ -9,16 +9,25 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.860094,
-        40.889633
+        140.8576,
+        40.89068
       ]
     },
-    "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishSpecies": [
+      "アイナメ",
+      "カレイ",
+      "ソイ",
+      "メバル",
+      "クロダイ",
+      "アジ",
+      "サバ",
+      "イナダ"
+    ],
+    "fee": "2026年度：大人700円、小人500円（6歳以上16歳未満）。2027年度未確定。",
+    "openingHours": "2026年度：4/29〜9/30 9〜17時、10/1〜10/12 9〜16時。火曜休園（祝日は翌平日）。冬季休園、2027年度詳細未発表。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定釣り台のみ。救命胴衣着用、竿2本まで。10歳未満は16歳以上同伴。全面禁煙。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -33,7 +42,7 @@
     "location": "青森県八戸市河原木海岸",
     "prefecture": "青森県",
     "spotType": "海釣り施設",
-    "description": "県が海釣り施設として案内する八戸港の緑地。現地の利用区域を確認してください。",
+    "description": "県が海釣り施設として案内する八戸港の緑地。2022年3月頃に運営者が現地を訪問し、釣りができることを確認しています。地震後の開放・復旧状況は未確認です。",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -46,8 +55,8 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
-    "fishingStatus": "restricted",
+    "rules": "地震後の開放・復旧状況を確認できていません。利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
+    "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
     "sourceUrl": "https://www.pref.aomori.lg.jp/soshiki/kendo/ha-kokan/sanpo.html",
@@ -65,8 +74,8 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        141.662,
-        40.435
+        141.651317,
+        40.469504
       ]
     },
     "fishSpecies": [],
@@ -74,7 +83,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -93,16 +102,16 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        141.970132,
-        39.638975
+        141.972744,
+        39.638725
       ]
     },
     "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
+    "fee": "無料（2022年観光案内。最新条件は管理者に確認）。",
+    "openingHours": "終日利用（2022年観光案内。最新条件は管理者に確認）。",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "rules": "指定海釣り区域のみ。防波堤に上がらない。火気禁止。近隣に駐車場・道の駅トイレあり（園内設備とは別）。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -117,7 +126,7 @@
     "location": "岩手県久慈市",
     "prefecture": "岩手県",
     "spotType": "堤防",
-    "description": "釣り専門サイトに護岸の釣り情報があります。管理者による現在の釣り可否は未確認です。",
+    "description": "釣り専門サイトに護岸の釣り情報があります。最新の釣り可否については、釣行前に管理者へご確認ください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -130,7 +139,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。 管理者の許可区域を確認するまで釣り場として利用しないでください。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -141,7 +150,7 @@
   },
   {
     "externalId": "official-miyagi-sendai-001",
-    "title": "NX仙台港パーク 海の広場",
+    "title": "仙台港 中央公園 海の広場",
     "location": "宮城県仙台市宮城野区",
     "prefecture": "宮城県",
     "spotType": "海釣り施設",
@@ -149,8 +158,8 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.99733,
-        38.27166
+        140.998569,
+        38.271527
       ]
     },
     "fishSpecies": [
@@ -158,11 +167,11 @@
       "ヒラメ",
       "コウイカ"
     ],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。 港湾内の禁止区域に立ち入らないでください。",
+    "fee": "公園利用無料（釣り専用料金は未確認）。",
+    "openingHours": "7:00〜18:00。12/29〜1/3は7:00〜17:00。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "海の広場の釣りデッキのみ。その他の港内は釣り禁止。竿2本まで、場所取り・火気禁止。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -177,12 +186,12 @@
     "location": "宮城県牡鹿郡女川町",
     "prefecture": "宮城県",
     "spotType": "漁港・港湾",
-    "description": "釣り専門サイトに港内の釣り情報があります。管理者による現在の釣り可否は未確認です。",
+    "description": "釣り専門サイトに港内の釣り情報があります。最新の釣り可否については、釣行前に管理者へご確認ください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
-        141.449,
-        38.445
+        141.447742,
+        38.442933
       ]
     },
     "fishSpecies": [],
@@ -190,7 +199,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。 管理者の許可区域を確認するまで釣り場として利用しないでください。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。 港湾内等の禁止区域に立ち入らないでください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -209,8 +218,8 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.035,
-        39.755
+        140.03191,
+        39.77048
       ]
     },
     "fishSpecies": [
@@ -221,11 +230,11 @@
       "アイナメ",
       "ヒラメ"
     ],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fee": "2026年度：大人・高校生1,500円、中学生600円、小学生400円。2027年度未確定。",
+    "openingHours": "原則4〜11月の土日祝。5〜9月6〜18時、4・10〜11月7〜16時。冬季・荒天時は閉鎖。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定区域のみ。ライフジャケット必須。未就学児入場不可、小学生は成人同伴。先端部は竿1本まで。飲酒・火気禁止。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -240,12 +249,12 @@
     "location": "秋田県男鹿市戸賀",
     "prefecture": "秋田県",
     "spotType": "磯",
-    "description": "男鹿市が紹介する海釣りエリア周辺の岩場。個別の立入・釣り可否は未確認です。",
+    "description": "男鹿市が紹介する海釣りエリア周辺の岩場。立入りや釣りが可能な区域については、釣行前に管理者へご確認ください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.704676,
-        39.942934
+        139.70381,
+        39.94486
       ]
     },
     "fishSpecies": [],
@@ -253,7 +262,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。 管理者の許可区域を確認するまで釣り場として利用しないでください。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -268,7 +277,7 @@
     "location": "秋田県男鹿市船川港",
     "prefecture": "秋田県",
     "spotType": "漁港・港湾",
-    "description": "運営者が周辺の釣りポイントに言及するマリーナ。具体的な釣り可能区域は未確認です。",
+    "description": "運営者が周辺の釣りポイントに言及するマリーナ。釣りができる区域については、釣行前に管理者へご確認ください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -281,7 +290,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。 管理者の許可区域を確認するまで釣り場として利用しないでください。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -315,7 +324,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -330,20 +339,20 @@
     "location": "山形県鶴岡市由良",
     "prefecture": "山形県",
     "spotType": "管理釣り場",
-    "description": "地魚を釣れる管理釣り場。季節営業で、持ち帰りには施設のルールがあります。",
+    "description": "地魚を釣れる季節営業の管理釣り場。冬季は休業し、2027年度の営業日程は未発表です。",
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.686364,
-        38.72156
+        139.6841,
+        38.72335
       ]
     },
     "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
+    "fee": "2026年度：高校生以上1,300円、中学生以下700円、見学100円。2時間・貸竿と餌込み、3匹まで、4匹目以降200円/匹。2027年度未確定。",
+    "openingHours": "2026年度：4/18〜10/18の土日祝、7/18〜8/16は毎日、9〜17時。冬季休業、2027年度未発表。",
+    "parking": "available",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "rules": "管理釣り堀内のみ。私物の竿・餌・仕掛け禁止。周辺漁港・防波堤は許可区域に含めない。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -358,20 +367,31 @@
     "location": "福島県相馬郡新地町",
     "prefecture": "福島県",
     "spotType": "海釣り施設",
-    "description": "事前予約制の海釣り公園。小学3年生以下は入園できません。営業日と利用条件を確認してください。",
+    "description": "予約優先の海釣り公園。小学3年生以下は入園できません。営業日と利用条件を確認してください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.974,
-        37.832
+        140.955594,
+        37.859327
       ]
     },
-    "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishSpecies": [
+      "アイナメ",
+      "カレイ",
+      "ヒラメ",
+      "ドンコ",
+      "メバル",
+      "クロダイ",
+      "イナダ",
+      "カンパチ",
+      "ヒラマサ",
+      "マゴチ"
+    ],
+    "fee": "高校生以上1,500円、小4〜中学生1,000円（半日または1回）。",
+    "openingHours": "4〜10月6〜12時／12〜18時。11〜3月土日祝6:30〜11:30／11:30〜16:30、平日9〜14時。水曜定休（祝日除く）。日別営業カレンダー優先。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定区画のみ。小3以下入園不可、小4〜中学生は大人同伴。救命胴衣必須、1人1竿。メタルジグ・危険な投げ釣り・飲酒・火気禁止。予約優先、空席時当日受付可。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -386,20 +406,20 @@
     "location": "福島県いわき市",
     "prefecture": "福島県",
     "spotType": "海釣り施設",
-    "description": "福島県が指定する小名浜港の釣り区域の一つ。指定された桟橋のみ利用してください。",
+    "description": "福島県が指定する小名浜港の釣り区域の一つ。公式地図と現地標識で指定区域を確認してください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.86,
-        36.925
+        140.857192,
+        36.920248
       ]
     },
     "fishSpecies": [],
     "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "openingHours": "5〜8月8:30〜18:30、10〜2月8:30〜16:30、3・4・9月8:30〜17:30。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "公式地図・現地標識で指定された区域のみ。周辺の禁止区域に入らないでください。20m以上の投げ釣り禁止、船舶優先、救命胴衣推奨。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -430,11 +450,11 @@
       "マハゼ",
       "サヨリ"
     ],
-    "fee": "",
-    "openingHours": "防波堤6:00〜21:00、人工磯・護岸は終日。荒天時制限あり。",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "振りかぶる投げ釣り・撒き餌禁止。指定区域のみ。 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fee": "無料（駐車場別料金）。",
+    "openingHours": "防波堤6:00〜21:00、人工磯・護岸は終日。荒天時閉鎖あり。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定3区域のみ。外海側・指定区域外は釣り禁止。振りかぶり・横投げ等の投げ釣り、撒き餌、火気禁止。混雑時は竿2本まで。隣接公園工事による設備制限に注意。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -453,19 +473,19 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.775,
-        35.632
+        139.771973,
+        35.627824
       ]
     },
     "fishSpecies": [
       "マハゼ",
       "スズキ"
     ],
-    "fee": "無料",
-    "openingHours": "通年",
+    "fee": "無料（駐車場別料金）。",
+    "openingHours": "通年・年中無休。釣り可能時刻は未確認。",
     "parking": "available",
     "toilet": "available",
-    "rules": "指定区域のみ。投げ釣り・撒き餌禁止。 位置は概算・未照合のため、公開前に地図で確認してください。",
+    "rules": "磯浜の指定区域のみ。砂浜・桟橋等の指定外は禁止。振りかぶり・横投げ等の投げ釣り、ルアー釣り、撒き餌禁止。イベント時は規制あり。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -484,16 +504,16 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.057,
-        35.535
+        140.060749,
+        35.542385
       ]
     },
     "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
+    "fee": "一般920円、65歳以上460円（既存調査記録。最新料金は公式案内を確認）。",
+    "openingHours": "4〜10月6〜19時、11〜3月7〜17時。月曜・年末年始・荒天休園。",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "rules": "専用釣り桟橋を利用。工事による部分閉鎖や混雑時の制限は公式案内を確認してください。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -512,8 +532,8 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.852511,
-        34.991578
+        139.85258,
+        34.99187
       ]
     },
     "fishSpecies": [],
@@ -521,7 +541,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "施設の利用ルールを遵守。 座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "rules": "指定桟橋のみ。歩道側・先端部・桟橋下は禁止。竿2本まで、上投げ・横投げ禁止、撒き餌制限あり。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -536,7 +556,7 @@
     "location": "千葉県千葉市中央区",
     "prefecture": "千葉県",
     "spotType": "漁港・港湾",
-    "description": "千葉港の臨港公園。釣り情報は民間サイトにもありますが、管理者による具体的な釣り可能区域は未確認です。",
+    "description": "千葉港の臨港公園。民間サイトでも釣り情報が紹介されています。釣りができる区域については、釣行前に管理者へご確認ください。",
     "geometry": {
       "type": "Point",
       "coordinates": [
@@ -549,7 +569,7 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。 管理者の許可区域を確認するまで釣り場として利用しないでください。",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。",
     "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -568,16 +588,28 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.698,
-        35.455
+        139.69479,
+        35.44902
       ]
     },
-    "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishSpecies": [
+      "アイナメ",
+      "カサゴ",
+      "カレイ",
+      "クロダイ",
+      "タコ",
+      "メジナ",
+      "アジ",
+      "イワシ",
+      "スズキ",
+      "シロギス",
+      "マゴチ"
+    ],
+    "fee": "大人900円、中学生450円、小学生300円。",
+    "openingHours": "4〜10月6〜19時、11〜2月7〜17時、3月6〜18時。奇数月第3火曜・12/31〜1/1休業、荒天臨休。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定デッキのみ。釣券必須、10歳未満は成人同伴、竿2本まで。渡桟橋はアンダースローのみ。飲酒・火気・撒き餌禁止。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -596,16 +628,22 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.686669,
-        35.43017
+        139.68774,
+        35.42951
       ]
     },
-    "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishSpecies": [
+      "アイナメ",
+      "イシモチ",
+      "ウミタナゴ",
+      "カレイ",
+      "クロダイ"
+    ],
+    "fee": "大人900円、中学生450円、小学生300円（現金のみ）。",
+    "openingHours": "4〜10月6〜19時、11〜2月7〜17時、3月6〜18時。奇数月第2火曜・12/31〜1/1休業、荒天臨休。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定区域のみ。釣券必須、10歳未満は成人同伴、竿2本まで。沖桟橋の中学生以下は救命胴衣必須。渡桟橋・黄色手すり区画は投げ釣り等禁止。飲酒・火気禁止。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -624,16 +662,25 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.643221,
-        35.402448
+        139.64514,
+        35.40416
       ]
     },
-    "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。",
+    "fishSpecies": [
+      "ウミタナゴ",
+      "カサゴ",
+      "カレイ",
+      "クロダイ",
+      "スズキ",
+      "タコ",
+      "アジ",
+      "メジナ"
+    ],
+    "fee": "大人500円、小中学生300円（現金のみ）。",
+    "openingHours": "3〜6・9〜10月8〜18時、7〜8月8〜19時、11〜2月8〜17時。12/31〜1/1休業、荒天臨休。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定区画のみ。南桟橋A53〜A63は復旧まで釣り禁止。釣券必須、10歳未満は成人同伴、竿2本まで。ルアー等はアンダースロー限定。飲酒・火気禁止。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -652,16 +699,28 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        139.688,
-        35.268
+        139.69046,
+        35.26895
       ]
     },
-    "fishSpecies": [],
-    "fee": "",
-    "openingHours": "",
-    "parking": "unknown",
-    "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。",
+    "fishSpecies": [
+      "ウミタナゴ",
+      "カタクチイワシ",
+      "メバル",
+      "マハゼ",
+      "シロギス",
+      "マアジ",
+      "クロダイ",
+      "アイナメ",
+      "マサバ",
+      "マコガレイ",
+      "カサゴ"
+    ],
+    "fee": "無料（駐車場別料金）。",
+    "openingHours": "5:00〜22:00。定期休園日なし。",
+    "parking": "available",
+    "toilet": "available",
+    "rules": "指定釣り広場のみ。隣接する大津地区高潮対策護岸は釣り禁止。遠投・長時間の置き竿・火気禁止。混雑時は竿1本まで。",
     "fishingStatus": "restricted",
     "sourceType": "official",
     "verificationStatus": "unverified",
@@ -680,8 +739,8 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.59,
-        36.314
+        140.586552,
+        36.311296
       ]
     },
     "fishSpecies": [
@@ -694,8 +753,8 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "位置は概算・未照合のため、公開前に地図で確認してください。 港湾内の禁止区域に立ち入らないでください。",
-    "fishingStatus": "restricted",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。 港湾内等の禁止区域に立ち入らないでください。",
+    "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
     "sourceUrl": "https://www.oarai-info.jp/essay/postid_3529/",
@@ -713,8 +772,8 @@
     "geometry": {
       "type": "Point",
       "coordinates": [
-        140.568324,
-        36.303239
+        140.56603,
+        36.29849
       ]
     },
     "fishSpecies": [
@@ -727,8 +786,8 @@
     "openingHours": "",
     "parking": "unknown",
     "toilet": "unknown",
-    "rules": "座標は施設・周辺の代表地点であり、釣り可能区域を示すものではありません。 港湾内の禁止区域に立ち入らないでください。",
-    "fishingStatus": "restricted",
+    "rules": "座標は代表地点であり、釣り可能区域を示すものではありません。 利用可能であることを管理者に確認するまでは、釣りや立入りを控えてください。 港湾内等の禁止区域に立ち入らないでください。 海水浴期の利用制限を確認してください。",
+    "fishingStatus": "unknown",
     "sourceType": "official",
     "verificationStatus": "unverified",
     "sourceUrl": "https://www.oarai-info.jp/essay/postid_3529/",

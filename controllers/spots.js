@@ -1,8 +1,9 @@
+const { promisify } = require('node:util');
 const Spot = require('../models/spot');
 const Review = require('../models/review');
 const AccountDeletion = require('../models/account-deletion');
 const renderError = require('../render-error');
-const { coordinates: coordinateSchema, spotSearch } = require('../validation');
+const { coordinates: coordinateSchema, spotSearch, spotTitleSearchMaxLength } = require('../validation');
 const { uploadImages, deleteImages, recoverImagesAfterWriteError } = require('../cloudinary');
 const { prefectures, spotTypes, userSources, fishSpeciesLimits } = require('../spot-fields');
 const { getWeather } = require('../spot-weather');
@@ -39,7 +40,7 @@ function cardSpots(filter, withdrawn, order = { _id: -1 }) {
 module.exports.home = async (req, res) => {
   const { filter, withdrawn } = await visibleSpots();
   const spots = await cardSpots(filter, withdrawn).limit(3);
-  res.render('home', { spots, prefectures, spotTypes, fishSpeciesLimits, search: {} });
+  res.render('home', { spots, prefectures, spotTypes, spotTitleSearchMaxLength, search: {} });
 };
 
 function showResults(onMap) {
@@ -49,7 +50,7 @@ function showResults(onMap) {
     const nestedPageKeys = Object.keys(filters).filter(key => key.startsWith('page['));
     for (const key of nestedPageKeys) delete filters[key];
     const { value: search, error } = spotSearch.validate(filters);
-    if (error) return renderError(res, 400, '検索条件を確認してください。都道府県と対象魚をそれぞれ1つ指定できます。');
+    if (error) return renderError(res, 400, `検索条件を確認してください。都道府県は1つ、釣り場名は${spotTitleSearchMaxLength}文字まで指定できます。`);
 
     const { filter, withdrawn } = await visibleSpots();
     const query = new URLSearchParams();
@@ -57,9 +58,10 @@ function showResults(onMap) {
       filter.prefecture = search.prefecture;
       query.set('prefecture', search.prefecture);
     }
-    if (search.fish) {
-      filter.fishSpecies = search.fish;
-      query.set('fish', search.fish);
+    if (search.title) {
+      const literalTitle = search.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.title = new RegExp(literalTitle, 'i');
+      query.set('title', search.title);
     }
     let pagination;
     const results = cardSpots(filter, withdrawn, onMap ? undefined : { createdAt: -1, _id: -1 });
@@ -77,7 +79,7 @@ function showResults(onMap) {
     const spots = await (onMap ? results.select('geometry') : results);
     const mapData = onMap ? mapSpots(spots) : null;
     res.render(onMap ? 'spots/index' : 'spots/list', {
-      spots, mapData, search, prefectures, spotTypes, fishSpeciesLimits, pagination,
+      spots, mapData, search, prefectures, spotTypes, spotTitleSearchMaxLength, pagination,
       browsePage: onMap ? 'map' : 'list',
       querySuffix: query.size ? '?' + query : '',
       mapPage: onMap ? 'list' : null,
@@ -265,5 +267,8 @@ module.exports.deleteSpot = async (req, res) => {
 
   const cleanedUp = await deleteImages(deleted.images);
   req.flash(cleanedUp ? 'success' : 'error', cleanedUp ? '削除が完了しました' : 'スポットを削除しましたが、一部の写真を削除できませんでした');
-  res.redirect('/spots');
+  if (!cleanedUp) return res.redirect('/spots');
+  // Persist the flash before the browser follows the redirect.
+  await promisify(req.session.save).call(req.session);
+  res.redirect('/');
 };

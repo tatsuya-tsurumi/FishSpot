@@ -106,35 +106,66 @@ test('詳細で今日・明日の天気を表示し、取得失敗時も閲覧�
   await expect(page.getByRole('heading', { name: tokyoSpot })).toBeVisible();
 });
 
-test('都道府県・魚種で検索し、地図に条件を引き継げる', async ({ page }) => {
-  await page.goto('/spots/list');
+test('都道府県・釣り場名で検索し、ページ切り替えと地図に条件を引き継げる', async ({ page }) => {
+  await page.goto('/');
   const prefecture = page.getByLabel('都道府県');
-  const fish = page.getByLabel('対象魚');
+  const title = page.getByLabel('釣り場名');
   const search = page.getByRole('button', { name: '検索', exact: true });
+
+  await title.fill(' e2e 千葉 ');
+  await page.getByRole('button', { name: '釣り場を探す', exact: true }).click();
+  await expect(title).toHaveValue('e2e 千葉');
+  await expect(spotCard(page, chibaSpot)).toBeVisible();
+  await expect(spotCard(page, tokyoSpot)).toHaveCount(0);
+
+  await page.getByRole('link', { name: '条件をクリア' }).click();
+  await expect(page.getByText(/検索結果\s*15\s*件/)).toBeVisible();
+  await expect(spotCard(page, chibaSpot)).toBeVisible();
+  await expect(spotCard(page, tokyoSpot)).toBeVisible();
 
   await prefecture.selectOption('東京都');
   await search.click();
   await expect(spotCard(page, tokyoSpot)).toBeVisible();
   await expect(spotCard(page, chibaSpot)).toHaveCount(0);
 
-  await prefecture.selectOption('');
-  await fish.fill('シロギス');
-  await search.click();
-  await expect(spotCard(page, chibaSpot)).toBeVisible();
-  await expect(spotCard(page, tokyoSpot)).toHaveCount(0);
-
-  await prefecture.selectOption('東京都');
+  await title.fill('千葉');
   await search.click();
   await expect(page.getByText(/検索結果\s*0\s*件/)).toBeVisible();
 
   await prefecture.selectOption('千葉県');
   await search.click();
   await expect(page.getByText(/検索結果\s*1\s*件/)).toBeVisible();
-  await page.getByRole('link', { name: '地図で見る' }).click();
-  await expect(prefecture).toHaveValue('千葉県');
-  await expect(fish).toHaveValue('シロギス');
   await expect(spotCard(page, chibaSpot)).toBeVisible();
-  await expect(spotCard(page, tokyoSpot)).toHaveCount(0);
+
+  await prefecture.selectOption('');
+  await title.fill('.*');
+  await search.click();
+  await expect(page.getByText(/検索結果\s*0\s*件/)).toBeVisible();
+
+  await prefecture.selectOption('神奈川県');
+  await title.fill('[港]');
+  await search.click();
+  const cardLinks = () => page.locator('.browse-cards .spot-card-link').evaluateAll(links =>
+    links.map(link => link.getAttribute('href')));
+  await expect(page.getByText('13件中 1〜12件を表示')).toBeVisible();
+  const firstPage = await cardLinks();
+  await page.getByRole('link', { name: '次へ', exact: true }).click();
+  await expect(page.getByText('13件中 13〜13件を表示')).toBeVisible();
+  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({
+    prefecture: '神奈川県', title: '[港]', page: '2'
+  });
+  const listLinks = [...firstPage, ...await cardLinks()].sort();
+  await page.getByRole('link', { name: '地図で見る' }).click();
+  await expect(prefecture).toHaveValue('神奈川県');
+  await expect(title).toHaveValue('[港]');
+  expect(new URL(page.url()).searchParams.has('page')).toBe(false);
+  expect((await cardLinks()).sort()).toEqual(listLinks);
+  const mapData = JSON.parse(await page.locator('[data-vector-spot-map]').getAttribute('data-map-data'));
+  expect(mapData.features.map(feature => '/spots/' + feature.properties.id).sort()).toEqual(listLinks);
+
+  for (const query of ['title[$ne]=x', 'title=a&title=b', 'title=%00', 'title=' + 'a'.repeat(101)]) {
+    expect((await page.request.get('/spots/list?' + query)).status()).toBe(400);
+  }
 });
 
 test('登録・ログアウト・ログインとログイン後の遷移', async ({ page }) => {
@@ -270,7 +301,8 @@ test('釣り場を登録・編集・削除できる', async ({ page }) => {
 
   await page.getByRole('button', { name: '削除する', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: '削除する', exact: true }).click();
-  await expect(page).toHaveURL('/spots');
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('status').filter({ hasText: '削除が完了しました' })).toBeVisible();
   expect((await page.request.get(spotUrl)).status()).toBe(404);
 });
 

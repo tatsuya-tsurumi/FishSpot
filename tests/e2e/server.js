@@ -36,6 +36,15 @@ process.on('SIGINT', () => void stop(0));
 
 async function start() {
   await mongoose.connect(process.env.DB_URL);
+  // 12件を超える検索結果を用意し、ページ間の条件維持を確認する。
+  await Spot.create(Array.from({ length: 13 }, (_, index) => ({
+    title: `E2E [港] ${index + 1}`,
+    location: '神奈川県',
+    description: 'ページ切り替え用の検証データです。',
+    prefecture: '神奈川県',
+    spotType: 'port',
+    geometry: { type: 'Point', coordinates: [139.65, 35.41] },
+  })));
   await Spot.create([
     {
       title: 'E2E 東京の釣り場',

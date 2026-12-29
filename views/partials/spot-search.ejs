@@ -12,13 +12,13 @@
     <% if (organicSearch) { %></div><% } %>
   </div>
   <div class="<%= organicSearch ? 'search-field' : '' %>">
-    <% if (organicSearch) { %><%- include('./nav-icon', { icon: 'fish' }) %><div><% } %>
-    <label class="form-label" for="search-fish">対象魚</label>
-    <input class="form-control" id="search-fish" name="fish" type="search" maxlength="<%= fishSpeciesLimits.length %>" value="<%= search.fish || '' %>" placeholder="例：アジ">
+    <% if (organicSearch) { %><%- include('./nav-icon', { icon: 'search' }) %><div><% } %>
+    <label class="form-label" for="search-title">釣り場名</label>
+    <input class="form-control" id="search-title" name="title" type="search" maxlength="<%= spotTitleSearchMaxLength %>" value="<%= search.title || '' %>" placeholder="釣り場名を入力">
     <% if (organicSearch) { %></div><% } %>
   </div>
   <div class="actions">
     <button class="btn btn-primary" type="submit"><% if (organicSearch) { %><%- include('./nav-icon', { icon: 'search' }) %>釣り場を探す<% } else { %>検索<% } %></button>
-    <% if (search.prefecture || search.fish) { %><a class="text-link" href="<%= action %>">条件をクリア</a><% } %>
+    <% if (search.prefecture || search.title) { %><a class="text-link" href="<%= action %>">条件をクリア</a><% } %>
   </div>
 </form>

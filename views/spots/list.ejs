@@ -1,5 +1,5 @@
 <% layout('layouts/boilerplate') %>
-<%- include('../partials/spot-browser-hero', { heading: '釣り場を探す', lead: '場所や対象魚を見ながら、次に訪れたい釣り場を探せます。' }) %>
+<%- include('../partials/spot-browser-hero', { heading: '釣り場を探す', lead: '都道府県や釣り場名で、次に訪れたい釣り場を探せます。' }) %>
 <div class="site-container browse-list-layout">
   <%- include('../partials/spot-browser-filter', { action: '/spots/list' }) %>
   <section class="browse-results" aria-labelledby="browse-results-title">
@@ -16,7 +16,7 @@
       </div>
       <%- include('../partials/spot-pagination') %>
     <% } else if (querySuffix) { %>
-      <p class="empty-state">条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。</p>
+      <p class="empty-state">条件に一致する釣り場が見つかりません。都道府県や釣り場名を変えてお試しください。</p>
     <% } else { %>
       <%- include('../partials/empty-spots') %>
     <% } %>

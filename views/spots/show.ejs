@@ -20,6 +20,9 @@
             </div>
             <% if (photo.credit) { %>
               <% const credit = photo.credit; %>
+              <% if (credit.operator) { %>
+                <figcaption class="photo-credit small muted mt-2">写真：<%= credit.author %>撮影<% if (credit.period) { %> / <%= credit.period %><% } %></figcaption>
+              <% } else { %>
               <figcaption class="photo-credit small muted mt-2">
                 <strong class="photo-credit-mobile photo-credit-heading">写真の出典</strong>
                 <% if (credit.author) { %>
@@ -33,13 +36,14 @@
                     <% } %>
                   </span>
                 <% } %>
-                <% if (credit.year || credit.modified) { %>
-                  <span class="photo-credit-row"><% if (credit.year) { %><span class="photo-credit-desktop"> / </span><%= credit.year %>年撮影<% } %><% if (credit.modified) { %><span class="photo-credit-desktop">（</span><% if (credit.year) { %><span class="photo-credit-mobile">・</span><% } %>画像加工あり<span class="photo-credit-desktop">）</span><% } %></span>
+                <% if (credit.year || credit.editLabel) { %>
+                  <span class="photo-credit-row"><span class="photo-credit-desktop"> / </span><% if (credit.year) { %><%= credit.year %>年撮影<% } %><% if (credit.editLabel) { %><%= credit.year ? '（' + credit.editLabel + '）' : credit.editLabel %><% } %></span>
                 <% } %>
                 <% for (const note of credit.notes) { %>
                   <span class="photo-credit-row"><span class="photo-credit-desktop"> / </span><% for (const part of note) { %><% if (part.href) { %><a href="<%= part.href %>"><%= part.text %></a><% } else { %><%= part.text %><% } %><% } %></span>
                 <% } %>
               </figcaption>
+              <% } %>
             <% } %>
           </figure>
         <% } %>

@@ -17,7 +17,7 @@
         <% for (const spot of spots) { %><%- include('../partials/spot-card', { spot }) %><% } %>
       </div>
     <% } else { %>
-      <p class="empty-state"><%= querySuffix ? '条件に一致する釣り場が見つかりません。都道府県や対象魚を変えてお試しください。' : '登録されている釣り場はまだありません。' %></p>
+      <p class="empty-state"><%= querySuffix ? '条件に一致する釣り場が見つかりません。都道府県や釣り場名を変えてお試しください。' : '登録されている釣り場はまだありません。' %></p>
     <% } %>
   </section>
 </div>

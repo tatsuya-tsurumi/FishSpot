@@ -46,7 +46,9 @@ small, .form-text { font-size: .875rem; }
 .actions { flex-wrap: wrap; }
 .desktop-nav { flex: 1; justify-content: center; gap: clamp(12px, 2.6vw, 38px); }
 .desktop-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--forest); text-decoration: none; white-space: nowrap; }
-.desktop-nav a:hover, .desktop-nav a.active { text-decoration: underline; text-underline-offset: 7px; }
+@media (hover: hover) {
+  .desktop-nav a:hover { text-decoration: underline; text-underline-offset: 7px; }
+}
 .desktop-nav a.active { text-decoration-thickness: 2px; font-weight: 600; }
 .header-tools { margin-left: auto; gap: clamp(4px, .8vw, 12px); }
 .header-account { gap: .5rem; }
@@ -122,6 +124,7 @@ small, .form-text { font-size: .875rem; }
 .invalid-feedback { color: #982c2c; }
 .alert, .modal-content, .empty-state, .panel { border-radius: var(--radius); }
 .alert { padding: .75rem 1rem; }
+.alert.alert-dismissible { padding-inline-end: 3.5rem; }
 .alert-success { background: #edf4ec; color: #234439; border-color: #bdcdbf; }
 .alert-danger, .alert-warning { background: #fff1ec; color: #772e28; border-color: #e1b1a7; }
 .alert-info { background: #edf3ee; color: var(--forest); border-color: #c3d2c6; }

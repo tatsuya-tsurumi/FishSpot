@@ -36,6 +36,14 @@ function creditParts(text) {
 }
 
 function displayCredit(metadata) {
+  if (metadata.photoOrigin === 'operator') {
+    const captured = /^(\d{4})-(0[1-9]|1[0-2])$/u.exec(metadata.photographedAt ?? '');
+    return {
+      operator: true,
+      author: metadata.author,
+      period: captured ? `${captured[1]}年${Number(captured[2])}月頃` : undefined
+    };
+  }
   const source = safeHttpsUrl(metadata.sourcePageUrl);
   const license = safeHttpsUrl(metadata.licenseUrl);
   const parts = (metadata.attribution ?? '').split(' / ').map(part => part.trim()).filter(Boolean);
@@ -44,14 +52,13 @@ function displayCredit(metadata) {
   const sourceName = source?.hostname === 'commons.wikimedia.org' ? 'Wikimedia Commons'
     : namedSource && /^[\p{L}\p{N} ._-]{1,80}$/u.test(namedSource) ? namedSource : source?.hostname;
   const omitStandardTitle = /^(?:CC BY(?:-SA)? 4\.0|CC0)$/u.test(metadata.license);
-  const standardModification = metadata.modification === standardEdit &&
-    /^(?:CC BY(?:-SA)? [234]\.\d|CC0)$/u.test(metadata.license);
   const notes = new Set();
 
   for (const part of parts) {
     if (part === metadata.author || (source && part === sourceName + sourceSuffix) ||
         (license && part === metadata.license + ' ' + metadata.licenseUrl) ||
-        (standardModification && part === 'FishSpotで縮小・WebP化')) continue;
+        part === `画像ファイル：${metadata.modification}` ||
+        (metadata.modification === standardEdit && part === 'FishSpotで縮小・WebP化')) continue;
     const titleAndAuthor = /^「([^」]+)」 (.+)$/u.exec(part);
     if (titleAndAuthor?.[2] === metadata.author) {
       // Earlier CC attribution licences require the title when it was provided.
@@ -60,9 +67,11 @@ function displayCredit(metadata) {
       notes.add(part);
     }
   }
-  // Preserve nonstandard terms verbatim, including any required description of edits.
-  if (metadata.modification && !standardModification &&
-      ![...notes].some(note => note.includes(metadata.modification))) notes.add(metadata.modification);
+  if (/^CC BY(?:-SA)? [23]\.[05]$/u.test(metadata.license)) {
+    const edits = (metadata.modification ?? '').split('・').filter(edit => edit === '縮小' || edit === 'WebP変換');
+    edits.push('表示時トリミング');
+    notes.add('加工：' + edits.join('・'));
+  }
 
   return {
     author: metadata.author,
@@ -71,7 +80,8 @@ function displayCredit(metadata) {
     license: metadata.license,
     licenseUrl: license?.href,
     year: /^(\d{4})(?:-|$)/u.exec(metadata.photographedAt ?? '')?.[1],
-    modified: Boolean(metadata.modification),
+    editLabel: metadata.modification?.includes('顔のぼかし') ? '画像加工・人物ぼかしあり'
+      : metadata.modification ? '画像加工あり' : '',
     notes: [...notes].map(creditParts)
   };
 }

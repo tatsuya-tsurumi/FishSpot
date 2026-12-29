@@ -42,16 +42,30 @@ const pointSchema = new Schema({
 const officialPhotoSchema = new Schema({
   sha256: { type: String, required: true, match: /^[a-f0-9]{64}$/ },
   author: { type: String, required: true },
-  sourcePageUrl: { type: String, required: true },
-  license: { type: String, required: true },
-  licenseUrl: { type: String, required: true },
-  photographedAt: String,
+  photoOrigin: { type: String, enum: ['operator'] },
+  sourcePageUrl: { type: String, required() { return this.photoOrigin !== 'operator'; } },
+  license: { type: String, required() { return this.photoOrigin !== 'operator'; } },
+  licenseUrl: { type: String, required() { return this.photoOrigin !== 'operator'; } },
+  photographedAt: {
+    type: String,
+    required() { return this.photoOrigin === 'operator'; },
+    validate(value) { return this.photoOrigin !== 'operator' || /^\d{4}-(?:0[1-9]|1[0-2])$/u.test(value); }
+  },
   subjectType: { type: String, enum: ['actual', 'surrounding'], required: true },
   modification: { type: String, required: true },
   licenseCheckedAt: { type: String, required: true },
   creditRequired: { type: Boolean, required: true },
   attribution: { type: String, required() { return this.creditRequired; } }
 }, { _id: false });
+
+officialPhotoSchema.pre('validate', function () {
+  if (this.photoOrigin !== 'operator') return;
+  for (const field of ['sourcePageUrl', 'license', 'licenseUrl']) {
+    if (this[field] !== undefined) this.invalidate(field, 'Operator photos cannot specify an external source or license');
+  }
+  if (this.subjectType !== 'actual') this.invalidate('subjectType', 'An operator photo must be a site photo');
+  if (!this.creditRequired) this.invalidate('creditRequired', 'Operator photos require attribution');
+});
 
 const spotSchema = new Schema({
   title: String,

@@ -117,7 +117,7 @@
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
-      attributionControl: { compact: false, customAttribution: '配色：FishSpot' },
+      attributionControl: { compact: false },
       locale: {
         'Map.Title': '釣り場の地図を操作',
         'NavigationControl.ZoomIn': '拡大',

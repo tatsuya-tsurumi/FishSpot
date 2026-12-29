@@ -13,6 +13,9 @@ const manifest = require('../data/photo_manifest.json');
 const initialSpots = require('../data/fishspot_initial_spots_coordinates.json');
 
 const text = max => Joi.string().trim().max(max).required();
+const externalText = max => Joi.when('photoOrigin', {
+  is: 'operator', then: Joi.forbidden(), otherwise: text(max)
+});
 const approvedRow = Joi.object({
   externalId: text(200).pattern(/^[a-z0-9]+(?:-[a-z0-9]+)+$/),
   file: text(230),
@@ -20,10 +23,15 @@ const approvedRow = Joi.object({
   reviewStatus: Joi.string().valid('approved').required(),
   subjectType: Joi.string().valid('actual', 'surrounding', 'wide_surrounding').required(),
   author: text(300),
-  sourcePageUrl: text(2048),
-  license: text(40),
-  licenseUrl: text(2048),
-  photographedAt: Joi.string().trim().max(50).allow('', null).optional(),
+  photoOrigin: Joi.string().valid('operator'),
+  sourcePageUrl: externalText(2048),
+  license: externalText(40),
+  licenseUrl: externalText(2048),
+  photographedAt: Joi.when('photoOrigin', {
+    is: 'operator',
+    then: Joi.string().pattern(/^\d{4}-(?:0[1-9]|1[0-2])$/u).required(),
+    otherwise: Joi.string().trim().max(50).allow('', null)
+  }),
   modification: text(1000),
   licenseCheckedAt: text(10).pattern(/^\d{4}-\d{2}-\d{2}$/u),
   creditRequired: Joi.boolean().required(),
@@ -72,7 +80,10 @@ async function readApprovedPhotos(root, entries, counts) {
       }
       if (seen.has(externalId) || !officialIds.has(externalId)) throw new Error('公式IDの重複または対象外');
       seen.add(externalId);
-      if (!safeHttpsUrl(metadata.sourcePageUrl) || !matchesLicense(metadata.license, metadata.licenseUrl) ||
+      const operatorPhoto = metadata.photoOrigin === 'operator';
+      if (operatorPhoto
+        ? metadata.subjectType !== 'actual' || !metadata.creditRequired || !metadata.attribution
+        : !safeHttpsUrl(metadata.sourcePageUrl) || !matchesLicense(metadata.license, metadata.licenseUrl) ||
           (metadata.license !== 'CC0' && (!metadata.creditRequired || !metadata.attribution))) {
         throw new Error('出典・ライセンス・クレジットを確認してください');
       }

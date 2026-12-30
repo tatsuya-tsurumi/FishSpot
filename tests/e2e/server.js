@@ -36,6 +36,26 @@ process.on('SIGINT', () => void stop(0));
 
 async function start() {
   await mongoose.connect(process.env.DB_URL);
+  const galleryImages = [
+    {
+      url: 'https://res.cloudinary.com/fishspot-test/image/upload/gallery-portrait.png',
+      officialPhoto: {
+        sha256: 'a'.repeat(64), photoOrigin: 'operator', author: '検証用撮影者', photographedAt: '2026-12',
+        subjectType: 'actual', modification: 'WebP変換', licenseCheckedAt: '2026-12-01',
+        creditRequired: true, attribution: '検証用撮影者'
+      }
+    },
+    {
+      url: 'https://res.cloudinary.com/fishspot-test/image/upload/gallery-landscape.png',
+      officialPhoto: {
+        sha256: 'b'.repeat(64), author: '提供写真の撮影者', sourcePageUrl: 'https://example.com/gallery',
+        license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+        subjectType: 'surrounding', modification: 'WebP変換', licenseCheckedAt: '2026-12-01',
+        creditRequired: true, attribution: '提供写真の撮影者'
+      }
+    },
+    { url: 'https://res.cloudinary.com/fishspot-test/image/upload/gallery-post.png' }
+  ];
   // 12件を超える検索結果を用意し、ページ間の条件維持を確認する。
   await Spot.create(Array.from({ length: 13 }, (_, index) => ({
     title: `E2E [港] ${index + 1}`,
@@ -43,6 +63,7 @@ async function start() {
     description: 'ページ切り替え用の検証データです。',
     prefecture: '神奈川県',
     spotType: 'port',
+    images: index <= galleryImages.length ? galleryImages.slice(0, index) : [],
     geometry: { type: 'Point', coordinates: [139.65, 35.41] },
   })));
   await Spot.create([

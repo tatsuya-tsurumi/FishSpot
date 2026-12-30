@@ -39,6 +39,24 @@
 }
 .spot-detail-hero .photo-credit-mobile { display: none; }
 .spot-detail-hero .photo-label { top: 12px; left: 12px; bottom: auto; z-index: 1; }
+.spot-gallery-count {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 2;
+  margin: 0;
+  padding: .25rem .65rem;
+  border-radius: 999px;
+  background: var(--forest);
+  color: white;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.spot-detail-hero #spot-gallery:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
 .spot-detail-hero #spot-gallery :is(.carousel-control-prev, .carousel-control-next) {
   height: var(--spot-photo-height);
   aspect-ratio: auto;

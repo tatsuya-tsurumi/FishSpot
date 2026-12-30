@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const sharp = require('sharp');
 
 const tokyoSpot = 'E2E 東京の釣り場';
 const chibaSpot = 'E2E 千葉の釣り場';
@@ -22,6 +23,13 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://cyberjapandata.gsi.go.jp/vector/sprite/*.png', route =>
     route.fulfill({ contentType: 'image/png', body: emptyMapSprite })
   );
+  await page.route('https://res.cloudinary.com/fishspot-test/image/upload/gallery-*.png', async route => {
+    const portrait = route.request().url().endsWith('gallery-portrait.png');
+    const body = await sharp({ create: {
+      width: portrait ? 40 : 80, height: portrait ? 80 : 40, channels: 3, background: '#587166'
+    } }).png().toBuffer();
+    await route.fulfill({ contentType: 'image/png', body });
+  });
 });
 
 const spotCard = (page, title) => page.getByRole('link', { name: new RegExp(title) });
@@ -113,6 +121,77 @@ test('ブラウザー用エラー画面が実際のステータスと戻り先�
   const weather = await page.request.get('/spots/invalid/weather');
   expect(weather.status()).toBe(400);
   expect(await weather.text()).toBe('スポットIDが無効です。');
+});
+
+test('詳細写真は枚数に応じて表示し、番号を矢印・キー・スワイプで更新する', async ({ page }) => {
+  const gallery = page.getByRole('region', { name: '釣り場の写真' });
+  const count = gallery.getByRole('status');
+  const previous = gallery.getByRole('button', { name: '前の写真' });
+  const next = gallery.getByRole('button', { name: '次の写真' });
+  const active = gallery.locator('.carousel-item.active');
+
+  async function openGallery(spotNumber) {
+    await page.goto('/spots/list?title=' + encodeURIComponent('[港] ' + spotNumber));
+    await page.getByRole('link', { name: new RegExp('E2E \\[港\\] ' + spotNumber + '\\s') }).first().click();
+    await expect(gallery).toBeVisible();
+  }
+
+  await openGallery(1);
+  await expect(active.getByRole('img', { name: 'イメージ画像' })).toBeVisible();
+  await expect(count).toHaveCount(0);
+  await expect(previous).toHaveCount(0);
+  await expect(next).toHaveCount(0);
+
+  await openGallery(2);
+  await expect(active.getByRole('img', { name: '現地写真' })).toBeVisible();
+  await expect(active.locator('figcaption')).toContainText('検証用撮影者撮影');
+  await expect(count).toHaveCount(0);
+  await expect(previous).toHaveCount(0);
+  await expect(next).toHaveCount(0);
+
+  await openGallery(3);
+  await expect(count).toContainText('1 / 2');
+  await next.click();
+  await expect(count).toContainText('2 / 2');
+  await expect(active.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  await previous.click();
+  await expect(count).toContainText('1 / 2');
+
+  await openGallery(4);
+  await expect(count).toContainText('1 / 3');
+  await expect.poll(() => active.locator('img').evaluate(img => img.naturalHeight > img.naturalWidth)).toBe(true);
+  await gallery.press('ArrowRight');
+  await expect(count).toContainText('2 / 3');
+  await expect.poll(() => active.locator('img').evaluate(img => img.naturalWidth > img.naturalHeight)).toBe(true);
+  await page.getByRole('link', { name: '本文へ移動' }).press('ArrowRight');
+  await expect(count).toContainText('2 / 3');
+  await gallery.press('ArrowRight');
+  await expect(count).toContainText('3 / 3');
+  await expect(active.getByRole('img', { name: '投稿写真' })).toBeVisible();
+  await page.clock.install();
+  await page.clock.runFor(5500);
+  await expect(count).toContainText('3 / 3');
+
+  const detailUrl = page.url();
+  const touch = await page.context().newCDPSession(page);
+  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(detailUrl);
+  await expect(count).toContainText('1 / 3');
+  const photo = await active.locator('.gallery-photo').boundingBox();
+  const y = Math.round(photo.y + photo.height / 2);
+  await touch.send('Input.dispatchTouchEvent', {
+    type: 'touchStart', touchPoints: [{ x: Math.round(photo.x + photo.width * .7), y }]
+  });
+  await touch.send('Input.dispatchTouchEvent', {
+    type: 'touchMove', touchPoints: [{ x: Math.round(photo.x + photo.width * .3), y }]
+  });
+  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect(count).toContainText('2 / 3');
+  await next.click();
+  await expect(count).toContainText('3 / 3');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
 });
 
 test('詳細で今日・明日の天気を表示し、取得失敗時も閲覧できる', async ({ page }) => {

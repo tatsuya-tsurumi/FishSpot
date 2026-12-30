@@ -273,7 +273,9 @@ ZAP 2.17.1で専用ローカルURLをスパイダーで巡回し、パッシブ�
 
 ## Git運用
 
-Codexは開始時に `git status`、`git log`、`git fetch`、`origin/develop` との差分を確認する。作業単位で差分と動作を確認し、対象ファイルだけを `git add` してコミットする。確認済みの変更は `git push origin develop` で反映する。
+Codexは開始時に `git status`、`git log`、ローカル差分を確認し、既存の未コミット変更と今回の対象を区別する。リモートとの照合が必要で作業範囲に含まれる場合は、`git fetch` の後に `origin/develop` との差分を確認する。
+
+作業単位で `git diff`、`git diff --check` と必要な動作確認を行う。コミットのユーザー承認後、対象ファイルだけを `git add` し、ステージした差分を確認してからコミットする。pushのユーザー承認後、承認対象を確認して `git push origin develop` で反映する。AIレビューの完了とユーザーの承認は [AI開発運用](04_ai_development_workflow.md) に従って個別に記録する。
 
 ユーザーの承認なしに `main` へマージ・pushしない。force push、`reset --hard`、既存履歴の書き換え、ユーザー変更の破棄、認証情報や `.env` のコミットは禁止。競合や想定外の差分がある場合は操作を止めて報告する。
 

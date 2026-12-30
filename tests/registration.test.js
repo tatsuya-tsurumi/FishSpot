@@ -31,7 +31,7 @@ test('registration saves consent, establishes a session and redirects to the hom
   t.mock.method(User, 'emailOwner', async () => false);
   t.mock.method(User, 'register', async user => {
     assert.equal(user.termsVersion, '1.0');
-    assert.equal(user.privacyVersion, '1.0');
+    assert.equal(user.privacyVersion, '1.1');
     assert.ok(user.consentedAt instanceof Date);
     return user;
   });

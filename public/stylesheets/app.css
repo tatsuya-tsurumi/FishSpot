@@ -173,6 +173,8 @@ fieldset .rating-label { font-size: 1rem; }
 .map-frame { position: relative; min-width: 0; }
 .map-status { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; text-align: center; margin: 0; padding: 1rem; pointer-events: none; }
 .spot-map { position: relative; isolation: isolate; height: clamp(320px, 66vh, 620px); width: 100%; border-radius: var(--radius); background: #dde7dc; overflow: hidden; }
+.spot-map .maplibregl-ctrl-bottom-right { max-width: 100%; }
+.spot-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background-color: rgb(255 255 255 / 90%); }
 .detail-map { height: clamp(280px, 45vh, 425px); }
 .breadcrumb { margin-bottom: .9rem; font-size: .875rem; }
 .detail-meta { display: flex; flex-wrap: wrap; gap: .3rem 1.15rem; margin-block: .5rem 1.2rem; }

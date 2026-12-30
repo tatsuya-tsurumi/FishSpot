@@ -45,6 +45,26 @@ test.beforeEach(async ({ page }) => {
 
 const spotCard = (page, title) => page.getByRole('link', { name: new RegExp(title) });
 
+async function expectMapAttribution(map) {
+  const attribution = map.locator('.maplibregl-ctrl-attrib');
+  for (const [name, url] of [
+    ['国土地理院', 'https://maps.gsi.go.jp/development/ichiran.html'],
+    ['© OpenMapTiles', 'https://openmaptiles.org/'],
+    ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright']
+  ]) {
+    const link = attribution.getByRole('link', { name, exact: true });
+    await expect(link).toBeVisible({ timeout: 20000 });
+    await expect(link).toHaveAttribute('href', url);
+  }
+  await expect(attribution).toContainText('国土地理院（加工：FishSpot）');
+  await expect(attribution.getByRole('link')).toHaveCount(3);
+  const mapBox = await map.boundingBox();
+  const creditBox = await attribution.boundingBox();
+  expect(creditBox.x).toBeGreaterThanOrEqual(mapBox.x - 1);
+  expect(creditBox.x + creditBox.width).toBeLessThanOrEqual(mapBox.x + mapBox.width + 1);
+  expect(await attribution.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(creditBox.width + 1);
+}
+
 async function openSpot(page) {
   await page.goto('/spots/list');
   await spotCard(page, tokyoSpot).click();
@@ -102,14 +122,17 @@ test('トップ・一覧・地図・詳細を閲覧できる', async ({ page }) 
   await expect(spotCard(page, tokyoSpot)).toBeVisible();
   await page.getByRole('link', { name: '地図で見る' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('地図で釣り場を探す');
-  const map = page.getByRole('region', { name: '釣り場の地図' });
-  await expect(map.getByRole('link', { name: /地理院地図Vector/ })).toBeVisible({ timeout: 20000 });
-  await expect(map.getByRole('link', { name: 'OpenFreeMap' })).toBeVisible();
+  const map = page.getByRole('region', { name: '釣り場の地図', exact: true });
+  await expectMapAttribution(map);
   await expect(map.locator('.maplibregl-canvas')).toBeVisible();
   expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expectMapAttribution(map);
   await spotCard(page, tokyoSpot).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(tokyoSpot);
-  await expect(page.getByRole('region', { name: '釣り場の位置' }).locator('.maplibregl-marker')).toBeVisible({ timeout: 20000 });
+  const detailMap = page.getByRole('region', { name: '釣り場の位置' });
+  await expect(detailMap.locator('.maplibregl-marker')).toBeVisible({ timeout: 20000 });
+  await expectMapAttribution(detailMap);
   expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
 });
 
@@ -544,6 +567,7 @@ test('地図・住所検索で位置を指定し、入力エラー後も座標�
   const longitude = page.locator('[data-spot-longitude]');
   const latitude = page.locator('[data-spot-latitude]');
   await expect(lookup).toBeEnabled({ timeout: 20000 });
+  await expectMapAttribution(picker);
   await picker.locator('canvas').click({ position: { x: 150, y: 120 } });
   await expect(page.locator('[data-position-status]')).toContainText('位置を指定済み');
   const marker = picker.locator('.maplibregl-marker');
@@ -697,6 +721,7 @@ test('釣り場を登録・編集・削除できる', async ({ page }) => {
 
   await page.getByRole('link', { name: '編集する' }).click();
   await expect(picker.locator('.maplibregl-marker')).toBeVisible({ timeout: 20000 });
+  await expectMapAttribution(picker);
   await expect(longitude).toHaveValue(savedLongitude);
   await expect(latitude).toHaveValue(savedLatitude);
   expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);

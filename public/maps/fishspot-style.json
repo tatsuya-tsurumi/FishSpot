@@ -33,7 +33,7 @@
             ],
             "maxzoom": 16,
             "minzoom": 4,
-            "attribution": "<a href='https://maps.gsi.go.jp/vector/' target='_blank'>国土地理院『地理院地図Vector（仮称）』</a>｜配色：FishSpot"
+            "attribution": "<a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener'>国土地理院</a>（加工：FishSpot）"
         }
     },
     "layers": [

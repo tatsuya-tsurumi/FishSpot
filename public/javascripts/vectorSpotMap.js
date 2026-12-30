@@ -149,7 +149,12 @@
       }
       status.hidden = true;
       // Load ocean coverage after the GSI map and its controls are ready.
-      map.addSource('fishspot-ocean-source', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
+      map.addSource('fishspot-ocean-source', {
+        type: 'vector',
+        url: 'https://tiles.openfreemap.org/planet',
+        attribution: '<a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> ' +
+          '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>'
+      });
       map.addLayer({
         id: 'fishspot-ocean',
         type: 'fill',

@@ -124,6 +124,7 @@ test('ブラウザー用エラー画面が実際のステータスと戻り先�
 });
 
 test('詳細写真は枚数に応じて表示し、番号を矢印・キー・スワイプで更新する', async ({ page }) => {
+  await page.route('**/vendor/maplibre/maplibre-gl-csp.js', route => route.abort());
   const gallery = page.getByRole('region', { name: '釣り場の写真' });
   const count = gallery.getByRole('status');
   const previous = gallery.getByRole('button', { name: '前の写真' });
@@ -131,8 +132,9 @@ test('詳細写真は枚数に応じて表示し、番号を矢印・キー・�
   const active = gallery.locator('.carousel-item.active');
 
   async function openGallery(spotNumber) {
-    await page.goto('/spots/list?title=' + encodeURIComponent('[港] ' + spotNumber));
-    await page.getByRole('link', { name: new RegExp('E2E \\[港\\] ' + spotNumber + '\\s') }).first().click();
+    const id = String(spotNumber).padStart(24, '0');
+    expect((await page.goto('/spots/' + id)).status()).toBe(200);
+    await expect(page.getByRole('heading', { name: `E2E [港] ${spotNumber}`, exact: true })).toBeVisible();
     await expect(gallery).toBeVisible();
   }
 
@@ -469,17 +471,26 @@ test('通信切断・タイムアウト後は自動再送せず登録画面を�
   }
 });
 
+async function getFormToken(page, path) {
+  const form = await page.request.get(path);
+  expect(form.ok()).toBeTruthy();
+  const token = /name="_csrf" value="([a-f0-9]{64})"/.exec(await form.text())?.[1];
+  expect(token).toBeTruthy();
+  return token;
+}
+
 async function openNewSpotForm(page, username, title) {
   // 登録後のリダイレクトを追わず、投稿フォームの操作に絞る。
-  const registerForm = await page.request.get('/register');
-  expect(registerForm.ok()).toBeTruthy();
-  const token = /name="_csrf" value="([a-f0-9]{64})"/.exec(await registerForm.text())?.[1];
-  expect(token).toBeTruthy();
+  const token = await getFormToken(page, '/register');
   const registration = await page.request.post('/register', {
     maxRedirects: 0,
     form: { username, email: `${username}@example.com`, password, passwordConfirmation: password, consent: 'yes', _csrf: token },
   });
   expect(registration.status()).toBe(302);
+  await fillNewSpotForm(page, title);
+}
+
+async function fillNewSpotForm(page, title) {
   await page.goto('/spots/new');
   await page.locator('#spot-title').fill(title);
   await page.getByLabel('都道府県').selectOption('東京都');
@@ -543,6 +554,91 @@ test('地図・住所検索で位置を指定し、入力エラー後も座標�
   await expect(page.getByText('釣り場の名前を1〜100文字で入力してください。')).toBeVisible();
   await expect(longitude).toHaveValue('139.8');
   await expect(latitude).toHaveValue('35.6');
+});
+
+test('所在地で都道府県を補完し、手動選択と矛盾の検証を行う', async ({ page }) => {
+  await page.route('**/vendor/maplibre/maplibre-gl-csp.js', route => route.abort());
+  const token = await getFormToken(page, '/login');
+  const login = await page.request.post('/login', {
+    maxRedirects: 0,
+    form: { username: 'prefecture-legacy', password, _csrf: token }
+  });
+  expect(login.status()).toBe(302);
+  await fillNewSpotForm(page, 'E2E 都道府県補完');
+  const location = page.getByLabel('所在地');
+  const prefecture = page.getByLabel('都道府県');
+  const status = page.locator('#spot-prefecture-status');
+
+  await prefecture.selectOption('');
+  for (const [address, expected] of [
+    ['　 北海道札幌市', '北海道'], ['東京都新宿区', '東京都'],
+    ['京都府京都市', '京都府'], ['神奈川県横浜市', '神奈川県']
+  ]) {
+    await location.fill(address);
+    await expect(prefecture).toHaveValue(expected);
+    await expect(status).toContainText(expected);
+  }
+
+  await location.fill('横浜市');
+  await expect(prefecture).toHaveValue('');
+  await expect(status).toContainText('判定できません');
+  await prefecture.selectOption('千葉県');
+  await location.fill('　 神奈川県横浜市');
+  await expect(prefecture).toHaveValue('千葉県');
+  await expect(status).toContainText('神奈川県で始まっています');
+  const longitude = page.locator('[data-spot-longitude]');
+  const latitude = page.locator('[data-spot-latitude]');
+  await longitude.evaluate(input => { input.value = '139.6'; });
+  await latitude.evaluate(input => { input.value = '35.4'; });
+
+  const submit = page.getByRole('button', { name: '釣り場を投稿する', exact: true });
+  const rejected = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/spots');
+  await submit.click();
+  expect((await rejected).status()).toBe(400);
+  await expect(page.locator('#spot-prefecture-error')).toContainText('神奈川県で始まっています');
+  await expect(prefecture).toHaveValue('千葉県');
+  await expect(longitude).toHaveValue('139.6');
+
+  await location.fill('検証用の港');
+  await expect(prefecture).toHaveValue('千葉県');
+  await submit.click();
+  await expect(page.getByRole('heading', { name: 'E2E 都道府県補完' })).toBeVisible();
+  await expect(page.locator('.spot-detail-facts')).toContainText('千葉県');
+  await page.goto('/spots/list?prefecture=千葉県&title=都道府県補完');
+  await expect(spotCard(page, 'E2E 都道府県補完')).toBeVisible();
+});
+
+test('JavaScriptなしの編集で旧データを保持し、住所変更時だけ矛盾を解消する', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('/login');
+    await submitLogin(page, 'prefecture-legacy');
+    await expect(page).toHaveURL('/');
+    await page.goto('/spots/list?prefecture=神奈川県&title=' + encodeURIComponent('[港] 13'));
+    await spotCard(page, 'E2E \\[港\\] 13').click();
+    await page.getByRole('link', { name: '編集する' }).click();
+    const prefecture = page.getByLabel('都道府県');
+    const location = page.getByLabel('所在地');
+    const save = page.getByRole('button', { name: '変更を保存する' });
+    await expect(prefecture).toHaveValue('神奈川県');
+    await page.getByLabel('釣り場の名前').fill('E2E 旧データ編集済み');
+    await save.click();
+    await expect(page.getByRole('heading', { name: 'E2E 旧データ編集済み' })).toBeVisible();
+    await expect(page.locator('.spot-detail-facts')).toContainText('神奈川県');
+
+    await page.getByRole('link', { name: '編集する' }).click();
+    await location.fill('東京都内の変更地点');
+    await save.click();
+    await expect(page.locator('#spot-prefecture-error')).toContainText('東京都で始まっています');
+    await expect(prefecture).toHaveValue('神奈川県');
+    await prefecture.selectOption('東京都');
+    await save.click();
+    await expect(page.getByRole('heading', { name: 'E2E 旧データ編集済み' })).toBeVisible();
+    await expect(page.locator('.spot-detail-facts')).toContainText('東京都');
+  } finally {
+    await context.close();
+  }
 });
 
 test('釣り場を登録・編集・削除できる', async ({ page }) => {

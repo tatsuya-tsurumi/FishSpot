@@ -122,6 +122,20 @@ function renderSpotForm(req, res, options = {}) {
 module.exports.renderNewForm = renderSpotForm;
 module.exports.renderEditForm = renderSpotForm;
 module.exports.renderFormError = renderSpotForm;
+module.exports.validateLocationPrefecture = (req, res, next) => {
+  const { location, prefecture } = req.body.spot;
+  const saved = req.spot;
+  if (saved && location === saved.location?.trim() && prefecture === saved.prefecture) return next();
+
+  const inferred = prefectures.find(name => location.startsWith(name));
+  if (!inferred || inferred === prefecture) return next();
+
+  return renderSpotForm(req, res, {
+    status: 400,
+    fieldErrors: { prefecture: `所在地は${inferred}で始まっています。所在地と都道府県を確認してください。` },
+    message: '入力内容を確認してください。写真は必要に応じて選び直してください。'
+  });
+};
 module.exports.invalidSpot = (req, res, error) => {
   const fieldErrors = {};
   for (const detail of error.details) {

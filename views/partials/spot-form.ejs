@@ -1,4 +1,5 @@
 <% const editing = !!spot; %>
+<% block('head').append('<script defer src="/javascripts/spot-prefecture.js"></script>'); %>
 <section class="spot-form-banner" aria-labelledby="spot-form-title">
   <div class="site-container">
     <p lang="en"><%= editing ? 'EDIT A SPOT' : 'SHARE A SPOT' %></p>
@@ -6,13 +7,14 @@
   </div>
 </section>
 <div class="site-container spot-editor">
-  <form action="<%= editing ? '/spots/' + spot._id + '?_method=PUT' : '/spots' %>" method="post" enctype="multipart/form-data" class="stacked" data-spot-form>
+  <form action="<%= editing ? '/spots/' + spot._id + '?_method=PUT' : '/spots' %>" method="post" enctype="multipart/form-data" class="stacked" data-spot-form
+    <% if (editing) { %>data-saved-location="<%= spot.location %>" data-saved-prefecture="<%= spot.prefecture %>"<% } %>>
     <%- include('./csrf') %>
     <fieldset class="panel">
       <legend><span class="form-step" lang="en">STEP 01</span> 基本情報</legend>
       <%- include('./spot-field', { item: { key:'title', label:'釣り場の名前', max:100 }, value: fields.title, message: fieldErrors.title }) %>
       <%- include('./spot-field', { item: { key:'location', label:'所在地', max:200 }, value: fields.location, message: fieldErrors.location }) %>
-      <%- include('./spot-select', { key:'prefecture', label:'都道府県', options: prefectures.map(name => [name, name]), value: fields.prefecture, message: fieldErrors.prefecture }) %>
+      <%- include('./spot-select', { key:'prefecture', label:'都道府県', options: prefectures.map(name => [name, name]), value: fields.prefecture, message: fieldErrors.prefecture, statusId: 'spot-prefecture-status' }) %>
       <%- include('./spot-select', { key:'spotType', label:'釣り場の種類', options: Object.entries(spotTypes), value: fields.spotType, message: fieldErrors.spotType }) %>
       <div class="field-row" data-fish-editor data-max-tags="<%= fishSpeciesLimits.count %>">
         <label class="form-label" for="spot-fish">対象魚（任意）</label>

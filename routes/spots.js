@@ -76,7 +76,7 @@ async function prepareImages(req, res, next) {
 router.route('/')
   .get(spots.index)
   .post(isLoggedIn, receiveImages, validateForm(spotCreate, null, spots.invalidSpot),
-    prepareImages, guardWrite(spots.createSpot));
+    spots.validateLocationPrefecture, prepareImages, guardWrite(spots.createSpot));
 
 router.get('/new', isLoggedIn, spots.renderNewForm);
 router.post('/address-lookup', isLoggedIn, limitRequests(10, req => String(req.user._id)),
@@ -94,7 +94,7 @@ router.route('/:id')
   .get(validSpotId, spots.showSpot)
   .put(isLoggedIn, validSpotId, isAuthor, receiveImages,
     validateForm(spotUpdate, null, spots.invalidSpot),
-    prepareImages, guardWrite(spots.updateSpot))
+    spots.validateLocationPrefecture, prepareImages, guardWrite(spots.updateSpot))
   .delete(isLoggedIn, validSpotId, isAuthor, noFormFields, guardWrite(spots.deleteSpot));
 
 router.get('/:id/weather', validSpotId, limitRequests(60, undefined, { rolling: true }), spots.weather);

@@ -1,6 +1,7 @@
 const { randomUUID } = require('node:crypto');
 const mongoose = require('mongoose');
 const Spot = require('../../models/spot');
+const User = require('../../models/user');
 
 const dbName = `fishspot_e2e_${randomUUID().replaceAll('-', '')}`;
 // .env や親プロセスの接続先を使わず、この実行専用のローカルDBに固定する。
@@ -36,6 +37,10 @@ process.on('SIGINT', () => void stop(0));
 
 async function start() {
   await mongoose.connect(process.env.DB_URL);
+  const legacyOwner = await User.register(
+    new User({ username: 'prefecture-legacy', email: 'prefecture-legacy@example.com' }),
+    'FishSpot-e2e-test-only-2026'
+  );
   const galleryImages = [
     {
       url: 'https://res.cloudinary.com/fishspot-test/image/upload/gallery-portrait.png',
@@ -58,11 +63,13 @@ async function start() {
   ];
   // 12件を超える検索結果を用意し、ページ間の条件維持を確認する。
   await Spot.create(Array.from({ length: 13 }, (_, index) => ({
+    _id: index < 4 ? String(index + 1).padStart(24, '0') : undefined,
     title: `E2E [港] ${index + 1}`,
-    location: '神奈川県',
+    location: index === 12 ? '東京都内の旧データ検証地点' : '神奈川県',
     description: 'ページ切り替え用の検証データです。',
     prefecture: '神奈川県',
     spotType: 'port',
+    author: index === 12 ? legacyOwner._id : undefined,
     images: index <= galleryImages.length ? galleryImages.slice(0, index) : [],
     geometry: { type: 'Point', coordinates: [139.65, 35.41] },
   })));

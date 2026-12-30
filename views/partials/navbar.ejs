@@ -13,7 +13,7 @@
     <a class="site-brand" href="/" aria-label="FishSpot ホーム"><img src="/images/logo.png" width="1856" height="518" alt="FishSpot"></a>
     <nav class="desktop-nav" aria-label="メインナビゲーション">
       <% for (const item of links) { %>
-        <a class="<%= tab === item.key || (tab === 'home' && item.key === 'search') ? 'active' : '' %>" href="<%= item.href %>" <% if (tab === item.key) { %>aria-current="page"<% } %>><%= item.label %></a>
+        <a href="<%= item.href %>" <% if (tab === item.key) { %>class="active" aria-current="page"<% } %>><%= item.label %></a>
       <% } %>
     </nav>
     <div class="header-tools">

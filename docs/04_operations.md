@@ -19,7 +19,21 @@
 
 ## Phase 4-5-2 プレビュー認証とRender切り替え
 
-次の承認済みコミットをデプロイする段階で、運営者がRenderで以下を行う。現在の設定・デプロイには変更を加えていない。
+### 本番切り替え実績
+
+- ユーザー報告。Render Freeで `2fb9858bbc6fb5a8faf37349ac2b8caa241a042f` を手動デプロイした。対象コミット一致、Node.js 22.24.0、`npm ci` 正常終了、ビルド時のnpm監査は検出0件。ビルド・起動成功、MongoDB接続エラーなし、サービス状態はLive。Auto-DeployはOff。
+- `PREVIEW_AUTH_ENABLED=true`、Basic認証の資格情報は設定済み、Health Check Pathは `/healthz`。ユーザー確認では未認証の `/`・`/login`・`/register` が401、未認証の `/healthz` が200。Basic認証画面と認証後のトップ表示も期待どおり。
+- Render Eventsの表示時刻は初回 `f10506d` が2026年12月29日22:30、Basic認証付きの `2fb9858` が12月30日10:33。表示上の差は12時間3分。タイムゾーンと途中の停止有無は未確認。確認したビルド・起動ログでは、過去の第三者による登録・投稿・削除は判定できなかった。この履歴は未確認として追加ログ調査を終了した。
+- 運営者が管理画面でAtlasの `fishspot-production` のユーザー・釣り場と、Cloudinaryの同名フォルダの資産がすべて0件と確認した。事前照合後、ユーザーAの初回登録では画面表示とDB保存が一致しなかった。運営者がAtlasでAを削除して再登録したところ、登録と自動ログインは成功した。初回は連続クリックの可能性があるが、通信記録と削除前の情報がなく、根本原因は未確定。再登録済みのAを維持し、後続の書き込み検証は保留する。 [事前照合と登録手順](04_production_readiness.md#事前照合結果とユーザーaの登録)
+
+### 登録障害の確認
+
+- 登録処理の障害ログは `registration_failed` とリクエストID、分類済みコードのみ。 `account_save_failed` は保存結果を確認できない段階、`session_setup_failed` は保存確認後に自動ログインまたは完了表示のためのセッション保存が失敗した段階を示す。コードと発生時刻を照合する。個人情報、認証情報、DB例外の原文は記録しない。
+- 画面が登録完了を示し自動ログインできなかった場合は通常ログインへ進む。保存結果が不明な場合は再送前に運営者が対象IDの有無を照合する。再デプロイ後はBasic認証を有効にしたまま、承認済みの未使用テスト識別子で登録POSTが1件、トップへ遷移、自動ログイン、完了メッセージ、DBの一致1件を確認する。PC・スマートフォンではトップのナビゲーションに選択状態がないことも照合する。
+
+### 切り替え・解除手順
+
+以下は切り替え時の手順として保持する。
 
 1. Auto-DeployをOffのままにする。Environmentで `NODE_VERSION=22.24.0` を指定（切り替え直前に公式の最新22系を再確認）、`PREVIEW_AUTH_ENABLED=true` と検証専用の `PREVIEW_AUTH_USERNAME`・`PREVIEW_AUTH_PASSWORD` を登録し、**Save only** を選ぶ。Renderの `NODE_VERSION` はリポジトリの `.node-version` より優先する。秘密値はRender Environmentに直接入力する。 [Nodeの指定](https://render.com/docs/node-version)・[環境変数](https://render.com/docs/configure-environment-variables)
 2. Settingsの **Health Check Path** を `/` から `/healthz` に変更して、新コードの手動デプロイに合わせる。旧デプロイでは `/healthz` が404、新コードではBasic認証付きの `/` が未認証401になる。設定を個別に先行適用した場合は監視が一時失敗し得るため、移行中は検証を開始せず、設定・デプロイ結果をそろえて確認する。 [Renderのヘルスチェック](https://render.com/docs/health-checks)

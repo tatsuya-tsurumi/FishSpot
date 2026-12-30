@@ -76,18 +76,22 @@ for (const form of document.querySelectorAll('[data-spot-form]')) {
   });
 }
 
-for (const form of document.querySelectorAll('[data-account-change]')) {
+for (const form of document.querySelectorAll('[data-account-change], [data-register-form]')) {
   const submit = form.querySelector('button[type="submit"]');
+  const busyLabel = submit.dataset.busyLabel;
+  const initialLabel = submit.textContent;
   form.addEventListener('submit', event => {
     if (submit.disabled) {
       event.preventDefault();
       return;
     }
     submit.disabled = true;
+    if (busyLabel) submit.textContent = busyLabel;
     form.setAttribute('aria-busy', 'true');
   });
   window.addEventListener('pageshow', () => {
     submit.disabled = false;
+    if (busyLabel) submit.textContent = initialLabel;
     form.removeAttribute('aria-busy');
   });
 }

@@ -32,13 +32,17 @@ async function openSpot(page) {
   await expect(page.getByRole('heading', { name: tokyoSpot, exact: true })).toBeVisible();
 }
 
-async function register(page, username) {
-  await page.goto('/register');
+async function fillRegistration(page, username) {
   await page.locator('#username').fill(username);
   await page.locator('#email').fill(`${username}@example.com`);
   await page.locator('#password').fill(password);
   await page.locator('#passwordConfirmation').fill(password);
   await page.locator('#registration-consent').check();
+}
+
+async function register(page, username) {
+  await page.goto('/register');
+  await fillRegistration(page, username);
   await page.getByRole('button', { name: '無料登録', exact: true }).click();
   await expect(page.getByRole('button', { name: /^アカウント / })).toBeVisible();
 }
@@ -177,8 +181,14 @@ test('都道府県・釣り場名で検索し、ページ切り替えと地図�
 
 test('登録・ログアウト・ログインとログイン後の遷移', async ({ page }) => {
   const username = 'phase4-login';
+  await page.goto('/');
+  await expect(page.locator('.desktop-nav .active, .desktop-nav [aria-current]')).toHaveCount(0);
+  await expect(page.locator('.header-account').getByRole('link', { name: 'ログイン' })).toBeVisible();
   await register(page, username);
-  await expect(page).toHaveURL('/spots');
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('status').filter({ hasText: 'ユーザー登録が完了しました' })).toBeVisible();
+  await expect(page.locator('.desktop-nav .active, .desktop-nav [aria-current]')).toHaveCount(0);
+
   await logout(page);
 
   await page.goto('/login');
@@ -199,8 +209,79 @@ test('登録・ログアウト・ログインとログイン後の遷移', async
   await expect(page).toHaveURL('/login');
 });
 
+test('登録中は連続クリックとEnterを抑止し、入力エラーや戻る操作後に再送できる', async ({ page }) => {
+  let posts = 0;
+  let releasePost;
+  let registerHtml;
+  await page.route('**/register', async route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    posts++;
+    await new Promise(resolve => { releasePost = resolve; });
+    await route.fulfill({ status: 503, contentType: 'text/html; charset=utf-8', body: registerHtml });
+  });
+  for (const trigger of ['click', 'enter']) {
+    const before = posts;
+    const response = await page.goto('/register');
+    registerHtml = await response.text();
+    const submit = page.locator('[data-register-form] button[type="submit"]');
+    // 遷移が始まる前の状態を記録し、503画面で読み戻す。
+    await submit.evaluate(button => {
+      sessionStorage.removeItem('registration-submit-state');
+      document.addEventListener('submit', event => {
+        if (!event.defaultPrevented) {
+          sessionStorage.setItem('registration-submit-state', JSON.stringify([button.disabled, button.textContent]));
+        }
+      });
+    });
+    await submit.click(); // ネイティブの入力検証で送信されない。
+    await expect(submit).toBeEnabled();
+    expect(posts).toBe(before);
+    await fillRegistration(page, 'registration-fixture');
+    if (trigger === 'click') {
+      const button = await submit.boundingBox();
+      await page.mouse.dblclick(button.x + button.width / 2, button.y + button.height / 2);
+    } else {
+      await page.locator('#passwordConfirmation').focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Enter');
+    }
+    await expect.poll(() => posts).toBe(before + 1);
+    const failed = page.waitForResponse(response => response.request().method() === 'POST' && response.status() === 503);
+    releasePost();
+    await failed;
+    await expect(submit).toBeEnabled();
+    await expect(submit).toHaveText('無料登録');
+    expect(await page.evaluate(() => sessionStorage.getItem('registration-submit-state'))).toBe('[true,"登録中…"]');
+    await page.goBack();
+    await expect(submit).toBeEnabled();
+    await expect(submit).toHaveText('無料登録');
+    expect(posts).toBe(before + 1);
+  }
+});
+
+test('一覧と地図のヘッダーでは対応する項目だけを選択する', async ({ page }) => {
+  for (const [path, desktop, mobile] of [
+    ['/', null, null],
+    ['/spots/list', '釣り場を探す', '釣り場を探す'],
+    ['/spots', '地図', '地図で探す']
+  ]) {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(path);
+    const desktopSelected = page.locator('.desktop-nav .active[aria-current="page"]');
+    if (desktop) await expect(desktopSelected).toHaveText(desktop);
+    else await expect(page.locator('.desktop-nav .active, .desktop-nav [aria-current]')).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const menu = page.getByRole('navigation', { name: 'モバイルナビゲーション' });
+    await menu.getByRole('button', { name: 'メニュー' }).click();
+    await expect(menu.getByRole('link', { name: 'ログイン' })).toBeVisible();
+    const selected = menu.locator('[aria-current="page"]');
+    if (mobile) await expect(selected).toHaveText(mobile);
+    else await expect(selected).toHaveCount(0);
+  }
+});
+
 async function openNewSpotForm(page, username, title) {
-  // 投稿のテストでは登録後の地図を開かず、フォーム操作に絞る。
+  // 登録後のリダイレクトを追わず、投稿フォームの操作に絞る。
   const registerForm = await page.request.get('/register');
   expect(registerForm.ok()).toBeTruthy();
   const token = /name="_csrf" value="([a-f0-9]{64})"/.exec(await registerForm.text())?.[1];
@@ -323,6 +404,12 @@ test('レビューを投稿・削除できる', async ({ page }) => {
   await expect(review).toBeVisible();
   await review.getByRole('button', { name: 'レビューを削除' }).click();
   await expect(page.getByText('レビューはまだありません。')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const mobileMenu = page.getByRole('navigation', { name: 'モバイルナビゲーション' });
+  await mobileMenu.getByRole('button', { name: 'メニュー' }).click();
+  await expect(mobileMenu.getByText('phase4-review', { exact: true })).toBeVisible();
+  await expect(mobileMenu.locator('[aria-current]')).toHaveCount(0);
 });
 
 test('未ログインでも釣り場の不適切な情報を報告できる', async ({ page }) => {

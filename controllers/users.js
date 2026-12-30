@@ -1,5 +1,6 @@
 const Joi = require('joi');
 const passport = require('passport');
+const { randomUUID } = require('node:crypto');
 const User = require('../models/user');
 const AccountDeletion = require('../models/account-deletion');
 const { terms, privacy } = require('../legal-pages');
@@ -22,8 +23,12 @@ const login = Joi.object({
   username: Joi.string().max(1024).required(),
   password: Joi.string().max(1024).required()
 }).required();
-const duplicateMessage = '登録できませんでした。入力を確認してください。';
+const invalidRegistrationMessage = '登録内容を確認してください。すでにアカウントをお持ちの場合はログインしてください。';
 const loginMessage = 'ユーザー名またはパスワードが正しくありません。';
+
+function logRegistrationFailure(code) {
+  console.error(JSON.stringify({ event: 'registration_failed', requestId: randomUUID(), code }));
+}
 
 function renderRegistration(req, res, status = 200, message, consentError) {
   const fields = {};
@@ -43,11 +48,11 @@ module.exports.register = async (req, res) => {
     const consentError = error.details.some(detail => detail.path[0] === 'consent');
     if (consentError) return renderRegistration(req, res, 400, undefined, '利用規約とプライバシーポリシーへの同意が必要です。');
     return renderRegistration(req, res, 400, mismatched ? 'パスワード確認が一致しません。' :
-      '登録内容を確認してください。');
+      invalidRegistrationMessage);
   }
 
   const { username, email, password } = value;
-  const rejectRegistration = () => renderRegistration(req, res, 409, duplicateMessage);
+  const rejectRegistration = () => renderRegistration(req, res, 400, invalidRegistrationMessage);
   let user;
   try {
     if (await User.emailOwner(email)) return rejectRegistration();
@@ -55,15 +60,25 @@ module.exports.register = async (req, res) => {
       username, email, termsVersion: terms.version, privacyVersion: privacy.version, consentedAt: new Date()
     }), password);
   } catch (err) {
-    if (err.code === 11000 || err.name === 'UserExistsError') return rejectRegistration();
-    if (err.name === 'ValidationError') {
-      return renderRegistration(req, res, 400, duplicateMessage);
+    if (err.code === 11000 || err.name === 'UserExistsError' || err.name === 'ValidationError') {
+      return rejectRegistration();
     }
-    throw err;
+    logRegistrationFailure('account_save_failed');
+    return renderRegistration(req, res, 503, '登録の完了を確認できませんでした。再登録の前にログインをお試しください。');
   }
-  await establishSession(req, user);
-  req.flash('success', 'ユーザー登録が完了しました');
-  res.redirect('/spots');
+  try {
+    await establishSession(req, user);
+    req.flash('success', 'ユーザー登録が完了しました');
+    await new Promise((resolve, reject) => req.session.save(error => error ? reject(error) : resolve()));
+  } catch {
+    logRegistrationFailure('session_setup_failed');
+    // Suppress any automatic session save or Set-Cookie on the fallback response.
+    req.session = null;
+    req.app.locals.clearSessionCookie(res);
+    res.locals.currentUser = null;
+    return res.status(503).render('users/registration-complete', { pageTitle: '登録完了' });
+  }
+  res.redirect('/');
 };
 
 module.exports.renderLogin = (req, res) => {

@@ -12,7 +12,7 @@
     <p class="auth-description">アカウントを作成して、釣り場の投稿やレビューをはじめましょう。</p>
   </header>
   <section class="auth-content" aria-labelledby="auth-title">
-    <form action="/register" method="post">
+    <form action="/register" method="post" data-register-form>
       <%- include('../partials/csrf') %>
       <div class="field-row">
         <label class="form-label" for="username">ユーザー名</label>
@@ -34,7 +34,7 @@
         <p class="form-text mb-0" id="consent-help">規約とプライバシーポリシーは別のタブで開きます。</p>
         <% if (consentError) { %><p class="invalid-feedback d-block" id="consent-error"><%= consentError %></p><% } %>
       </div>
-      <button class="btn btn-primary w-100" type="submit">無料登録</button>
+      <button class="btn btn-primary w-100" type="submit" data-busy-label="登録中…">無料登録</button>
     </form>
     <p class="auth-alternate">すでにアカウントをお持ちの方は <a href="/login">ログイン</a></p>
   </section>

@@ -236,7 +236,7 @@ module.exports.updateSpot = async (req, res) => {
   }
   if (!result.matchedCount) {
     await deleteImages(added);
-    return res.status(409).send('スポットが変更されました。編集画面を開き直してください。');
+    return renderError(res, 409, 'スポットが変更されました。編集画面を開き直してください。');
   }
 
   const cleanedUp = await deleteImages(removed);
@@ -250,7 +250,7 @@ module.exports.deleteSpot = async (req, res) => {
     $set: { deletionPending: true },
     $inc: { __v: 1 }
   }, { returnDocument: 'after' });
-  if (!spot) return res.status(409).send('スポットが変更されました。画面を開き直してください。');
+  if (!spot) return renderError(res, 409, 'スポットが変更されました。画面を開き直してください。');
 
   if (spot.reviews.length) await Review.deleteMany({ _id: { $in: spot.reviews } });
   let deleted;
@@ -263,7 +263,7 @@ module.exports.deleteSpot = async (req, res) => {
     }
     throw error;
   }
-  if (!deleted) return res.status(409).send('スポットが変更されました。画面を開き直してください。');
+  if (!deleted) return renderError(res, 409, 'スポットが変更されました。画面を開き直してください。');
 
   const cleanedUp = await deleteImages(deleted.images);
   req.flash(cleanedUp ? 'success' : 'error', cleanedUp ? '削除が完了しました' : 'スポットを削除しましたが、一部の写真を削除できませんでした');

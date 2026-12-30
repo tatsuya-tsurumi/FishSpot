@@ -91,6 +91,30 @@ test('トップ・一覧・地図・詳細を閲覧できる', async ({ page }) 
   expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
 });
 
+test('ブラウザー用エラー画面が実際のステータスと戻り先を表示する', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [url, status, title] of [
+    ['/spots/list?prefecture=invalid', 400, '検索条件を確認してください。'],
+    ['/spots/address-lookup', 400, 'スポットIDが無効です。'],
+    ['/fishspot-test-missing-page', 404, 'ページが見つかりませんでした。']
+  ]) {
+    const response = await page.goto(url);
+    expect(response.status()).toBe(status);
+    await expect(page.getByText(`HTTP ${status}`)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+    await expect(page.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/');
+    await expect(page.getByRole('link', { name: '釣り場一覧を見る' })).toHaveAttribute('href', '/spots/list');
+  }
+
+  const address = await page.request.post('/spots/address-lookup', { form: { address: '検証用' } });
+  expect(address.status()).toBe(403);
+  expect(await address.text()).toBe('フォームを開き直してから、もう一度お試しください。');
+
+  const weather = await page.request.get('/spots/invalid/weather');
+  expect(weather.status()).toBe(400);
+  expect(await weather.text()).toBe('スポットIDが無効です。');
+});
+
 test('詳細で今日・明日の天気を表示し、取得失敗時も閲覧できる', async ({ page }) => {
   let requests = 0;
   const slots = Array.from({ length: 8 }, (_, index) => ({

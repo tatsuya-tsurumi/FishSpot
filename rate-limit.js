@@ -1,9 +1,11 @@
+const { renderBrowserError } = require('./render-error');
+
 const windowMs = 15 * 60 * 1000;
 const maxKeys = 10000;
 
 function reject(res, remainingMs) {
   res.set('Retry-After', String(Math.ceil(remainingMs / 1000)));
-  return res.status(429).send('試行回数が上限に達しました。時間をおいて再度お試しください。');
+  return renderBrowserError(res, 429, '試行回数が上限に達しました。時間をおいて再度お試しください。');
 }
 
 function rollingRequests(limit, keyFor) {

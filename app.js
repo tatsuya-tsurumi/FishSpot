@@ -154,6 +154,12 @@ app.use(methodOverride(req => {
   const method = req.query._method;
   if (method === 'PUT' || method === 'DELETE') return method;
 }, { methods: ['POST'] }));
+app.use((req, res, next) => {
+  const addressLookup = req.method === 'POST' && /^\/spots\/address-lookup\/?$/i.test(req.path);
+  const weather = (req.method === 'GET' || req.method === 'HEAD') && /^\/spots\/[^/]+\/weather\/?$/i.test(req.path);
+  res.locals.apiEndpoint = addressLookup || weather;
+  next();
+});
 app.use(session(sessionConfig));
 app.use(protectForms);
 app.use(flash());

@@ -7,6 +7,7 @@ const { verifyFormToken } = require('../csrf');
 const { spotCreate, spotUpdate, addressLookup, validateForm, noFormFields } = require('../validation');
 const limitRequests = require('../rate-limit');
 const lookupAddress = require('../address-lookup');
+const renderError = require('../render-error');
 const { fishSpeciesLimits } = require('../spot-fields');
 const { maxImages, prepareSpotImage } = require('../spot-images');
 
@@ -29,7 +30,8 @@ let receivingImages = false;
 let processingImages = false;
 
 function imageUploadBusy(res) {
-  return res.set('Retry-After', '2').status(503).send('写真の処理中です。少し待ってから再度お試しください。');
+  res.set('Retry-After', '2');
+  return renderError(res, 503, '写真の処理中です。少し待ってから再度お試しください。');
 }
 
 function receiveImages(req, res, next) {

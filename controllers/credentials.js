@@ -4,6 +4,7 @@ const AccountDeletion = require('../models/account-deletion');
 const { username, email, newPassword } = require('../validation');
 const { beginExclusiveWrite } = require('../write-gate');
 const { removeUserSessions } = require('../session-store');
+const renderError = require('../render-error');
 
 const currentPassword = Joi.string().max(1024).required();
 const schemas = {
@@ -75,7 +76,7 @@ function change(mode) {
       const filter = User.sessionFilter(req.session.passport?.user);
       const account = filter && await User.findOne(filter).select('username email +hash +salt');
       if (!account) return res.redirect(303, '/login');
-      if (await AccountDeletion.exists({ _id: account._id })) return res.status(403).send('退会手続き中は変更できません。');
+      if (await AccountDeletion.exists({ _id: account._id })) return renderError(res, 403, '退会手続き中は変更できません。');
 
       const id = String(account._id);
       const now = Date.now();

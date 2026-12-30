@@ -1,7 +1,8 @@
 const { randomBytes, timingSafeEqual } = require('node:crypto');
+const { renderBrowserError } = require('./render-error');
 
 function reject(res) {
-  return res.status(403).send('フォームを開き直してから、もう一度お試しください。');
+  return renderBrowserError(res, 403, 'フォームを開き直してから、もう一度お試しください。');
 }
 
 function verifyFormToken(req, res, next) {
@@ -31,7 +32,7 @@ function protectForms(req, res, next) {
   } else if (!req.get('Content-Type') || req.is('application/x-www-form-urlencoded')) {
     return verifyFormToken(req, res, next);
   }
-  return res.status(415).send('この送信形式には対応していません。');
+  return renderBrowserError(res, 415, 'この送信形式には対応していません。');
 }
 
 module.exports = { protectForms, verifyFormToken };

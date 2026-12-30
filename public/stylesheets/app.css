@@ -226,6 +226,10 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
 .account-row-danger strong, .account-row-danger .account-row-icon, .account-row-danger .account-row-end { color: var(--danger); }
 .account-security-note { padding-top: 10px; margin-top: 2px; }
 .error-panel { max-width: 620px; margin: clamp(12px, 7vw, 64px) auto; }
+.site-error-panel { width: min(100% - 32px, 620px); padding: clamp(24px, 5vw, 48px); }
+.site-error-status { color: var(--forest); font-size: clamp(1.25rem, 4vw, 1.75rem); font-weight: 650; }
+.site-error-panel h1 { font-size: clamp(1.375rem, 3.5vw, 2rem); }
+.site-error-panel .actions { margin-top: 24px; }
 [hidden] { display: none !important; }
 @media (max-width: 991.98px) {
   .desktop-nav, .header-account, .desktop-menu { display: none; }

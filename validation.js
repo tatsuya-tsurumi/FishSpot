@@ -1,4 +1,5 @@
 const Joi = require('joi');
+const { renderBrowserError } = require('./render-error');
 const { prefectures, spotTypes, fishSpeciesLimits } = require('./spot-fields');
 
 const username = Joi.string().trim().min(3).max(30).pattern(/^[\p{L}\p{N}_-]+$/u).required();
@@ -53,14 +54,14 @@ const spotSearch = Joi.object({
 function validateForm(schema, message, onError) {
   return (req, res, next) => {
     const { error, value } = schema.validate(req.body, { abortEarly: !onError });
-    if (error) return onError ? onError(req, res, error) : res.status(400).send(message);
+    if (error) return onError ? onError(req, res, error) : renderBrowserError(res, 400, message);
     req.body = value;
     next();
   };
 }
 
 function noFormFields(req, res, next) {
-  if (Object.keys(req.body || {}).length) return res.status(400).send('入力を確認してください。');
+  if (Object.keys(req.body || {}).length) return renderBrowserError(res, 400, '入力を確認してください。');
   next();
 }
 

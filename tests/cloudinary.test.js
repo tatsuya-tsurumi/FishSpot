@@ -133,7 +133,11 @@ test('replacement deletes the previous image only after the DB update succeeds',
         files: [file], body: { spot: { latitude: 35, longitude: 140 }, deleteImages: [previous.filename] },
         flash: t.mock.fn()
       };
-      const res = { redirect: t.mock.fn(), status: t.mock.fn(() => res), send: t.mock.fn() };
+      const res = {
+        req: { method: 'PUT' }, redirect: t.mock.fn(), status: t.mock.fn(() => res),
+        set: t.mock.fn(() => res), send: t.mock.fn(),
+        render: t.mock.fn((_view, _data, done) => done(null, '<html>fixture</html>'))
+      };
       const write = t.mock.method(Spot, 'updateOne', async () => {
         assert.deepEqual(deleted, []);
         return { matchedCount };
@@ -144,7 +148,12 @@ test('replacement deletes the previous image only after the DB update succeeds',
         [retained.filename, newId]);
       assert.deepEqual(deleted.map(asset => asset.id), [matchedCount ? previous.filename : newId]);
       if (matchedCount) assert.deepEqual(res.redirect.mock.calls[0].arguments, ['/spots/spot']);
-      else assert.deepEqual(res.status.mock.calls[0].arguments, [409]);
+      else {
+        assert.deepEqual(res.status.mock.calls[0].arguments, [409]);
+        const [view, data] = res.render.mock.calls[0].arguments;
+        assert.equal(view, 'error');
+        assert.equal(data.message, 'スポットが変更されました。編集画面を開き直してください。');
+      }
     });
   }
 });

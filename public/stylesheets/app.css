@@ -202,6 +202,9 @@ fieldset legend { color: var(--forest); font-weight: 700; font-size: 1.25rem; ma
 .password-group, .fish-entry { display: flex; gap: 8px; }
 .password-group .form-control, .fish-entry .form-control { min-width: 0; }
 .password-group .btn, .fish-entry .btn { flex: none; }
+.password-group .password-toggle { min-width: 44px; min-height: 44px; padding-inline: 10px; }
+.password-toggle[aria-pressed="false"] .password-toggle-hide,
+.password-toggle[aria-pressed="true"] .password-toggle-show { display: none; }
 .account-shell { width: min(100%, 560px); margin-inline: auto; }
 .account-shell > h1 { margin-bottom: 14px; }
 .account-panel { padding: 16px; }

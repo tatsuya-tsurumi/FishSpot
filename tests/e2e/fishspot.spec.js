@@ -263,6 +263,62 @@ test('登録中は連続クリックとEnterを抑止し、入力エラーや戻
   }
 });
 
+test('登録とログインのパスワードは欄ごとに切り替えられ、フォームを送信しない', async ({ page }) => {
+  const posts = [];
+  await page.route(/\/(?:register|login)$/, route => {
+    if (route.request().method() !== 'POST') return route.continue();
+    posts.push(route.request().method());
+    return route.abort();
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/register');
+  await fillRegistration(page, 'password-toggle-fixture');
+  const input = page.locator('#password');
+  const confirmation = page.locator('#passwordConfirmation');
+  const show = page.getByRole('button', { name: 'パスワード（15〜128文字）の表示切替' });
+  const showConfirmation = page.getByRole('button', { name: 'パスワード確認の表示切替' });
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(confirmation).toHaveAttribute('type', 'password');
+  await expect(input).toHaveAttribute('autocomplete', 'new-password');
+  await expect(input).toHaveAttribute('minlength', '15');
+  await expect(confirmation).toHaveAttribute('required', '');
+  await expect(show.locator('.password-toggle-show')).toBeVisible();
+  await expect(show.locator('.password-toggle-hide')).toBeHidden();
+  await input.focus();
+  await page.keyboard.press('Tab');
+  await expect(show).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(input).toHaveAttribute('type', 'text');
+  await expect(confirmation).toHaveAttribute('type', 'password');
+  await expect(show).toHaveAttribute('aria-pressed', 'true');
+  await expect(show.locator('.password-toggle-hide')).toBeVisible();
+  await expect(show.locator('.password-toggle-show')).toBeHidden();
+  await showConfirmation.click();
+  await show.press('Space');
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(confirmation).toHaveAttribute('type', 'text');
+  await showConfirmation.click();
+  await expect(confirmation).toHaveAttribute('type', 'password');
+  await expect(input).toHaveValue(password);
+  await expect(confirmation).toHaveValue(password);
+  await expect(page.locator('form[action="/register"] button[type="submit"]')).toBeEnabled();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/login');
+  await page.locator('#username').fill('password-toggle-fixture');
+  await input.fill(password);
+  const loginToggle = page.getByRole('button', { name: 'パスワードの表示切替' });
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(input).toHaveAttribute('autocomplete', 'current-password');
+  await loginToggle.click();
+  await expect(input).toHaveAttribute('type', 'text');
+  await loginToggle.click();
+  await expect(input).toHaveAttribute('type', 'password');
+  await expect(input).toHaveValue(password);
+  await expect(page.locator('form[action="/login"] button[type="submit"]')).toBeEnabled();
+  expect(posts).toHaveLength(0);
+});
+
 test('一覧と地図のヘッダーでは対応する項目だけを選択する', async ({ page }) => {
   for (const [path, desktop, mobile] of [
     ['/', null, null],
@@ -471,7 +527,13 @@ test('アカウントを削除すると同じ認証情報ではログインで�
   for (const mode of ['username', 'email', 'password']) {
     const form = await page.request.get('/account/' + mode);
     expect(form.status()).toBe(200);
-    expect(await form.text()).toContain('data-busy-label="変更中…"');
+    const html = await form.text();
+    expect(html).toContain('data-busy-label="変更中…"');
+    expect(html).toContain('aria-controls="currentPassword" aria-pressed="false"');
+    if (mode === 'password') {
+      expect(html).toContain('aria-controls="newPassword" aria-pressed="false"');
+      expect(html).toContain('aria-controls="passwordConfirmation" aria-pressed="false"');
+    }
   }
   await page.getByRole('button', { name: /^アカウント / }).click();
   await page.getByRole('link', { name: 'アカウント設定' }).click();
@@ -482,6 +544,15 @@ test('アカウントを削除すると同じ認証情報ではログインで�
     if (request.method() === 'POST' && new URL(request.url()).pathname === '/account/delete') deletionPosts.push(request);
   });
   await page.getByLabel('現在のパスワード', { exact: true }).fill(password);
+  const currentPassword = page.locator('#password');
+  const toggle = page.getByRole('button', { name: '現在のパスワードの表示切替' });
+  await expect(currentPassword).toHaveAttribute('type', 'password');
+  await toggle.click();
+  await expect(currentPassword).toHaveAttribute('type', 'text');
+  await toggle.click();
+  await expect(currentPassword).toHaveAttribute('type', 'password');
+  await expect(currentPassword).toHaveValue(password);
+  expect(deletionPosts).toHaveLength(0);
   await page.locator('#deletion-consent').check();
   const confirm = page.getByRole('button', { name: '最終確認へ' });
   const dialog = page.getByRole('dialog');

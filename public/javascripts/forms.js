@@ -1,11 +1,15 @@
 for (const button of document.querySelectorAll('[data-password-toggle]')) {
   const input = document.getElementById(button.getAttribute('aria-controls'));
-  button.hidden = false;
-  button.addEventListener('click', () => {
-    const visible = input.type === 'password';
+  function setPasswordVisible(visible) {
     input.type = visible ? 'text' : 'password';
     button.setAttribute('aria-pressed', String(visible));
-    button.textContent = visible ? '非表示' : '表示';
+    button.title = visible ? 'パスワードを非表示' : 'パスワードを表示';
+  }
+
+  button.hidden = false;
+  button.addEventListener('click', () => setPasswordVisible(input.type === 'password'));
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) setPasswordVisible(false);
   });
 }
 

@@ -24,8 +24,8 @@
         <input type="email" class="form-control" id="email" name="email" maxlength="254" autocomplete="email" value="<%= fields.email %>" aria-describedby="email-help" required>
         <p class="form-text" id="email-help">メールアドレスは他の利用者には公開されません。</p>
       </div>
-      <%- include('../partials/password-field', { id:'password', label:'パスワード（15〜128文字）', autocomplete:'new-password', min:15, max:128 }) %>
-      <%- include('../partials/password-field', { id:'passwordConfirmation', label:'パスワード確認', autocomplete:'new-password', min:15, max:128 }) %>
+      <%- include('../partials/password-field', { id:'password', label:'パスワード（15〜128文字）', autocomplete:'new-password', min:15, max:128, toggle:true }) %>
+      <%- include('../partials/password-field', { id:'passwordConfirmation', label:'パスワード確認', autocomplete:'new-password', min:15, max:128, toggle:true }) %>
       <div class="form-check mb-2 auth-consent">
         <input class="form-check-input<%= consentError ? ' is-invalid' : '' %>" type="checkbox" id="registration-consent" name="consent" value="yes"
           aria-describedby="consent-help<%= consentError ? ' consent-error' : '' %>" <% if (consentError) { %>aria-invalid="true"<% } %>

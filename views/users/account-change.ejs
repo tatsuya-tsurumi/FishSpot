@@ -11,7 +11,7 @@
     <%- include('../partials/account-navigation', { active: mode === 'password' ? 'password' : 'details' }) %>
     <div class="account-body">
       <a class="text-link" href="/account/details">← アカウント情報の変更に戻る</a>
-      <form class="panel" method="post" action="/account/<%= mode %>" data-account-change>
+      <form class="panel" method="post" action="/account/<%= mode %>">
         <%- include('../partials/csrf') %>
         <p class="alert alert-info">変更すると、すべての端末で再ログインが必要になります。</p>
         <% if (mode === 'username') { %>
@@ -40,7 +40,7 @@
           <%- include('../partials/password-field', { id: 'passwordConfirmation', label: '新しいパスワード（確認）', autocomplete: 'new-password', min: 15, max: 128, fieldError: fields.passwordConfirmation, toggle: true }) %>
         <% } %>
         <div class="actions">
-          <button type="submit" class="btn btn-primary">変更する</button>
+          <button type="submit" class="btn btn-primary" data-busy-label="変更中…">変更する</button>
           <a class="btn btn-outline-primary" href="/account/details">キャンセル</a>
         </div>
       </form>

@@ -109,7 +109,7 @@
             <div class="modal-footer">
               <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">キャンセル</button>
               <form action="/spots/<%= spot._id %>?_method=DELETE" method="post">
-                <%- include('../partials/csrf') %><button type="submit" class="btn btn-danger">削除する</button>
+                <%- include('../partials/csrf') %><button type="submit" class="btn btn-danger" data-busy-label="削除中…">削除する</button>
               </form>
             </div>
           </div></div>
@@ -135,7 +135,7 @@
             </div>
           </fieldset>
           <div class="field-row"><label class="form-label" for="review-body">コメント</label><textarea class="form-control" name="review[body]" id="review-body" maxlength="1000" rows="3" required></textarea></div>
-          <button type="submit" class="btn btn-primary">レビューを投稿する</button>
+          <button type="submit" class="btn btn-primary" data-busy-label="投稿中…">レビューを投稿する</button>
         </form>
       <% } else { %><p><a href="/login">ログイン</a>するとレビューを投稿できます。</p><% } %>
       <% if (!spot.reviews.length) { %><p class="empty-state">レビューはまだありません。</p><% } %>
@@ -149,7 +149,7 @@
           <p class="description"><%= review.body %></p>
           <% if (currentUser && review.author?._id.equals(currentUser._id)) { %>
             <form action="/spots/<%= spot._id %>/reviews/<%= review._id %>?_method=DELETE" method="post">
-              <%- include('../partials/csrf') %><button type="submit" class="btn btn-outline-danger">レビューを削除</button>
+              <%- include('../partials/csrf') %><button type="submit" class="btn btn-outline-danger" data-busy-label="削除中…">レビューを削除</button>
             </form>
           <% } %>
         </article>

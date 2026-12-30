@@ -81,7 +81,7 @@
       <p class="mb-0">釣り禁止・立入禁止の区域や、許可のない私有地は投稿できません。写真はご自身で撮影したものなど、掲載する権利のあるものを使用してください。</p>
     </aside>
     <div class="actions">
-      <button class="btn btn-primary" type="submit"><%= editing ? '変更を保存する' : '釣り場を投稿する' %></button>
+      <button class="btn btn-primary" type="submit" data-busy-label="<%= editing ? '保存中…' : '投稿中…' %>"><%= editing ? '変更を保存する' : '釣り場を投稿する' %></button>
       <a class="btn btn-outline-primary" href="<%= editing ? '/spots/' + spot._id : '/spots/list' %>">キャンセル</a>
     </div>
   </form>

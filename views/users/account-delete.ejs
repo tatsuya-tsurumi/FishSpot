@@ -33,7 +33,7 @@
               <div class="modal-body">削除を開始すると取り消せません。</div>
               <div class="modal-footer">
                 <button class="btn btn-outline-primary" type="button" data-bs-dismiss="modal">戻る</button>
-                <button class="btn btn-danger" type="submit"><%= deletionPending ? '退会を再試行する' : 'アカウントを削除する' %></button>
+                <button class="btn btn-danger" type="submit" data-busy-label="削除中…"><%= deletionPending ? '退会を再試行する' : 'アカウントを削除する' %></button>
               </div>
             </div></div>
           </div>

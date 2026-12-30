@@ -50,12 +50,16 @@ async function register(page, username) {
 async function submitLogin(page, username) {
   await page.locator('#username').fill(username);
   await page.locator('#password').fill(password);
-  await page.getByRole('button', { name: 'ログイン', exact: true }).click();
+  const submit = page.getByRole('button', { name: 'ログイン', exact: true });
+  await expect(submit).toHaveAttribute('data-busy-label', 'ログイン中…');
+  await submit.click();
 }
 
 async function logout(page) {
   await page.getByRole('button', { name: /^アカウント / }).click();
-  await page.getByRole('button', { name: 'ログアウト', exact: true }).click();
+  const submit = page.getByRole('button', { name: 'ログアウト', exact: true });
+  await expect(submit).toHaveAttribute('data-busy-label', 'ログアウト中…');
+  await submit.click();
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('status').filter({ hasText: 'ログアウトしました' })).toBeVisible();
   await expect(page.locator('.header-account').getByRole('link', { name: 'ログイン' })).toBeVisible();
@@ -223,7 +227,7 @@ test('登録中は連続クリックとEnterを抑止し、入力エラーや戻
     const before = posts;
     const response = await page.goto('/register');
     registerHtml = await response.text();
-    const submit = page.locator('[data-register-form] button[type="submit"]');
+    const submit = page.locator('form[action="/register"] button[type="submit"]');
     // 遷移が始まる前の状態を記録し、503画面で読み戻す。
     await submit.evaluate(button => {
       sessionStorage.removeItem('registration-submit-state');
@@ -277,6 +281,32 @@ test('一覧と地図のヘッダーでは対応する項目だけを選択す�
     const selected = menu.locator('[aria-current="page"]');
     if (mobile) await expect(selected).toHaveText(mobile);
     else await expect(selected).toHaveCount(0);
+  }
+});
+
+test('通信切断・タイムアウト後は自動再送せず登録画面を開き直せる', async ({ page }) => {
+  let posts = 0;
+  for (const [width, failure] of [[1280, 'connectionreset'], [390, 'timedout']]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.route('**/register', async route => {
+      if (route.request().method() !== 'POST') return route.continue();
+      posts++;
+      await route.abort(failure);
+    });
+    await page.goto('/register');
+    await fillRegistration(page, 'registration-network-fixture');
+    const failed = page.waitForEvent('requestfailed', request => request.method() === 'POST' &&
+      new URL(request.url()).pathname === '/register');
+    const errorPage = page.waitForEvent('framenavigated', frame => frame === page.mainFrame());
+    const before = posts;
+    await page.getByRole('button', { name: '無料登録', exact: true }).click({ noWaitAfter: true });
+    const request = await failed;
+    expect(request.failure().errorText).toMatch(failure === 'timedout' ? /ERR_TIMED_OUT/ : /ERR_CONNECTION_RESET/);
+    await errorPage;
+    await page.goto('/register');
+    await expect(page.getByRole('button', { name: '無料登録', exact: true })).toBeEnabled();
+    expect(posts).toBe(before + 1);
+    await page.unroute('**/register');
   }
 });
 
@@ -348,7 +378,9 @@ test('地図・住所検索で位置を指定し、入力エラー後も座標�
   // サーバー側の検証エラーで再表示されても選択位置を保持する。
   await page.locator('#spot-title').clear();
   await page.locator('[data-spot-form]').evaluate(form => { form.noValidate = true; });
-  await page.getByRole('button', { name: '釣り場を投稿する', exact: true }).click();
+  const create = page.getByRole('button', { name: '釣り場を投稿する', exact: true });
+  await expect(create).toHaveAttribute('data-busy-label', '投稿中…');
+  await create.click();
   await expect(page.getByText('釣り場の名前を1〜100文字で入力してください。')).toBeVisible();
   await expect(longitude).toHaveValue('139.8');
   await expect(latitude).toHaveValue('35.6');
@@ -380,7 +412,9 @@ test('釣り場を登録・編集・削除できる', async ({ page }) => {
   const editedLongitude = await longitude.inputValue();
   const editedLatitude = await latitude.inputValue();
   expect([editedLongitude, editedLatitude]).not.toEqual([savedLongitude, savedLatitude]);
-  await page.getByRole('button', { name: '変更を保存する' }).click();
+  const update = page.getByRole('button', { name: '変更を保存する' });
+  await expect(update).toHaveAttribute('data-busy-label', '保存中…');
+  await update.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(editedTitle);
   await page.getByRole('link', { name: '編集する' }).click();
   await expect(longitude).toHaveValue(editedLongitude);
@@ -388,7 +422,9 @@ test('釣り場を登録・編集・削除できる', async ({ page }) => {
   await page.goto(spotUrl);
 
   await page.getByRole('button', { name: '削除する', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: '削除する', exact: true }).click();
+  const remove = page.getByRole('dialog').getByRole('button', { name: '削除する', exact: true });
+  await expect(remove).toHaveAttribute('data-busy-label', '削除中…');
+  await remove.click();
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('status').filter({ hasText: '削除が完了しました' })).toBeVisible();
   expect((await page.request.get(spotUrl)).status()).toBe(404);
@@ -399,10 +435,14 @@ test('レビューを投稿・削除できる', async ({ page }) => {
   await register(page, 'phase4-review');
   await openSpot(page);
   await page.getByLabel('コメント').fill(comment);
-  await page.getByRole('button', { name: 'レビューを投稿する' }).click();
+  const publish = page.getByRole('button', { name: 'レビューを投稿する' });
+  await expect(publish).toHaveAttribute('data-busy-label', '投稿中…');
+  await publish.click();
   const review = page.getByRole('article').filter({ hasText: comment });
   await expect(review).toBeVisible();
-  await review.getByRole('button', { name: 'レビューを削除' }).click();
+  const remove = review.getByRole('button', { name: 'レビューを削除' });
+  await expect(remove).toHaveAttribute('data-busy-label', '削除中…');
+  await remove.click();
   await expect(page.getByText('レビューはまだありません。')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -418,7 +458,9 @@ test('未ログインでも釣り場の不適切な情報を報告できる', as
   await page.getByRole('link', { name: 'この釣り場の情報を報告する' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('不適切な情報を報告する');
   await page.getByRole('radio', { name: '釣り場の情報が間違っている' }).check();
-  await page.getByRole('button', { name: '報告する', exact: true }).click();
+  const submit = page.getByRole('button', { name: '報告する', exact: true });
+  await expect(submit).toHaveAttribute('data-busy-label', '送信中…');
+  await submit.click();
   await expect(page).toHaveURL(spotUrl);
   await expect(page.getByText('報告を受け付けました。', { exact: false })).toBeVisible();
 });
@@ -426,14 +468,37 @@ test('未ログインでも釣り場の不適切な情報を報告できる', as
 test('アカウントを削除すると同じ認証情報ではログインできない', async ({ page }) => {
   const username = 'phase4-delete';
   await register(page, username);
+  for (const mode of ['username', 'email', 'password']) {
+    const form = await page.request.get('/account/' + mode);
+    expect(form.status()).toBe(200);
+    expect(await form.text()).toContain('data-busy-label="変更中…"');
+  }
   await page.getByRole('button', { name: /^アカウント / }).click();
   await page.getByRole('link', { name: 'アカウント設定' }).click();
   await page.getByRole('link', { name: 'アカウントの削除', exact: false }).click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const deletionPosts = [];
+  page.on('request', request => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/account/delete') deletionPosts.push(request);
+  });
   await page.getByLabel('現在のパスワード', { exact: true }).fill(password);
   await page.locator('#deletion-consent').check();
-  await page.getByRole('button', { name: '最終確認へ' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'アカウントを削除する' }).click();
+  const confirm = page.getByRole('button', { name: '最終確認へ' });
+  const dialog = page.getByRole('dialog');
+  await page.getByLabel('現在のパスワード', { exact: true }).press('Enter');
+  await expect(confirm).toBeVisible();
+  expect(deletionPosts).toHaveLength(0);
+  await confirm.click();
+  await dialog.getByRole('button', { name: '戻る' }).click();
+  await expect(dialog).toBeHidden();
+  expect(deletionPosts).toHaveLength(0);
+  await confirm.click();
+  const remove = dialog.getByRole('button', { name: 'アカウントを削除する' });
+  await expect(remove).toBeEnabled();
+  await expect(remove).toHaveAttribute('data-busy-label', '削除中…');
+  await remove.dblclick();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('アカウントを削除しました');
+  expect(deletionPosts).toHaveLength(1);
 
   await page.goto('/login');
   await submitLogin(page, username);

@@ -13,9 +13,7 @@ for (const form of document.querySelectorAll('[data-spot-form]')) {
   const input = form.querySelector('[data-photo-input]');
   const output = form.querySelector('[data-photo-previews]');
   const status = form.querySelector('[data-photo-status]');
-  const submit = form.querySelector('[type="submit"]');
   let urls = [];
-  let submitting = false;
 
   function renderPreviews() {
     urls.forEach(url => URL.revokeObjectURL(url));
@@ -56,42 +54,35 @@ for (const form of document.querySelectorAll('[data-spot-form]')) {
   }
 
   input.addEventListener('change', renderPreviews);
-  form.addEventListener('submit', event => {
-    if (submitting) {
-      event.preventDefault();
-      return;
-    }
-    submitting = true;
-    submit.disabled = true;
-    submit.dataset.initialLabel ||= submit.textContent;
-    submit.textContent = '保存中…';
-    form.setAttribute('aria-busy', 'true');
-  });
-  window.addEventListener('pageshow', () => {
-    submitting = false;
-    submit.disabled = false;
-    if (submit.dataset.initialLabel) submit.textContent = submit.dataset.initialLabel;
-    form.removeAttribute('aria-busy');
-    renderPreviews();
-  });
+  window.addEventListener('pageshow', renderPreviews);
 }
 
-for (const form of document.querySelectorAll('[data-account-change], [data-register-form]')) {
-  const submit = form.querySelector('button[type="submit"]');
-  const busyLabel = submit.dataset.busyLabel;
+for (const submit of document.querySelectorAll('button[type="submit"][data-busy-label]')) {
+  const form = submit.form;
+  const confirmation = submit.closest('.modal');
   const initialLabel = submit.textContent;
+  let submitting = false;
+
   form.addEventListener('submit', event => {
-    if (submit.disabled) {
+    // An implicit submit must not skip the confirmation dialog.
+    if (submitting || (confirmation && !confirmation.classList.contains('show'))) {
       event.preventDefault();
       return;
     }
+    if (event.defaultPrevented) return;
+    submitting = true;
     submit.disabled = true;
-    if (busyLabel) submit.textContent = busyLabel;
+    submit.textContent = submit.dataset.busyLabel;
     form.setAttribute('aria-busy', 'true');
   });
+  confirmation?.addEventListener('hide.bs.modal', event => {
+    if (submitting) event.preventDefault();
+  });
   window.addEventListener('pageshow', () => {
+    if (!submitting) return;
+    submitting = false;
     submit.disabled = false;
-    if (busyLabel) submit.textContent = initialLabel;
+    submit.textContent = initialLabel;
     form.removeAttribute('aria-busy');
   });
 }
@@ -149,17 +140,4 @@ for (const editor of document.querySelectorAll('[data-fish-editor]')) {
     tag.remove();
     input.focus();
   });
-}
-
-
-for (const form of document.querySelectorAll('[data-report-form]')) {
-  const submit = form.querySelector('button[type="submit"]');
-  form.addEventListener('submit', event => {
-    if (submit.disabled) {
-      event.preventDefault();
-      return;
-    }
-    submit.disabled = true;
-  });
-  window.addEventListener('pageshow', () => { submit.disabled = false; });
 }

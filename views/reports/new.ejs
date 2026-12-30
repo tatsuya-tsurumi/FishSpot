@@ -13,7 +13,7 @@
         <% if (excerpt) { %><p class="muted"><%= excerpt %></p><% } %>
       </div>
     </div>
-    <form action="<%= target.formPath %>" method="post" class="d-grid gap-3" data-report-form>
+    <form action="<%= target.formPath %>" method="post" class="d-grid gap-3">
       <%- include('../partials/csrf') %>
       <% if (errors.form) { %><p class="text-danger mb-0" role="alert"><%= errors.form %></p><% } %>
       <fieldset <% if (errors.reason) { %>aria-describedby="report-reason-error"<% } %>>
@@ -37,7 +37,7 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn btn-primary" type="submit">報告する</button>
+        <button class="btn btn-primary" type="submit" data-busy-label="送信中…">報告する</button>
         <a class="btn btn-outline-primary" href="<%= target.spotPath %>">キャンセル</a>
       </div>
     </form>

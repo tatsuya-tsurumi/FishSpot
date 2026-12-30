@@ -112,7 +112,8 @@
       // MapLibre uses 512 px tiles for its camera scale; match the previous 256 px Leaflet view.
       zoom: mobile ? 7 : 8,
       minZoom: 4,
-      maxZoom: 18,
+      // The detailed GSI layers exclude zoom 18; keep them visible at the limit.
+      maxZoom: 17.99,
       renderWorldCopies: false,
       dragRotate: false,
       pitchWithRotate: false,
@@ -147,9 +148,19 @@
         addSpots(map, data);
       }
       status.hidden = true;
+      // Load ocean coverage after the GSI map and its controls are ready.
+      map.addSource('fishspot-ocean-source', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
+      map.addLayer({
+        id: 'fishspot-ocean',
+        type: 'fill',
+        source: 'fishspot-ocean-source',
+        'source-layer': 'water',
+        filter: ['==', ['get', 'class'], 'ocean'],
+        paint: { 'fill-color': map.getPaintProperty('gsibv-vectortile-layer-880', 'fill-color') }
+      }, 'gsibv-vectortile-layer-873');
     });
     map.on('error', () => {
-      if (!map.isStyleLoaded()) unavailable();
+      if (!status.hidden && !map.isStyleLoaded()) unavailable();
     });
   } catch {
     unavailable();

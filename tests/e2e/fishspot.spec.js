@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
       window.fishspotCspErrors.push(event.effectiveDirective + ': ' + event.blockedURI);
     });
   });
-  // MapLibre本体と操作は実物を使い、地理院地図の配信と天気だけを置き換える。
+  // MapLibre本体と操作は実物を使い、外部のタイル配信と天気を置き換える。
   await page.route('**/spots/*/weather', route => route.fulfill({ status: 503, json: {} }));
   await page.route('https://cyberjapandata.gsi.go.jp/xyz/{experimental_bvmap,noto-jp}/**', route =>
     route.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) })
@@ -22,6 +22,17 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://cyberjapandata.gsi.go.jp/vector/sprite/*.json', route => route.fulfill({ json: {} }));
   await page.route('https://cyberjapandata.gsi.go.jp/vector/sprite/*.png', route =>
     route.fulfill({ contentType: 'image/png', body: emptyMapSprite })
+  );
+  await page.route('https://tiles.openfreemap.org/planet', route => route.fulfill({
+    json: {
+      tiles: ['https://tiles.openfreemap.org/planet/e2e/{z}/{x}/{y}.pbf'],
+      minzoom: 0,
+      maxzoom: 14,
+      attribution: '<a href="https://openfreemap.org">OpenFreeMap</a>'
+    }
+  }));
+  await page.route('https://tiles.openfreemap.org/planet/e2e/**', route =>
+    route.fulfill({ contentType: 'application/x-protobuf', body: Buffer.alloc(0) })
   );
   await page.route('https://res.cloudinary.com/fishspot-test/image/upload/gallery-*.png', async route => {
     const portrait = route.request().url().endsWith('gallery-portrait.png');
@@ -76,11 +87,13 @@ async function logout(page) {
 test('トップ・一覧・地図・詳細を閲覧できる', async ({ page }) => {
   const home = await page.goto('/');
   expect(home.headers()['content-security-policy']).toContain("worker-src 'none'");
+  expect(home.headers()['content-security-policy']).not.toContain('tiles.openfreemap.org');
   const worker = await page.request.get('/vendor/maplibre/maplibre-gl-csp-worker.js');
   expect(worker.status()).toBe(200);
   const workerCsp = worker.headers()['content-security-policy'];
   expect(workerCsp).toContain("worker-src 'self'");
   expect(workerCsp).toContain('/xyz/experimental_bvmap/');
+  expect(workerCsp).toContain('https://tiles.openfreemap.org/planet/');
   expect(workerCsp).not.toMatch(/leaflet|markercluster|\/xyz\/std\/|unsafe-inline|unsafe-eval/i);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('FishSpot。');
   await expect(page.locator('[data-spot-map], [data-vector-spot-map]')).toHaveCount(0);
@@ -91,6 +104,7 @@ test('トップ・一覧・地図・詳細を閲覧できる', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('地図で釣り場を探す');
   const map = page.getByRole('region', { name: '釣り場の地図' });
   await expect(map.getByRole('link', { name: /地理院地図Vector/ })).toBeVisible({ timeout: 20000 });
+  await expect(map.getByRole('link', { name: 'OpenFreeMap' })).toBeVisible();
   await expect(map.locator('.maplibregl-canvas')).toBeVisible();
   expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
   await spotCard(page, tokyoSpot).click();
@@ -121,6 +135,30 @@ test('ブラウザー用エラー画面が実際のステータスと戻り先�
   const weather = await page.request.get('/spots/invalid/weather');
   expect(weather.status()).toBe(400);
   expect(await weather.text()).toBe('スポットIDが無効です。');
+});
+
+test('補助の海面タイルを取得できない場合も詳細地図にピンを表示する', async ({ page }) => {
+  const tileJson = 'https://tiles.openfreemap.org/planet';
+  const pending = Promise.withResolvers();
+  await page.route(tileJson, async route => {
+    await pending.promise;
+    await route.fulfill({ status: 503 });
+  });
+  const requested = page.waitForRequest(tileJson);
+  const marker = page.getByRole('region', { name: '釣り場の位置' }).locator('.maplibregl-marker');
+  try {
+    await openSpot(page);
+    await requested;
+    await expect(marker).toBeVisible({ timeout: 20000 });
+    const response = page.waitForResponse(tileJson);
+    pending.resolve();
+    expect((await response).status()).toBe(503);
+  } finally {
+    pending.resolve();
+  }
+  await expect(marker).toBeVisible();
+  await expect(page.locator('[data-map-status]')).toBeHidden();
+  expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
 });
 
 test('詳細写真は枚数に応じて表示し、番号を矢印・キー・スワイプで更新する', async ({ page }) => {

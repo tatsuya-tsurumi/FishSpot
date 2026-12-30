@@ -41,30 +41,7 @@
             "id": "background",
             "type": "background",
             "paint": {
-                "background-color": "hsla(47.142857142857174,100%,98%,1)",
-                "background-opacity": [
-                    "interpolate",
-                    [
-                        "linear"
-                    ],
-                    [
-                        "zoom"
-                    ],
-                    5,
-                    1,
-                    6,
-                    1,
-                    7,
-                    0.7,
-                    8,
-                    0.5,
-                    9,
-                    0.2,
-                    16,
-                    0.2,
-                    17,
-                    1
-                ]
+                "background-color": "#f3f4eb"
             },
             "layout": {
                 "visibility": "visible"
@@ -380,7 +357,7 @@
                 "visibility": "visible"
             },
             "paint": {
-                "fill-color": "hsla(199,100%,87%,1)"
+                "fill-color": "#bedce8"
             }
         },
         {
@@ -408,7 +385,7 @@
                 "visibility": "visible"
             },
             "paint": {
-                "fill-color": "hsla(199,100%,87%,1)"
+                "fill-color": "#bedce8"
             }
         },
         {
@@ -423,7 +400,6 @@
                 "added": 1
             },
             "minzoom": 17,
-            "maxzoom": 18,
             "filter": [
                 "all",
                 [
@@ -436,7 +412,7 @@
                 "visibility": "visible"
             },
             "paint": {
-                "fill-color": "hsla(199,100%,99%,1)"
+                "fill-color": "#bedce8"
             }
         },
         {

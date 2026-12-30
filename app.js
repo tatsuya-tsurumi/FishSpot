@@ -104,7 +104,8 @@ const vectorCsp = helmet.contentSecurityPolicy({
   directives: {
     ...cspDirectives,
     connectSrc: ["'self'", 'https://cyberjapandata.gsi.go.jp/xyz/experimental_bvmap/',
-      'https://cyberjapandata.gsi.go.jp/xyz/noto-jp/', 'https://cyberjapandata.gsi.go.jp/vector/sprite/'],
+      'https://cyberjapandata.gsi.go.jp/xyz/noto-jp/', 'https://cyberjapandata.gsi.go.jp/vector/sprite/',
+      'https://tiles.openfreemap.org/planet', 'https://tiles.openfreemap.org/planet/'],
     workerSrc: ["'self'"]
   }
 });

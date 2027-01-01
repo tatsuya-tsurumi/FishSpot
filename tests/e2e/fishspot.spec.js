@@ -199,8 +199,25 @@ test('詳細写真は枚数に応じて表示し、番号を矢印・キー・�
     await expect(gallery).toBeVisible();
   }
 
+  async function expectPhotoFrame(maxHeight = 440) {
+    const image = active.locator('img');
+    const frame = active.locator('.gallery-photo');
+    await expect(image).toHaveCSS('object-fit', 'cover');
+    await expect(image).toHaveCSS('object-position', '50% 68%');
+    await expect(frame).toHaveCSS('mask-image', /wave\.svg|wave-edge\.svg/);
+    const imageBox = await image.boundingBox();
+    const frameBox = await frame.boundingBox();
+    expect(imageBox).toEqual(frameBox);
+    expect(frameBox.height).toBeLessThanOrEqual(maxHeight);
+    const caption = await page.locator('.spot-detail-caption h1').boundingBox();
+    expect(caption.y).toBeGreaterThan(frameBox.y);
+    expect(caption.y + caption.height).toBeLessThan(frameBox.y + frameBox.height);
+    return imageBox.height;
+  }
+
   await openGallery(1);
   await expect(active.getByRole('img', { name: 'イメージ画像' })).toBeVisible();
+  await expectPhotoFrame();
   await expect(count).toHaveCount(0);
   await expect(previous).toHaveCount(0);
   await expect(next).toHaveCount(0);
@@ -223,14 +240,17 @@ test('詳細写真は枚数に応じて表示し、番号を矢印・キー・�
   await openGallery(4);
   await expect(count).toContainText('1 / 3');
   await expect.poll(() => active.locator('img').evaluate(img => img.naturalHeight > img.naturalWidth)).toBe(true);
+  const photoHeight = await expectPhotoFrame();
   await gallery.press('ArrowRight');
   await expect(count).toContainText('2 / 3');
   await expect.poll(() => active.locator('img').evaluate(img => img.naturalWidth > img.naturalHeight)).toBe(true);
+  expect(await expectPhotoFrame()).toBe(photoHeight);
   await page.getByRole('link', { name: '本文へ移動' }).press('ArrowRight');
   await expect(count).toContainText('2 / 3');
   await gallery.press('ArrowRight');
   await expect(count).toContainText('3 / 3');
   await expect(active.getByRole('img', { name: '投稿写真' })).toBeVisible();
+  expect(await expectPhotoFrame()).toBe(photoHeight);
   await page.clock.install();
   await page.clock.runFor(5500);
   await expect(count).toContainText('3 / 3');
@@ -241,6 +261,7 @@ test('詳細写真は枚数に応じて表示し、番号を矢印・キー・�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(detailUrl);
   await expect(count).toContainText('1 / 3');
+  const mobilePhotoHeight = await expectPhotoFrame(320);
   const photo = await active.locator('.gallery-photo').boundingBox();
   const y = Math.round(photo.y + photo.height / 2);
   await touch.send('Input.dispatchTouchEvent', {
@@ -251,6 +272,7 @@ test('詳細写真は枚数に応じて表示し、番号を矢印・キー・�
   });
   await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await expect(count).toContainText('2 / 3');
+  expect(await expectPhotoFrame(320)).toBe(mobilePhotoHeight);
   await next.click();
   await expect(count).toContainText('3 / 3');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

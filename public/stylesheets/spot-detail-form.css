@@ -14,7 +14,7 @@
 }
 .spot-detail-content { padding-top: 24px; }
 .spot-detail-hero {
-  --spot-photo-height: clamp(300px, 28vw, 360px);
+  --spot-photo-height: clamp(300px, 34vw, 440px);
   --spot-wave-height: 34px;
   display: grid;
   grid-template-areas: "photo";
@@ -29,6 +29,10 @@
   mask: linear-gradient(#000, #000),
     url("/images/design/wave-edge.svg") center bottom / 100% var(--spot-wave-height) no-repeat;
   mask-composite: subtract;
+}
+.spot-detail-hero .gallery-photo img {
+  /* Keep a centered horizontal crop and retain foreground in the wide hero. */
+  object-position: 50% 68%;
 }
 .spot-detail-hero .gallery-photo::after {
   content: "";
@@ -162,7 +166,7 @@
 
 @media (max-width: 991.98px) {
   .spot-detail-form .site-container { width: calc(100% - 32px); }
-  .spot-detail-hero { --spot-photo-height: clamp(215px, 54vw, 280px); --spot-wave-height: 23px; }
+  .spot-detail-hero { --spot-photo-height: clamp(215px, 68vw, 320px); --spot-wave-height: 23px; }
   .spot-detail-hero .gallery-photo {
     /* WebKit can leave a hairline when subtracting the lower wave mask. */
     mask:

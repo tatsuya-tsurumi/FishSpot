@@ -14,17 +14,25 @@
       : '地図を表示できません。釣り場の所在地はページ内の情報で確認できます。';
   };
 
-  function popupContent({ id, title, location, spotType, fishSpecies }) {
+  function popupContent({ id, title, location, spotType, fishSpecies, hasNotice, fishingUnconfirmed }) {
     const content = document.createElement('div');
     const link = document.createElement('a');
     link.href = '/spots/' + encodeURIComponent(id);
     link.textContent = title;
     content.append(link);
-    for (const text of [location, spotType, fishSpecies && '対象魚：' + fishSpecies]) {
+    for (const text of [location, spotType, fishSpecies && '対象魚：' + fishSpecies,
+      fishingUnconfirmed && '釣り・立入りの可否は未確認です。']) {
       if (!text) continue;
       const line = document.createElement('p');
+      line.className = 'mb-1';
       line.textContent = text;
       content.append(line);
+    }
+    if (hasNotice) {
+      const noticeLink = document.createElement('a');
+      noticeLink.href = link.href + '#spot-notice';
+      noticeLink.textContent = '注意事項を確認する';
+      content.append(noticeLink);
     }
     return content;
   }

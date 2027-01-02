@@ -1,6 +1,5 @@
 const { promisify } = require('node:util');
 const Spot = require('../models/spot');
-const Review = require('../models/review');
 const AccountDeletion = require('../models/account-deletion');
 const renderError = require('../render-error');
 const { coordinates: coordinateSchema, spotSearch, spotTitleSearchMaxLength } = require('../validation');
@@ -8,6 +7,17 @@ const { uploadImages, deleteImages, recoverImagesAfterWriteError } = require('..
 const { prefectures, spotTypes, userSources, fishSpeciesLimits } = require('../spot-fields');
 const { getWeather } = require('../spot-weather');
 const { maxImages } = require('../spot-images');
+const { spotVersion, removeSpot } = require('../content-deletion');
+const detailNotice = require('../spot-notice');
+
+function spotNotice(spot) {
+  return spot.rules?.trim() ?? '';
+}
+
+function fishingUnconfirmed(spot) {
+  return spot.sourceType === 'official' && spot.fishingStatus === 'unknown';
+}
+
 function mapFeature(spot) {
   const coordinates = spot.geometry?.coordinates;
   if (coordinateSchema.validate(coordinates).error) return null;
@@ -17,7 +27,9 @@ function mapFeature(spot) {
     properties: {
       id: String(spot._id), title: spot.title ?? '', location: spot.location ?? '',
       spotType: Object.hasOwn(spotTypes, spot.spotType) ? spotTypes[spot.spotType] : '',
-      fishSpecies: spot.fishSpecies?.join('、') ?? ''
+      fishSpecies: spot.fishSpecies?.join('、') ?? '',
+      hasNotice: Boolean(spotNotice(spot)),
+      fishingUnconfirmed: fishingUnconfirmed(spot)
     }
   };
 }
@@ -76,7 +88,7 @@ function showResults(onMap) {
       results.skip(offset).limit(pageSize);
       pagination = { page, last, offset, total, query };
     }
-    const spots = await (onMap ? results.select('geometry') : results);
+    const spots = await (onMap ? results.select('geometry rules sourceType fishingStatus') : results);
     const mapData = onMap ? mapSpots(spots) : null;
     res.render(onMap ? 'spots/index' : 'spots/list', {
       spots, mapData, search, prefectures, spotTypes, spotTitleSearchMaxLength, pagination,
@@ -160,7 +172,7 @@ module.exports.invalidSpot = (req, res, error) => {
 module.exports.showSpot = async (req, res) => {
   const {id} = req.params;
   const { filter, withdrawn } = await visibleSpots();
-  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url images.officialPhoto author reviews geometry deletionPending sourceType sourceUrl verificationStatus verifiedAt')
+  const spot = await Spot.findOne({ _id: id, ...filter }).select('title location description prefecture spotType fishSpecies images.url images.officialPhoto author reviews geometry deletionPending sourceType sourceUrl verificationStatus verifiedAt rules fishingStatus')
   .populate({
     path: 'reviews',
     match: { author: { $nin: withdrawn } },
@@ -182,6 +194,7 @@ module.exports.showSpot = async (req, res) => {
     ? source.href : null;
   const sourceCheckedOn = spot.verifiedAt?.toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' });
   res.render('spots/show', { spot, mapData, spotTypes, sourceLink, sourceCheckedOn,
+    notice: detailNotice(spot, Boolean(mapData)), hasNotice: Boolean(spotNotice(spot)),
     pageTitle: spot.title, spotPage: 'detail', mapPage: mapData ? 'detail' : null });
 };
 
@@ -200,7 +213,7 @@ module.exports.weather = async (req, res) => {
 };
 
 function ownedVersion(spot, user) {
-  return { _id: spot._id, author: user._id, sourceType: { $in: userSources }, __v: spot.__v ?? { $exists: false } };
+  return { ...spotVersion(spot), author: user._id, sourceType: { $in: userSources } };
 }
 
 module.exports.createSpot = async (req, res) => {
@@ -259,27 +272,9 @@ module.exports.updateSpot = async (req, res) => {
 };
 
 module.exports.deleteSpot = async (req, res) => {
-  // Leave the review IDs and images available for a retry until the DB deletion succeeds.
-  const spot = await Spot.findOneAndUpdate(ownedVersion(req.spot, req.user), {
-    $set: { deletionPending: true },
-    $inc: { __v: 1 }
-  }, { returnDocument: 'after' });
-  if (!spot) return renderError(res, 409, 'スポットが変更されました。画面を開き直してください。');
-
-  if (spot.reviews.length) await Review.deleteMany({ _id: { $in: spot.reviews } });
-  let deleted;
-  try {
-    deleted = await Spot.findOneAndDelete(ownedVersion(spot, req.user));
-  } catch (error) {
-    if (spot.images.length) {
-      console.error('Check spot and Cloudinary assets after an uncertain spot deletion:',
-        String(spot._id), spot.images.map(({ filename }) => filename));
-    }
-    throw error;
-  }
-  if (!deleted) return renderError(res, 409, 'スポットが変更されました。画面を開き直してください。');
-
-  const cleanedUp = await deleteImages(deleted.images);
+  const result = await removeSpot(ownedVersion(req.spot, req.user));
+  if (!result) return renderError(res, 409, 'スポットが変更されました。画面を開き直してください。');
+  const cleanedUp = !result.failedImages.length;
   req.flash(cleanedUp ? 'success' : 'error', cleanedUp ? '削除が完了しました' : 'スポットを削除しましたが、一部の写真を削除できませんでした');
   if (!cleanedUp) return res.redirect('/spots');
   // Persist the flash before the browser follows the redirect.

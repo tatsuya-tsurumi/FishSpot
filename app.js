@@ -64,6 +64,9 @@ const sessionConfig = {
   }
 };
 app.locals.defaultImageUrl = '/images/no-image.webp';
+const { address: operatorEmail, createContactMailer } = require('./contact-mail');
+const createContactRouter = require('./routes/contact');
+app.locals.operatorContact = Object.freeze({ name: 'FishSpot運営', email: operatorEmail });
 app.locals.imageUrl = imageUrl;
 app.locals.spotPhotos = spotPhotos;
 app.locals.clearSessionCookie = (res) => {
@@ -192,6 +195,7 @@ app.use((req, res, next) => {
 });
 
 app.get('/', home);
+app.use('/contact', createContactRouter(createContactMailer()));
 
 for (const [slug, page] of Object.entries(legalPages)) {
   app.get('/' + slug, (req, res) => res.render('legal/page', { slug, page, pageTitle: page.title }));

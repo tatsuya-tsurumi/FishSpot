@@ -17,7 +17,9 @@ const registration = Joi.object({
   email,
   password: newPassword,
   passwordConfirmation: Joi.string().valid(Joi.ref('password')).required(),
-  consent: Joi.string().strict().valid('yes').required()
+  consent: Joi.string().strict().valid('yes').required(),
+  termsVersion: Joi.string().strict().valid(terms.version).required(),
+  privacyVersion: Joi.string().strict().valid(privacy.version).required()
 });
 const login = Joi.object({
   username: Joi.string().max(1024).required(),
@@ -35,15 +37,21 @@ function renderRegistration(req, res, status = 200, message, consentError) {
   for (const [key, limit] of [['username', 30], ['email', 254]]) {
     fields[key] = typeof req.body?.[key] === 'string' ? req.body[key].slice(0, limit) : '';
   }
-  fields.consent = req.body?.consent === 'yes';
-  return res.status(status).render('users/register', { fields, consentError, pageTitle: '無料登録', error: message ? [message] : res.locals.error });
+  fields.consent = req.body?.consent === 'yes' && req.body.termsVersion === terms.version && req.body.privacyVersion === privacy.version;
+  return res.status(status).render('users/register', {
+    fields, consentError, termsVersion: terms.version, privacyVersion: privacy.version,
+    pageTitle: '無料登録', error: message ? [message] : res.locals.error
+  });
 }
 
 module.exports.renderRegister = (req, res) => renderRegistration(req, res);
 
 module.exports.register = async (req, res) => {
-  const { error, value } = registration.validate(req.body || {});
+  const { error, value } = registration.validate(req.body || {}, { abortEarly: false });
   if (error) {
+    if (error.details.some(detail => ['termsVersion', 'privacyVersion'].includes(detail.path[0]))) {
+      return renderRegistration(req, res, 400, undefined, '最新の利用規約とプライバシーポリシーを確認し、改めて同意してください。');
+    }
     const mismatched = error.details.some(detail => detail.path[0] === 'passwordConfirmation');
     const consentError = error.details.some(detail => detail.path[0] === 'consent');
     if (consentError) return renderRegistration(req, res, 400, undefined, '利用規約とプライバシーポリシーへの同意が必要です。');
@@ -102,7 +110,7 @@ module.exports.login = async (req, res) => {
   const user = await new Promise((resolve, reject) => {
     passport.authenticate('local', (error, account) => error ? reject(error) : resolve(account))(req, res, reject);
   });
-  if (!user || await AccountDeletion.exists({ _id: user._id })) return rejectLogin();
+  if (!user || user.restrictedAt || await AccountDeletion.exists({ _id: user._id })) return rejectLogin();
 
   await establishSession(req, user);
   req.flash('success', 'おかえりなさい');

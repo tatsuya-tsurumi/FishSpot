@@ -1,0 +1,40 @@
+<% layout('layouts/boilerplate'); block('head').append('<link rel="stylesheet" href="/stylesheets/service-pages.css">'); %>
+<div class="service-page legal-page">
+  <%- include('partials/service-banner', { heading: 'お問い合わせ', eyebrow: 'CONTACT', description: '掲載情報やサービスについて、FishSpot運営にお問い合わせいただけます。' }) %>
+  <section class="panel service-content" aria-labelledby="service-page-title">
+    <% if (contactError) { %><p class="alert alert-warning" role="alert"><%= contactError %></p><% } %>
+    <% if (!configured) { %><p>現在フォームから送信できません。下記のメール窓口をご利用ください。</p><% } %>
+    <form action="/contact" method="post">
+      <%- include('partials/csrf') %>
+      <input type="hidden" name="ticket" value="<%= ticket %>">
+      <div hidden><label for="contact-website">ウェブサイト（入力不要）</label>
+        <input id="contact-website" name="website" type="text" value="" tabindex="-1" autocomplete="off"></div>
+      <div class="mb-3">
+        <label class="form-label" for="contact-name">お名前（任意）</label>
+        <input class="form-control" id="contact-name" name="name" autocomplete="name" maxlength="60" value="<%= fields.name ?? '' %>">
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="contact-email">メールアドレス（必須）</label>
+        <input class="form-control" id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" value="<%= fields.email ?? '' %>" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="contact-category">お問い合わせ種別（必須）</label>
+        <select class="form-select" id="contact-category" name="category" required>
+          <option value="">選択してください</option>
+          <% for (const category of categories) { %><option value="<%= category %>" <% if (fields.category === category) { %>selected<% } %>><%= category %></option><% } %>
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="contact-message">お問い合わせ内容（必須）</label>
+        <textarea class="form-control" id="contact-message" name="message" rows="6" maxlength="2000" aria-describedby="contact-help" required><%= fields.message ?? '' %></textarea>
+        <p class="form-text" id="contact-help">2,000文字まで。パスワードや本人確認書類の情報は入力しないでください。</p>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="contact-consent" name="consent" value="yes" <% if (fields.consent) { %>checked<% } %> required>
+        <label class="form-check-label" for="contact-consent"><a href="/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する</label>
+      </div>
+      <button class="btn btn-primary" type="submit" data-busy-label="送信中…" <% if (!retry) { %>disabled<% } %>>送信する</button>
+    </form>
+    <p class="mt-4 mb-0">フォームを利用できない場合は、<a href="mailto:<%= operatorContact.email %>"><%= operatorContact.email %></a> へ直接メールでご連絡ください。</p>
+  </section>
+</div>

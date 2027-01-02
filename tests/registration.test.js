@@ -10,7 +10,9 @@ function requestAndResponse() {
       email: 'registration-fixture@example.com',
       password: 'fixture-password-1234',
       passwordConfirmation: 'fixture-password-1234',
-      consent: 'yes'
+      consent: 'yes',
+      termsVersion: '1.1',
+      privacyVersion: '1.2'
     },
     app: { locals: { clearSessionCookie(res) { res.cookieCleared = true; } } },
     session: { save(done) { done(); } },
@@ -30,8 +32,8 @@ test('registration saves consent, establishes a session and redirects to the hom
   const { req, res } = requestAndResponse();
   t.mock.method(User, 'emailOwner', async () => false);
   t.mock.method(User, 'register', async user => {
-    assert.equal(user.termsVersion, '1.0');
-    assert.equal(user.privacyVersion, '1.1');
+    assert.equal(user.termsVersion, '1.1');
+    assert.equal(user.privacyVersion, '1.2');
     assert.ok(user.consentedAt instanceof Date);
     return user;
   });
@@ -42,6 +44,20 @@ test('registration saves consent, establishes a session and redirects to the hom
   assert.equal(save.mock.callCount(), 1);
   assert.equal(req.message, 'ユーザー登録が完了しました');
   assert.equal(res.redirectTo, '/');
+});
+
+test('a form missing the current legal versions cannot register or retain consent', async t => {
+  const { req, res } = requestAndResponse();
+  req.body.termsVersion = '1.0';
+  delete req.body.privacyVersion;
+  const lookup = t.mock.method(User, 'emailOwner', async () => assert.fail('stale consent reached the database'));
+  await register(req, res);
+  assert.equal(lookup.mock.callCount(), 0);
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.data.fields.consent, false);
+  assert.equal(res.data.termsVersion, '1.1');
+  assert.equal(res.data.privacyVersion, '1.2');
+  assert.match(res.data.consentError, /改めて同意/);
 });
 
 test('registration uses the same generic response for malformed input and identity conflicts', async t => {

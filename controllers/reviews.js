@@ -3,6 +3,7 @@ const Review = require('../models/review');
 const Spot = require('../models/spot');
 const { userSources } = require('../spot-fields');
 const AccountDeletion = require('../models/account-deletion');
+const { removeReview } = require('../content-deletion');
 
 module.exports.createReview = async (req, res) => {
   const { id } = req.params;
@@ -37,22 +38,7 @@ module.exports.createReview = async (req, res) => {
 
 module.exports.deleteReview = async (req, res) => {
   const { id, reviewId } = req.params;
-  await Review.deleteOne({ _id: reviewId, author: req.user._id });
-  const unlink = () => Spot.updateOne({ _id: id, reviews: reviewId, deletionPending: { $ne: true } }, {
-    $pull: { reviews: reviewId },
-    $inc: { __v: 1 }
-  });
-  try {
-    await unlink();
-  } catch {
-    // The filter makes it safe to retry if the first update was committed.
-    try {
-      await unlink();
-    } catch (error) {
-      console.error('Check spot review reference after failed unlink:', id, reviewId);
-      throw error;
-    }
-  }
+  await removeReview(id, { _id: reviewId, author: req.user._id });
   req.flash('success', 'レビューを削除しました');
   res.redirect(`/spots/${id}`);
 };

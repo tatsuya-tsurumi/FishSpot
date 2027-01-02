@@ -136,6 +136,40 @@ test('トップ・一覧・地図・詳細を閲覧できる', async ({ page }) 
   expect(await page.evaluate(() => window.fishspotCspErrors)).toEqual([]);
 });
 
+test('地図のピンから個別の注意事項を表示できる', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const map = page.getByRole('region', { name: '釣り場の地図', exact: true });
+  async function openPin(prefecture) {
+    await page.goto('/spots/map?prefecture=' + encodeURIComponent(prefecture));
+    await expectMapAttribution(map);
+    const canvas = map.locator('.maplibregl-canvas');
+    const { width, height } = await canvas.boundingBox();
+    await canvas.click({ position: { x: width / 2, y: height / 2 - 12 } });
+    return map.locator('.maplibregl-popup');
+  }
+
+  const popup = await openPin('東京都');
+  await expect(popup).toContainText('釣り・立入りの可否は未確認です。');
+  await expect(popup).not.toContainText('指定区域は管理者の案内');
+  await popup.getByRole('link', { name: '注意事項を確認する' }).click();
+  await expect(page).toHaveURL(/#spot-notice$/u);
+  const notice = page.getByRole('region', { name: '注意事項', exact: true });
+  await expect(notice).toContainText('<管理者確認> 指定区域は管理者の案内をご確認ください。');
+  await expect(notice).toContainText('現地の案内・規制を優先してください。');
+  await expect(notice).toContainText('地図のピンは代表地点です。');
+
+  const unregisteredPopup = await openPin('千葉県');
+  await expect(unregisteredPopup).toContainText(chibaSpot);
+  await expect(unregisteredPopup.getByRole('link', { name: '注意事項を確認する' })).toHaveCount(0);
+  await unregisteredPopup.getByRole('link', { name: chibaSpot }).click();
+  await expect(page.getByRole('heading', { name: chibaSpot, exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: '注意事項', exact: true })).toHaveCount(0);
+
+  await page.goto('/spots/list');
+  await expect(spotCard(page, tokyoSpot)).toBeVisible();
+  await expect(page.getByText('指定区域は管理者の案内', { exact: false })).toHaveCount(0);
+});
+
 test('ブラウザー用エラー画面が実際のステータスと戻り先を表示する', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const [url, status, title] of [
@@ -567,7 +601,10 @@ async function openNewSpotForm(page, username, title) {
   const token = await getFormToken(page, '/register');
   const registration = await page.request.post('/register', {
     maxRedirects: 0,
-    form: { username, email: `${username}@example.com`, password, passwordConfirmation: password, consent: 'yes', _csrf: token },
+    form: {
+      username, email: `${username}@example.com`, password, passwordConfirmation: password,
+      consent: 'yes', termsVersion: '1.1', privacyVersion: '1.2', _csrf: token
+    },
   });
   expect(registration.status()).toBe(302);
   await fillNewSpotForm(page, title);

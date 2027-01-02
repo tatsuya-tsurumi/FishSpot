@@ -11,6 +11,7 @@ const userSchema = new Schema({
   privacyVersion: { type: String, immutable: true },
   consentedAt: { type: Date, immutable: true },
   authVersion: { type: Number, default: 0 },
+  restrictedAt: Date,
   //ユーザー名・パスワード・salt(ソルト)はpassportLocalMongooseによって自動生成される
   email: {
     type: String,
@@ -56,7 +57,7 @@ userSchema.statics.emailOwner = function (email, excluding) {
 userSchema.statics.sessionFilter = function (identity) {
   const version = identity?.version ?? 0;
   if (!mongoose.isObjectIdOrHexString(identity?.id) || !Number.isSafeInteger(version) || version < 0) return null;
-  return { _id: identity.id, authVersion: version === 0 ? { $in: [null, 0] } : version };
+  return { _id: identity.id, restrictedAt: null, authVersion: version === 0 ? { $in: [null, 0] } : version };
 };
 
 module.exports = mongoose.model('User', userSchema);

@@ -10,7 +10,9 @@
   <%- include('../partials/service-banner', { heading: page.heading, ...banner }) %>
   <article class="panel service-content legal-copy" aria-labelledby="service-page-title">
     <div class="legal-body">
-      <% if (page.version) { %><p class="small muted">バージョン <%= page.version %>（制定日などは開発用の仮表示です）</p><% } %>
+      <% if (page.version) { %>
+        <p class="small muted">バージョン <%= page.version %> ／ 制定日 <time datetime="<%= page.releaseDate %>"><%= page.releaseDate %></time></p>
+      <% } %>
       <%- include(slug) %>
       <% if (slug === 'credits') { %>
         <nav aria-label="配信ライブラリのライセンス文書">

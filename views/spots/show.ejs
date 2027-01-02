@@ -89,17 +89,23 @@
 <%- include('../partials/spot-weather', { spotId: spot._id, available: Boolean(mapData) && !spot.deletionPending }) %>
 <section class="panel spot-detail-section" aria-labelledby="spot-summary">
   <h2 id="spot-summary">釣り場の説明・掲載情報</h2>
-  <p class="description"><%= spot.description %></p>
+  <p class="description"><%= notice.description %></p>
   <dl>
         <dt>情報の確認状況</dt><dd><%= spot.verificationStatus === 'verified' ? '確認済み' : '未確認' %></dd>
         <% if (sourceLink) { %><dt>情報の出典</dt><dd><a href="<%= sourceLink %>">出典を確認する</a></dd><% } %>
         <% if (sourceCheckedOn) { %><dt>情報源の確認日</dt><dd><%= sourceCheckedOn %></dd><% } %>
   </dl>
-  <aside class="border-top pt-3 mt-3">
-    <h3>釣り場のご利用について</h3>
-    <p class="small mb-1">掲載情報は、釣りや立入りの許可を保証するものではありません。釣行前に最新の利用規則や現地の状況をご確認ください。</p>
+  <section class="border-top pt-3 mt-3" <% if (hasNotice) { %>id="spot-notice"<% } %> aria-labelledby="spot-notice-title">
+    <h3 id="spot-notice-title"><%= hasNotice ? '注意事項' : '釣り場のご利用について' %></h3>
+    <% if (notice.unconfirmed) { %>
+      <p class="mb-2"><strong>釣り・立入りの可否は未確認です。</strong>管理者に確認できるまでは釣りや立入りを控えてください。現地の案内・規制を優先してください。</p>
+    <% } else { %>
+      <p class="small mb-2">掲載情報は釣りや立入りの許可を保証するものではありません。現地の案内・規制を優先してください。</p>
+    <% } %>
+    <% if (notice.representative) { %><p class="mb-2"><%= notice.representative %></p><% } %>
+    <% if (notice.text) { %><p class="mb-1"><%= notice.text %></p><% } %>
     <a class="small" href="/terms">利用規約</a>
-  </aside>
+  </section>
       <% if (owner) { %>
         <% if (spot.deletionPending) { %><p role="status">削除が完了していません。削除を再試行してください。</p><% } %>
         <div class="actions">

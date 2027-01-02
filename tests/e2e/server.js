@@ -14,6 +14,9 @@ Object.assign(process.env, {
   CLOUDINARY_CLOUD_NAME: '',
   CLOUDINARY_KEY: '',
   CLOUDINARY_SECRET: '',
+  CONTACT_GMAIL_CLIENT_ID: '',
+  CONTACT_GMAIL_CLIENT_SECRET: '',
+  CONTACT_GMAIL_REFRESH_TOKEN: '',
 });
 
 let stopping = false;
@@ -81,6 +84,12 @@ async function start() {
       prefecture: '東京都',
       spotType: 'port',
       fishSpecies: ['アジ'],
+      sourceType: 'official',
+      externalId: 'fishspot-e2e-official-tokyo',
+      sourceUrl: 'https://example.com/e2e-source',
+      verifiedAt: new Date('2025-01-01T00:00:00Z'),
+      fishingStatus: 'unknown',
+      rules: '<管理者確認> 指定区域は管理者の案内をご確認ください。',
       geometry: { type: 'Point', coordinates: [139.80, 35.62] },
     },
     {
